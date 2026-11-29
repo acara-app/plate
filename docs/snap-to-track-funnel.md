@@ -21,7 +21,7 @@ Run it in production the same way as `billing:usage-report`. `--by` accepts `dev
 - The conversion window is 7 days from the journey's first stage (`acara.snap.journey_days`). After that, the same browser starts a new journey. A first payment still counts when Stripe confirms it after the window, as long as its checkout was opened inside the window.
 - Each journey keeps:
   - the device (mobile or desktop) of the first page in the browser session;
-  - the acquisition source, medium and campaign from that first page's UTM parameters or the referring site's host, or `direct`;
+  - the acquisition source, medium and campaign from that first page's UTM parameters or the referring site's host, or `direct`. If the session expires while the page stays open, the next request from that page starts a new session that keeps the device and the page's UTM parameters, but not the referring site;
   - whether it belongs to a staff account listed in `ADMIN_EMAILS`.
 
 ## Stages

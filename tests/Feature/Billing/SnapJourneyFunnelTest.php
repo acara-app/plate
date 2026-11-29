@@ -182,6 +182,21 @@ it('follows a member who signs in before paying from a selected photo to a payme
         ->and($report['payments'])->toMatchArray(['live' => 1, 'attributed' => 1, 'subscriptions' => 1, 'subscriptions_paid' => 1]);
 });
 
+it('keeps the device and campaign of a guest whose session expired while the page stayed open', function (): void {
+    sellPhotoPlans();
+    session()->put('snap_to_track.analysis_guest_id', (string) Str::uuid());
+
+    $this->withHeaders([
+        'User-Agent' => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148',
+        'Referer' => route('snap-to-track', ['utm_source' => 'Newsletter']),
+    ])->post(route('profile.timezone.update'), ['timezone' => 'Europe/Madrid'])->assertSuccessful();
+    analyzeSnapJourneyPhoto();
+
+    expect(SnapJourney::query()->sole())
+        ->device->toBe('mobile')
+        ->acquisition_source->toBe('newsletter');
+});
+
 it('lets a guest buy Starter from the result and activate it from the emailed link', function (): void {
     Notification::fake();
     $checkout = FakeGuestCheckout::install();
