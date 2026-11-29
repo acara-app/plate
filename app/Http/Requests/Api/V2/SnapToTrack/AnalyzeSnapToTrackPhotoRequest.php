@@ -29,7 +29,13 @@ final class AnalyzeSnapToTrackPhotoRequest extends FormRequest
         return [
             'analysis_request_id' => ['sometimes', 'uuid'],
             'photo' => ['required', 'string', new ValidBase64Image(self::MAX_KILOBYTES)],
+            'label_photo' => ['sometimes', 'string', new ValidBase64Image(self::MAX_KILOBYTES)],
         ];
+    }
+
+    public function labelPhoto(): ?Base64Image
+    {
+        return $this->has('label_photo') ? Base64Image::decode($this->string('label_photo')->toString()) : null;
     }
 
     public function decodedImage(): Base64Image

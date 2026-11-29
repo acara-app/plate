@@ -22,6 +22,7 @@ final class AnalyzeSnapToTrackPhotoRequest extends FormRequest
         return [
             'analysis_request_id' => ['sometimes', 'uuid'],
             'photo' => ['required', 'image', 'max:10240'],
+            'label_photo' => ['nullable', 'image', 'mimes:jpeg,png,webp,gif', 'max:10240'],
         ];
     }
 }

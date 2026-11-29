@@ -6,6 +6,22 @@ const UPLOADABLE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const UPLOAD_MAX_EDGE = 2048;
 const UPLOAD_JPEG_QUALITY = 0.9;
 
+export const NUTRITION_LABEL_TYPES = [
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/gif',
+];
+
+const NUTRITION_LABEL_MAX_BYTES = 10 * 1024 * 1024;
+
+export function supportsLabelAnalysis(file: File): boolean {
+    return (
+        NUTRITION_LABEL_TYPES.includes(file.type) &&
+        file.size <= NUTRITION_LABEL_MAX_BYTES
+    );
+}
+
 interface StoredPhoto {
     requestId: string | null;
     dataUrl: string;

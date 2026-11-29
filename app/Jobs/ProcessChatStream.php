@@ -8,6 +8,7 @@ use App\Actions\CompletePendingChatStreamTurn;
 use App\Ai\AgentRequest;
 use App\Ai\Agents\AgentRunner;
 use App\Data\Ai\AgentModelData;
+use App\Data\ChatPhotoAttachment;
 use App\Data\ChatStreamDelivery;
 use App\Data\ChatStreamResult;
 use App\Models\History;
@@ -200,13 +201,13 @@ final class ProcessChatStream implements ShouldQueue
     }
 
     /**
-     * @param  list<array{type?: string, name?: ?string, base64?: string, mime?: ?string}>  $attachments
+     * @param  list<array{type?: string, name?: ?string, base64?: string, mime?: ?string, role?: string}>  $attachments
      * @return list<Base64Image>
      */
     private function base64Images(array $attachments): array
     {
         return array_map(
-            fn (array $image): Base64Image => new Base64Image($image['base64'] ?? '', $image['mime'] ?? null),
+            fn (array $image): Base64Image => ChatPhotoAttachment::make($image['base64'] ?? '', $image['mime'] ?? null, $image['role'] ?? null),
             $attachments,
         );
     }

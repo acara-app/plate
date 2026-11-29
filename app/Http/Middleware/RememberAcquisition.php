@@ -17,7 +17,7 @@ final readonly class RememberAcquisition
     /** @param Closure(Request): Response $next */
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->isMethod('GET') && ! $request->ajax() && ! $request->hasHeader('X-Inertia') && $request->hasSession() && ! $request->session()->has('acquisition') && $this->catalog->isSelling()) {
+        if ($request->hasSession() && ! $request->session()->has('acquisition') && $this->catalog->isSelling()) {
             $request->session()->put('acquisition', ['device' => $this->device($request), ...$this->source($request)]);
         }
 
@@ -32,8 +32,9 @@ final readonly class RememberAcquisition
     /** @return array<string, string> */
     private function source(Request $request): array
     {
-        $source = $this->label($request->query('utm_source'));
-        $medium = $this->label($request->query('utm_medium'));
+        $query = $this->pageQuery($request);
+        $source = $this->label($query['utm_source'] ?? null);
+        $medium = $this->label($query['utm_medium'] ?? null);
         $referrer = parse_url((string) $request->headers->get('referer'), PHP_URL_HOST);
 
         if ($source === null && is_string($referrer) && Str::chopStart($referrer, 'www.') !== Str::chopStart($request->getHost(), 'www.')) {
@@ -48,8 +49,20 @@ final readonly class RememberAcquisition
         return array_filter([
             'source' => $source,
             'medium' => $medium,
-            'campaign' => $this->label($request->query('utm_campaign')),
+            'campaign' => $this->label($query['utm_campaign'] ?? null),
         ]);
+    }
+
+    /** @return array<array-key, mixed> */
+    private function pageQuery(Request $request): array
+    {
+        if ($request->isMethod('GET') && ! $request->ajax() && ! $request->hasHeader('X-Inertia')) {
+            return $request->query->all();
+        }
+
+        parse_str((string) parse_url((string) $request->headers->get('referer'), PHP_URL_QUERY), $query);
+
+        return $query;
     }
 
     private function label(mixed $value): ?string

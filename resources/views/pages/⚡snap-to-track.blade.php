@@ -40,6 +40,14 @@ class extends Component
 
     public ?TemporaryUploadedFile $photo = null;
 
+    #[\Livewire\Attributes\Locked]
+    public ?TemporaryUploadedFile $labelPhoto = null;
+
+    public ?TemporaryUploadedFile $labelUpload = null;
+
+    #[\Livewire\Attributes\Locked]
+    public bool $awaitingLabelUpload = false;
+
     public ?string $turnstileToken = null;
 
     public bool $keepPhoto = false;
@@ -134,8 +142,9 @@ class extends Component
 
     public function _startUpload($name, $fileInfo, $isMultiple): void
     {
+        abort_unless(in_array($name, ['photo', 'labelUpload'], true) && ! $isMultiple, 422);
+        abort_if($this->loading, 409, 'Your photo is still being analyzed.');
         if ($name === 'photo') {
-            abort_if($this->loading, 409, 'Your photo is still being analyzed.');
             $this->hasRecoverableResult = false;
             $this->canRetryAnalysis = false;
             $this->analysisRequestId = (string) \Illuminate\Support\Str::uuid();
@@ -152,6 +161,19 @@ class extends Component
                 throw $e;
             }
             $this->rememberVerifiedUploadChallenge();
+            $this->clearLabelPhoto();
+        } else {
+            try {
+                $this->validateOnly('photo', $this->photoRules(), $this->photoMessages());
+                $this->validateVerifiedUploadChallenge(consume: false);
+                $this->hitUploadRateLimit('labelPhoto');
+            } catch (ValidationException $e) {
+                $this->dispatch('upload:errored', name: $name)->self();
+
+                throw $e;
+            }
+            $this->cancelLabelUpload();
+            $this->awaitingLabelUpload = true;
         }
 
         $this->startLivewireUpload($name, $fileInfo, $isMultiple);
@@ -167,6 +189,47 @@ class extends Component
 
             throw $e;
         }
+    }
+
+    public function updatedLabelUpload(): void
+    {
+        $upload = $this->labelUpload;
+
+        if (! $upload instanceof TemporaryUploadedFile) {
+            return;
+        }
+
+        if (! $this->awaitingLabelUpload) {
+            $this->cancelLabelUpload();
+
+            return;
+        }
+
+        $this->awaitingLabelUpload = false;
+
+        try {
+            validator(
+                ['labelPhoto' => $upload],
+                ['labelPhoto' => [...$this->photoRules()['labelPhoto'], 'dimensions:min_width=1,min_height=1']],
+                $this->photoMessages(),
+            )->validate();
+        } catch (ValidationException $e) {
+            $this->cancelLabelUpload();
+
+            throw $e;
+        }
+    }
+
+    public function acceptLabelUpload(string $filename): bool
+    {
+        if ($this->labelUpload?->getFilename() !== $filename) {
+            return false;
+        }
+
+        $this->labelPhoto = $this->labelUpload;
+        $this->labelUpload = null;
+
+        return true;
     }
 
     public function analyze(StartPhotoAnalysis $start, ShrinkOversizedPhoto $shrinkOversizedPhoto): void
@@ -211,6 +274,13 @@ class extends Component
             if (! $image instanceof Base64Image) {
                 throw ValidationException::withMessages(['photo' => $this->photoMessages()['photo.mimes']]);
             }
+            $label = null;
+            if ($this->labelPhoto !== null) {
+                $label = Base64Image::fromBytes($shrinkOversizedPhoto->handle($this->labelPhoto->get() ?? ''));
+                if ($label === null) {
+                    throw ValidationException::withMessages(['labelPhoto' => $this->photoMessages()['labelPhoto.mimes']]);
+                }
+            }
 
             RateLimiter::hit($this->analysisRateLimitKey(), 3600);
             $this->analysisRequestId ??= (string) Str::uuid();
@@ -218,7 +288,7 @@ class extends Component
                 auth()->user(), $this->analysisGuestId(), $this->analysisRequestId,
                 'public_snap_to_track', hash('sha256', $base64),
                 $this->browserRegion(),
-            ), keepPhoto: $this->keepPhoto);
+            ), keepPhoto: $this->keepPhoto, labelPhoto: $label);
             $this->funnel->record(SnapFunnelStage::AnalysisRequested, $analysis->request_id);
             $this->dispatch('snap-analysis-requested', requestId: $analysis->request_id, retry: false);
             $this->showAnalysis($analysis);
@@ -387,6 +457,21 @@ class extends Component
         $this->redirect(route('snap-to-track'));
     }
 
+    public function clearLabelPhoto(): void
+    {
+        $this->labelPhoto?->delete();
+        $this->labelPhoto = null;
+        $this->cancelLabelUpload();
+    }
+
+    public function cancelLabelUpload(): void
+    {
+        $this->labelUpload?->delete();
+        $this->labelUpload = null;
+        $this->awaitingLabelUpload = false;
+        $this->resetValidation('labelPhoto');
+    }
+
     public function limitReachedGate(): ?string
     {
         if ($this->loading) {
@@ -426,7 +511,9 @@ class extends Component
      */
     private function photoRules(): array
     {
-        return ['photo' => config()->array('livewire.temporary_file_upload.rules')];
+        $photoRules = config()->array('livewire.temporary_file_upload.rules');
+
+        return ['photo' => $photoRules, 'labelPhoto' => ['bail', 'nullable', ...array_diff($photoRules, ['required'])]];
     }
 
     /**
@@ -437,6 +524,9 @@ class extends Component
         return [
             'photo.mimes' => 'We can’t read this photo format. Please use a JPG or PNG photo.',
             'photo.max' => 'This photo is over 10MB. Please choose a smaller one.',
+            'labelPhoto.mimes' => 'Choose a JPG, PNG or WebP photo of the nutrition label.',
+            'labelPhoto.dimensions' => 'We could not read this label photo. Choose another photo of the nutrition label.',
+            'labelPhoto.max' => 'This label photo is over 10MB. Please choose a smaller one.',
         ];
     }
 
@@ -451,13 +541,14 @@ class extends Component
         ]);
     }
 
-    private function validateVerifiedUploadChallenge(): void
+    private function validateVerifiedUploadChallenge(bool $consume = true): void
     {
         if (! app()->environment(['production', 'testing'])) {
             return;
         }
 
-        if (Cache::pull($this->verifiedUploadChallengeKey()) === true) {
+        $key = $this->verifiedUploadChallengeKey();
+        if (($consume ? Cache::pull($key) : Cache::get($key)) === true) {
             return;
         }
 
@@ -466,11 +557,11 @@ class extends Component
         ]);
     }
 
-    private function hitUploadRateLimit(): void
+    private function hitUploadRateLimit(string $field = 'photo'): void
     {
         if (RateLimiter::tooManyAttempts($this->uploadRateLimitKey(), 5)) {
             throw ValidationException::withMessages([
-                'photo' => 'Too many uploads in a short time. Please try again later; your unused scan allowance is preserved.',
+                $field => 'Too many uploads in a short time. Please try again later; your unused scan allowance is preserved.',
             ]);
         }
 
@@ -504,6 +595,7 @@ class extends Component
         }
 
         $this->photo = null;
+        $this->clearLabelPhoto();
 
         if ($resetUploadChallenge) {
             $this->resetUploadChallenge();
@@ -587,18 +679,18 @@ class extends Component
     </header>
 
     <div class="{{ $gutter }} pt-1 pb-12 sm:pt-8 sm:pb-20 lg:pt-12 lg:pb-28">
-        <div class="mx-auto grid max-w-6xl gap-5 lg:grid-cols-[minmax(0,1fr)_28rem] lg:items-center lg:gap-20">
+        <div class="mx-auto grid max-w-6xl gap-5 lg:grid-cols-[minmax(0,1fr)_28rem] lg:items-center lg:gap-20 {{ $photo ? 'max-sm:gap-2' : '' }}">
             <div class="mx-auto w-full max-w-md lg:mx-0 lg:max-w-none">
                 <h1 class="text-balance">
-                    <span class="block text-[2.5rem] leading-none font-extrabold tracking-[-0.04em] sm:text-6xl lg:text-[5.75rem] lg:leading-[0.95]">Snap to Track</span>
-                    <span class="mt-2 block text-lg leading-snug font-semibold tracking-tight sm:mt-4 sm:text-2xl lg:text-3xl">Free AI photo calorie &amp; macro counter</span>
+                    <span class="block text-[2.5rem] leading-none font-extrabold tracking-[-0.04em] sm:text-6xl lg:text-[5.75rem] lg:leading-[0.95] {{ $photo ? 'max-sm:text-xl' : '' }}">Snap to Track</span>
+                    <span class="mt-2 block text-lg leading-snug font-semibold tracking-tight sm:mt-4 sm:text-2xl lg:text-3xl {{ $photo ? 'max-sm:sr-only' : '' }}">Free AI photo calorie &amp; macro counter</span>
                 </h1>
-                <p class="speakable-intro mt-2 text-[15px] leading-snug text-pretty text-white/70 sm:mt-3 sm:text-lg sm:leading-relaxed lg:max-w-md lg:text-xl">
+                <p class="speakable-intro mt-2 text-[15px] leading-snug text-pretty text-white/70 sm:mt-3 sm:text-lg sm:leading-relaxed lg:max-w-md lg:text-xl {{ $photo ? 'max-sm:sr-only' : '' }}">
                     Take a photo of any meal and see the calories, protein, carbs, and fat for each food on your plate. No app to download, no signup.
                 </p>
             </div>
 
-            <div class="mx-auto flex w-full max-w-md flex-col gap-5">
+            <div class="mx-auto flex w-full max-w-md min-w-0 flex-col gap-5">
                 @if ($error)
                     <div role="alert" class="flex items-start gap-3 rounded-3xl bg-red-500/15 p-4 text-[15px] leading-relaxed text-red-100">
                         <x-snap-result.icon name="triangle-alert" class="mt-0.5 size-5 shrink-0" />
@@ -776,7 +868,7 @@ class extends Component
                         <div
                             x-data="snapUploader(@js($verificationKey))"
                             x-bind:aria-busy="uploading || verifying"
-                            x-on:snap-photo-picked="sendFile($event.detail.photo)"
+                            x-on:snap-photo-picked="receivePhoto($event.detail)"
                             class="flex flex-col gap-5"
                         >
                             <div>
@@ -903,7 +995,7 @@ class extends Component
                                         </div>
                                     </div>
                                 @else
-                                    <div class="{{ $frame }}">
+                                    <div class="{{ $frame }} max-sm:h-[clamp(6rem,23svh,10rem)] max-sm:max-w-xs max-sm:aspect-auto">
                                         <img
                                             src="{{ $photo->temporaryUrl() }}"
                                             alt="Food photo preview"
@@ -943,6 +1035,76 @@ class extends Component
                                     </div>
                                 @endif
                             @else
+                                <div role="group" aria-labelledby="nutrition-label-title" aria-describedby="nutrition-label-hint" class="flex flex-col gap-2">
+                                    <div class="flex items-center gap-2">
+                                        @if ($labelPhoto)
+                                            <img wire:key="label-photo-{{ $labelPhoto->getFilename() }}" src="{{ $labelPhoto->temporaryUrl() }}" alt="{{ __('common.health_entries.detail.printed_nutrition') }}" class="size-10 shrink-0 rounded-xl bg-white/10 object-cover">
+                                        @endif
+                                        <p id="nutrition-label-title" class="min-w-0 flex-1 px-1 text-sm leading-tight font-medium text-white/75">{{ __('common.snap_to_track.index.label_photo') }}</p>
+                                        @if ($labelPhoto)
+                                            <button
+                                                type="button"
+                                                wire:key="label-remove"
+                                                x-show="! labelUploading"
+                                                wire:click="clearLabelPhoto"
+                                                wire:loading.attr="disabled"
+                                                wire:target="clearLabelPhoto, analyze"
+                                                aria-label="{{ __('common.snap_to_track.index.remove_label_photo') }}"
+                                                class="min-h-11 shrink-0 rounded-xl px-2 text-sm font-medium text-white/80 underline underline-offset-4 hover:text-white disabled:opacity-50 {{ $ring }}"
+                                            >{{ __('common.remove') }}</button>
+                                        @endif
+                                    </div>
+                                    <p id="nutrition-label-hint" class="sr-only">{{ __('common.snap_to_track.index.label_photo_hint') }}</p>
+                                    <input id="nutrition-label-upload" type="file" accept="image/*" class="hidden" tabindex="-1" x-ref="labelUpload" x-on:change="sendLabel($event.target)">
+                                    <div wire:key="label-actions" x-show="! labelUploading" class="flex items-stretch gap-2">
+                                        <button
+                                            type="button"
+                                            wire:key="label-camera"
+                                            x-ref="labelCamera"
+                                            x-on:click="$dispatch('snap-scanner-open', { target: 'label' })"
+                                            wire:loading.attr="disabled"
+                                            wire:target="analyze"
+                                            aria-haspopup="dialog"
+                                            aria-label="{{ __('common.snap_to_track.index.'.($labelPhoto ? 'retake_label_photo' : 'take_label_photo')) }}"
+                                            class="flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-white/10 px-3 py-2 text-sm leading-tight font-semibold hover:bg-white/20 disabled:opacity-50 {{ $press }} {{ $ring }}"
+                                        >
+                                            <x-snap-result.icon name="{{ $labelPhoto ? 'rotate-ccw' : 'camera' }}" class="size-5 shrink-0" />
+                                            <span>{{ __('common.snap_to_track.index.'.($labelPhoto ? 'retake' : 'take_label_photo')) }}</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            wire:key="label-gallery"
+                                            x-on:click="pickLabel()"
+                                            wire:loading.attr="disabled"
+                                            wire:target="analyze"
+                                            aria-label="{{ __('common.snap_to_track.index.'.($labelPhoto ? 'replace_label_photo' : 'choose_label_photo')) }}"
+                                            class="flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-white/10 px-3 py-2 text-sm leading-tight font-semibold hover:bg-white/20 disabled:opacity-50 {{ $press }} {{ $ring }}"
+                                        >
+                                            <x-snap-result.icon name="image-plus" class="size-5 shrink-0" />
+                                            <span>{{ __('common.snap_to_track.index.label_gallery') }}</span>
+                                        </button>
+                                    </div>
+                                    <div wire:key="label-upload-feedback" x-show="labelUploading" style="display: none;" class="flex flex-wrap items-center gap-2">
+                                        <p wire:key="label-status" role="status" class="flex min-h-12 min-w-0 flex-1 items-center gap-2 px-1 text-sm leading-tight font-semibold">
+                                            <x-snap-result.icon name="loader" class="size-5 shrink-0 motion-safe:animate-spin" />
+                                            <span x-text="labelProgress >= 100 || labelUploadState === 'accepting' ? @js(__('common.snap_to_track.index.label_finishing')) : @js(__('common.snap_to_track.index.label_uploading'))">{{ __('common.snap_to_track.index.label_uploading') }}</span>
+                                            <span x-show="labelProgress < 100 && labelUploadState === 'uploading'" x-text="labelProgress + '%'" class="text-white/75 tabular-nums"></span>
+                                        </p>
+                                        <button
+                                            type="button"
+                                            wire:key="label-cancel"
+                                            x-show="labelUploadState === 'uploading'"
+                                            x-on:click="cancelLabel()"
+                                            aria-label="{{ __('common.snap_to_track.index.cancel_label_upload') }}"
+                                            class="min-h-12 shrink-0 rounded-full border border-white/30 px-4 text-sm font-semibold hover:bg-white/10 {{ $press }} {{ $ring }}"
+                                        >{{ __('common.cancel') }}</button>
+                                    </div>
+                                    @error('labelPhoto')
+                                        <p role="alert" class="px-1 text-sm text-red-300">{{ $message }}</p>
+                                    @else
+                                        <p x-show="labelFailed" style="display: none;" role="alert" class="px-1 text-sm text-red-300">{{ __('common.snap_to_track.index.label_upload_failed') }}</p>
+                                    @enderror
+                                </div>
                                 @guest
                                     <label class="flex cursor-pointer touch-manipulation items-center gap-4 rounded-3xl bg-white/10 py-4 pr-4 pl-5 text-[15px] leading-snug text-white/80">
                                         <span class="min-w-0 flex-1">
@@ -962,8 +1124,11 @@ class extends Component
 
                                 <button
                                     type="submit"
+                                    wire:loading.attr="disabled"
+                                    wire:target="analyze,clearLabelPhoto"
+                                    x-bind:disabled="labelUploading"
                                     x-on:click="window.acaraTagSnapPhoto?.($wire.analysisRequestId)"
-                                    class="{{ $pill }} bg-primary text-emerald-950 disabled:cursor-wait"
+                                    class="{{ $pill }} bg-primary text-emerald-950 disabled:cursor-wait disabled:opacity-60"
                                     @disabled($loading)
                                 >
                                     <span wire:loading.remove wire:target="analyze" class="inline-flex items-center gap-2">

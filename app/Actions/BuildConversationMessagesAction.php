@@ -48,6 +48,7 @@ final readonly class BuildConversationMessagesAction
                     'type' => 'file',
                     'mediaType' => $mime,
                     'url' => sprintf('data:%s;base64,%s', $mime, $attachment['base64'] ?? ''),
+                    ...(isset($attachment['role']) ? ['providerMetadata' => ['plate' => ['role' => $attachment['role']]]] : []),
                 ];
             })
             ->values()

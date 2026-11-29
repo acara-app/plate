@@ -5,14 +5,19 @@ declare(strict_types=1);
 namespace App\Data;
 
 use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Optional;
 
 final class MealBreakdownData extends Data
 {
-    /** @param list<array<string, mixed>> $items */
+    /**
+     * @param  list<array<string, mixed>>  $items
+     * @param  array<array-key, mixed>|Optional  $nutritionLabel
+     */
     public function __construct(
         public array $items,
         public ?int $confidence,
         public ?string $source,
+        public array|Optional $nutritionLabel = new Optional,
     ) {}
 
     /** @param array<array-key, mixed> $metadata */
@@ -30,6 +35,7 @@ final class MealBreakdownData extends Data
             ),
             confidence: is_int($metadata['confidence'] ?? null) ? $metadata['confidence'] : null,
             source: is_string($metadata['source'] ?? null) ? $metadata['source'] : null,
+            nutritionLabel: is_array($metadata['nutrition_label'] ?? null) ? $metadata['nutrition_label'] : new Optional,
         );
     }
 }

@@ -8,10 +8,12 @@ use App\Enums\FoodValueProvenance;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use Spatie\LaravelData\Optional;
 
 #[MapInputName(SnakeCaseMapper::class)]
 final class FoodItemData extends Data
 {
+    /** @param list<string>|Optional $labelNutrients */
     public function __construct(
         public string $name,
         public float $calories,
@@ -23,5 +25,9 @@ final class FoodItemData extends Data
         public ?string $matchName = null,
         public FoodValueProvenance $provenance = FoodValueProvenance::Model,
         public ?float $fiber = null,
+        public array|Optional $labelNutrients = new Optional,
+        public ?float $count = null,
+        public ?string $countUnit = null,
+        public ?string $countKind = null,
     ) {}
 }

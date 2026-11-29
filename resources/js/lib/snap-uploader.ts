@@ -1,3 +1,4 @@
+import type { SnapPhotoTarget } from './snap-scanner';
 import { keepSnapPhoto, prepareSnapPhoto } from './snap-to-track-photo';
 
 const POLL_MS = 100;
@@ -32,11 +33,13 @@ interface UploaderWire {
     $upload(
         name: string,
         file: File,
-        finish: () => void,
+        finish: (filename: string) => void,
         error: () => void,
         progress: (event: UploadProgressEvent) => void,
         cancel: () => void,
     ): void;
+    acceptLabelUpload(filename: string): Promise<boolean>;
+    cancelLabelUpload(): void;
 }
 
 interface UploaderMagics {
@@ -46,6 +49,7 @@ interface UploaderMagics {
         expression: string,
         callback: (value: unknown, previous: unknown) => void,
     ): void;
+    $nextTick(callback?: () => void): Promise<void>;
 }
 
 interface SnapUploader {
@@ -54,6 +58,10 @@ interface SnapUploader {
     verificationVisible: boolean;
     uploadFailed: boolean;
     progress: number;
+    labelUploadState: 'idle' | 'uploading' | 'accepting';
+    readonly labelUploading: boolean;
+    labelFailed: boolean;
+    labelProgress: number;
     init(): void;
     destroy(): void;
     renderVerification(): void;
@@ -62,6 +70,12 @@ interface SnapUploader {
     pickPhoto(): void;
     sendPhoto(input: HTMLInputElement): void;
     sendFile(picked: File | undefined): Promise<void>;
+    receivePhoto(picked: { photo?: File; target?: SnapPhotoTarget }): void;
+    pickLabel(): void;
+    sendLabel(input: HTMLInputElement): void;
+    sendLabelFile(picked: File | undefined): Promise<void>;
+    cancelLabel(): void;
+    settleLabel(failed: boolean): void;
 }
 
 export function snapUploader(
@@ -72,6 +86,7 @@ export function snapUploader(
     let slowTimer: number | undefined;
     let active = true;
     let revealed = false;
+    let labelAttempt = 0;
 
     return {
         uploading: false,
@@ -79,6 +94,12 @@ export function snapUploader(
         verificationVisible: false,
         uploadFailed: false,
         progress: 0,
+        labelUploadState: 'idle',
+        get labelUploading() {
+            return this.labelUploadState !== 'idle';
+        },
+        labelFailed: false,
+        labelProgress: 0,
 
         init() {
             if (!siteKey) {
@@ -108,6 +129,7 @@ export function snapUploader(
 
         destroy() {
             active = false;
+            labelAttempt++;
             window.clearInterval(scriptPoll);
             window.clearTimeout(slowTimer);
             if (widget) {
@@ -230,6 +252,88 @@ export function snapUploader(
                     this.progress = 0;
                 },
             );
+        },
+
+        receivePhoto(picked) {
+            if (picked.target === 'label') {
+                void this.sendLabelFile(picked.photo);
+            } else {
+                void this.sendFile(picked.photo);
+            }
+        },
+
+        pickLabel() {
+            this.$refs.labelUpload?.click();
+        },
+
+        sendLabel(input) {
+            const picked = input.files?.[0];
+            input.value = '';
+            void this.sendLabelFile(picked);
+        },
+
+        async sendLabelFile(picked) {
+            if (!picked || this.uploading || this.labelUploading) {
+                return;
+            }
+            const attempt = ++labelAttempt;
+            const settle = (failed: boolean) => {
+                if (attempt === labelAttempt) {
+                    this.settleLabel(failed);
+                }
+            };
+            this.labelFailed = false;
+            this.labelProgress = 0;
+            this.labelUploadState = 'uploading';
+            const prepared = await prepareSnapPhoto(picked);
+
+            if (attempt !== labelAttempt) {
+                return;
+            }
+            this.$wire.$upload(
+                'labelUpload',
+                prepared,
+                async (filename) => {
+                    if (attempt !== labelAttempt) {
+                        return;
+                    }
+                    this.labelUploadState = 'accepting';
+                    try {
+                        const accepted =
+                            await this.$wire.acceptLabelUpload(filename);
+                        settle(!accepted);
+                    } catch {
+                        settle(true);
+                    }
+                },
+                () => settle(true),
+                (event) => {
+                    if (attempt === labelAttempt) {
+                        this.labelProgress = event.detail.progress;
+                    }
+                },
+                () => settle(false),
+            );
+        },
+
+        cancelLabel() {
+            if (this.labelUploadState !== 'uploading') {
+                return;
+            }
+            labelAttempt++;
+            this.$wire.cancelLabelUpload();
+            this.settleLabel(false);
+        },
+
+        settleLabel(failed) {
+            this.labelUploadState = 'idle';
+            this.labelFailed = failed;
+            this.labelProgress = 0;
+            void this.$nextTick(() => {
+                if (document.activeElement === document.body) {
+                    this.$refs.labelCamera?.focus();
+                }
+            });
         },
     };
 }

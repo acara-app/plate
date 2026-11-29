@@ -20,6 +20,7 @@ use App\Models\AnalysisDraft;
 use App\Models\MealPhoto;
 use App\Models\PhotoAnalysisRequest;
 use App\Models\User;
+use App\Utilities\Base64Image;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Queue\TimeoutExceededException;
 use Illuminate\Support\Facades\DB;
@@ -28,16 +29,18 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
-it('accepts an encrypted recoverable analysis once without contacting the provider', function (): void {
-    Queue::fake();
+it('accepts an encrypted recoverable analysis once without contacting the provider', function (bool $withLabel): void {
+    config()->set('queue.default', 'database');
     $photo = UploadedFile::fake()->image('meal.jpg');
     $image = base64_encode((string) file_get_contents($photo->getRealPath()));
     $requestId = (string) Str::uuid();
     $guestId = (string) Str::uuid();
     $context = new PhotoAnalysisContext(null, $guestId, $requestId, 'public_snap_to_track', hash('sha256', $image));
+    $label = $withLabel ? Base64Image::fromBytes(UploadedFile::fake()->image('label.png')->getContent()) : null;
 
-    $analysis = resolve(StartPhotoAnalysis::class)->handle($requestId, $image, 'image/jpeg', $context);
-    $replayed = resolve(StartPhotoAnalysis::class)->handle($requestId, $image, 'image/jpeg', $context);
+    $start = resolve(StartPhotoAnalysis::class);
+    $analysis = $start->handle($requestId, $image, 'image/jpeg', $context, labelPhoto: $label);
+    $replayed = $start->handle($requestId, $image, 'image/jpeg', $context, labelPhoto: $label);
 
     expect($replayed->id)->toBe($analysis->id)
         ->and($analysis->status)->toBe(PhotoAnalysisStatus::Queued)
@@ -47,11 +50,20 @@ it('accepts an encrypted recoverable analysis once without contacting the provid
         ->and($analysis->context()->guestId)->toBe($guestId)
         ->and(DB::table('photo_analysis_requests')->value('image_base64'))->not->toBe($image)
         ->and(DB::table('photo_analysis_requests')->value('guest_id'))->not->toBe($guestId)
-        ->and($analysis->toArray())->not->toHaveKeys(['image_base64', 'guest_id', 'draft_token']);
+        ->and($analysis->toArray())->not->toHaveKeys(['image_base64', 'label_image_base64', 'guest_id', 'draft_token']);
 
-    Queue::assertPushed(ProcessPhotoAnalysis::class, 1);
-    expect(PhotoAnalysisRequest::query()->count())->toBe(1);
-});
+    if ($withLabel) {
+        expect(DB::table('photo_analysis_requests')->value('label_image_base64'))->not->toBe($label->base64())
+            ->and($analysis->fingerprint)->toBe($context->withLabel($label)->fingerprint)
+            ->and(fn () => $start->handle($requestId, $image, 'image/jpeg', $context))->toThrow(HttpException::class, 'This request belongs to a different photo.');
+    }
+
+    $queued = Queue::pop();
+    expect($queued?->resolveName())->toBe(ProcessPhotoAnalysis::class)
+        ->and($queued?->timeout())->toBe($withLabel ? 105 : 75)
+        ->and(Queue::pop())->toBeNull()
+        ->and(PhotoAnalysisRequest::query()->count())->toBe(1);
+})->with(['meal only' => false, 'meal with label' => true]);
 
 it('completes a slow queued analysis once and replays its durable draft without the input', function (): void {
     $request = PhotoAnalysisRequest::factory()->create();
@@ -144,10 +156,14 @@ it('reconciles stale processing or abandoned queued work without starting it aga
     'queue abandoned' => [PhotoAnalysisStatus::Queued, PhotoAnalysisFailure::QueueTimeout],
 ]);
 
-it('retries a failed photo once with a new immutable request id after a lost retry response', function (): void {
+it('retries a failed photo once with a new immutable request id after a lost retry response', function (bool $withLabel): void {
     Queue::fake();
     $previous = PhotoAnalysisRequest::factory()->create(['status' => PhotoAnalysisStatus::Failed, 'expires_at' => now()->addMinutes(12)]);
     $originalId = $previous->request_id;
+    $label = $withLabel ? Base64Image::fromBytes(UploadedFile::fake()->image('label.png')->getContent()) : null;
+    if ($label instanceof Base64Image) {
+        $previous->update(['label_image_base64' => $label->base64(), 'fingerprint' => $previous->context()->withLabel($label)->fingerprint]);
+    }
 
     $retry = resolve(RetryPhotoAnalysis::class)->handle($previous, null, $previous->guest_id);
     $again = resolve(RetryPhotoAnalysis::class)->handle($previous, null, $previous->guest_id);
@@ -157,9 +173,12 @@ it('retries a failed photo once with a new immutable request id after a lost ret
         ->and($previous->refresh()->request_id)->toBe($originalId)
         ->and($previous->retry_request_id)->toBe($retry->request_id)
         ->and($previous->image_base64)->toBeNull()
+        ->and($previous->label_image_base64)->toBeNull()
+        ->and($retry->label_image_base64)->toBe($label?->base64())
+        ->and($retry->fingerprint)->toBe($previous->fingerprint)
         ->and($retry->expires_at->equalTo($previous->expires_at))->toBeTrue();
     Queue::assertPushed(ProcessPhotoAnalysis::class, 1);
-});
+})->with(['meal only' => false, 'meal with label' => true]);
 
 it('does not expose a user-bound request through its former guest identity', function (): void {
     $owner = User::factory()->create();

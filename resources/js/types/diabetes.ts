@@ -70,6 +70,8 @@ export interface HealthEntry {
     created_at: string;
 }
 
+export type NutrientKey = 'calories' | 'carbs' | 'protein' | 'fat' | 'fiber';
+
 export interface FoodBreakdownItem {
     name: string;
     portion: string | null;
@@ -80,12 +82,25 @@ export interface FoodBreakdownItem {
     fat: number;
     fiber?: number | null;
     provenance: string;
+    label_nutrients?: NutrientKey[];
 }
 
 export interface FoodBreakdown {
     items: FoodBreakdownItem[];
     confidence: number | null;
     source: string | null;
+    nutrition_label?: PrintedNutritionLabel;
+}
+
+export interface PrintedNutritionLabel {
+    package: { pieces: number | null; count_text: string | null };
+    columns: {
+        heading_text: string | null;
+        flavor: string | null;
+        shared_flavors: string[];
+        basis_text: string;
+        nutrients: Record<NutrientKey, number | null>;
+    }[];
 }
 
 export interface ReadingType {

@@ -5,6 +5,13 @@ export type MealCameraError =
 
 export type MealCameraStatus = 'loading' | 'ready' | 'paused' | 'error';
 
+export type MealCameraFrame = 'square' | 'full';
+
+export interface MealCameraOptions {
+    frame?: MealCameraFrame;
+    filePrefix?: string;
+}
+
 export interface MealCameraState {
     status: MealCameraStatus;
     error: MealCameraError | null;
@@ -51,9 +58,15 @@ function canUseTorch(track: MediaStreamTrack | undefined): boolean {
     return capabilities?.torch === true;
 }
 
-async function captureSquare(video: HTMLVideoElement): Promise<File> {
+async function captureFrame(
+    video: HTMLVideoElement,
+    frame: MealCameraFrame,
+    filePrefix: string,
+): Promise<File> {
     const { videoWidth, videoHeight } = video;
     const size = Math.min(videoWidth, videoHeight);
+    const width = frame === 'square' ? size : videoWidth;
+    const height = frame === 'square' ? size : videoHeight;
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d');
 
@@ -61,18 +74,18 @@ async function captureSquare(video: HTMLVideoElement): Promise<File> {
         throw new Error('capture_failed');
     }
 
-    canvas.width = size;
-    canvas.height = size;
+    canvas.width = width;
+    canvas.height = height;
     context.drawImage(
         video,
-        (videoWidth - size) / 2,
-        (videoHeight - size) / 2,
-        size,
-        size,
+        (videoWidth - width) / 2,
+        (videoHeight - height) / 2,
+        width,
+        height,
         0,
         0,
-        size,
-        size,
+        width,
+        height,
     );
 
     const blob = await new Promise<Blob | null>((resolve) =>
@@ -83,12 +96,15 @@ async function captureSquare(video: HTMLVideoElement): Promise<File> {
         throw new Error('capture_failed');
     }
 
-    return new File([blob], `meal-${Date.now()}.jpg`, { type: 'image/jpeg' });
+    return new File([blob], `${filePrefix}-${Date.now()}.jpg`, {
+        type: 'image/jpeg',
+    });
 }
 
 export function createMealCameraSession(
     video: HTMLVideoElement,
     onChange: (state: MealCameraState) => void,
+    { frame = 'square', filePrefix = 'meal' }: MealCameraOptions = {},
 ): MealCameraSession {
     const state: MealCameraState = { ...initialMealCameraState };
     let stream: MediaStream | null = null;
@@ -232,7 +248,7 @@ export function createMealCameraSession(
 
             update({ capturing: true });
             try {
-                const photo = await captureSquare(video);
+                const photo = await captureFrame(video, frame, filePrefix);
 
                 return stream === current ? photo : null;
             } catch {
