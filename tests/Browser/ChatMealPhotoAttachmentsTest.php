@@ -79,10 +79,12 @@ it('keeps the draft while a label is retaken and sends the meal with only the ne
         ->click('[aria-label="Send message"]')
         ->assertNoJavaScriptErrors();
     $page->script(<<<'JS'
-        new Promise((resolve) => {
+        new Promise((resolve, reject) => {
+            const giveUp = setTimeout(() => reject(new Error('The message was not sent.')), 5000);
             const poll = setInterval(() => {
                 if (performance.getEntriesByType('resource').some((entry) => entry.name.includes('/chat/stream/'))) {
                     clearInterval(poll);
+                    clearTimeout(giveUp);
                     resolve(true);
                 }
             }, 50);
