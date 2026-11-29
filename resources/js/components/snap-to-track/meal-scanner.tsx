@@ -1,4 +1,9 @@
-import { CameraCaptureDialog } from '@/components/snap-to-track/camera-capture-dialog';
+import {
+    CameraCaptureDialog,
+    type CameraSubject,
+} from '@/components/snap-to-track/camera-capture-dialog';
+import { NutritionLabelPicker } from '@/components/snap-to-track/nutrition-label-picker';
+import { NUTRITION_LABEL_TYPES } from '@/lib/snap-to-track-photo';
 import { cn } from '@/lib/utils';
 import {
     Camera,
@@ -9,18 +14,20 @@ import {
     ScanLine,
     TriangleAlert,
 } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface MealScannerProps {
     photo: File | null;
     onChange: (photo: File) => void;
+    labelPhoto?: File | null;
+    onLabelChange?: (labelPhoto: File | null) => void;
+    labelInvalid?: boolean;
     processing: boolean;
     uploadPercentage: number | null;
     dropping?: boolean;
     paused?: boolean;
     error?: string;
-    photoOverlay?: ReactNode;
     className?: string;
 }
 
@@ -38,7 +45,7 @@ const PRESSABLE =
     'cursor-pointer touch-manipulation outline-none select-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-white/80 disabled:pointer-events-none disabled:opacity-50';
 
 const DOCK_PILL = cn(
-    'inline-flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-full bg-white/10 px-3 text-sm font-medium text-white transition-[scale,background-color] duration-150 ease-out hover:bg-white/[0.16] active:scale-[0.97] motion-reduce:transition-none',
+    'inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-full bg-white/10 px-2 py-1 text-sm leading-tight font-medium text-white transition-[scale,background-color] duration-150 ease-out hover:bg-white/[0.16] active:scale-[0.97] motion-reduce:transition-none',
     PRESSABLE,
 );
 
@@ -188,20 +195,24 @@ function AnalysisStatus({
 export function MealScanner({
     photo,
     onChange,
+    labelPhoto = null,
+    onLabelChange,
+    labelInvalid = false,
     processing,
     uploadPercentage,
     dropping = false,
     paused = false,
     error,
-    photoOverlay,
     className,
 }: MealScannerProps) {
     const { t } = useTranslation('common');
     const inputRef = useRef<HTMLInputElement>(null);
+    const labelInputRef = useRef<HTMLInputElement>(null);
     const shutterRef = useRef<HTMLButtonElement>(null);
     const analyzeRef = useRef<HTMLButtonElement>(null);
     const cameraTriggerRef = useRef<HTMLButtonElement | null>(null);
     const [cameraOpen, setCameraOpen] = useState(false);
+    const [cameraSubject, setCameraSubject] = useState<CameraSubject>('meal');
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [previewFailed, setPreviewFailed] = useState(false);
 
@@ -218,17 +229,25 @@ export function MealScanner({
         return () => URL.revokeObjectURL(url);
     }, [photo]);
 
-    function selectPhoto(file: File): void {
-        onChange(file);
+    function selectPhoto(file: File, subject: CameraSubject = 'meal'): void {
+        if (subject === 'label') {
+            onLabelChange?.(file);
+        } else {
+            onChange(file);
+        }
         setCameraOpen(false);
     }
 
-    function choosePhoto(): void {
-        inputRef.current?.click();
+    function choosePhoto(subject: CameraSubject = 'meal'): void {
+        (subject === 'label' ? labelInputRef : inputRef).current?.click();
     }
 
-    function openCamera(trigger: HTMLButtonElement): void {
+    function openCamera(
+        trigger: HTMLButtonElement,
+        subject: CameraSubject = 'meal',
+    ): void {
         cameraTriggerRef.current = trigger;
+        setCameraSubject(subject);
         setCameraOpen(true);
     }
 
@@ -274,10 +293,39 @@ export function MealScanner({
                     event.currentTarget.value = '';
                 }}
             />
+            {showsPhoto && onLabelChange && (
+                <input
+                    ref={labelInputRef}
+                    id="snap-nutrition-label"
+                    type="file"
+                    accept={NUTRITION_LABEL_TYPES.join(',')}
+                    aria-label={t('chat.attachment.nutrition_label')}
+                    aria-invalid={labelInvalid}
+                    aria-describedby={
+                        labelInvalid ? 'snap-photo-error' : undefined
+                    }
+                    disabled={processing}
+                    className="sr-only"
+                    tabIndex={-1}
+                    onChange={(event) => {
+                        const file = event.currentTarget.files?.[0];
+                        if (file) {
+                            selectPhoto(file, 'label');
+                        }
+                        event.currentTarget.value = '';
+                    }}
+                />
+            )}
 
             <div className="relative">
                 {showsPhoto ? (
-                    <div data-test="snap-photo-preview" className={FRAME}>
+                    <div
+                        data-test="snap-photo-preview"
+                        className={cn(
+                            FRAME,
+                            'aspect-auto h-[clamp(6rem,24dvh,12rem)] sm:h-[clamp(10rem,34dvh,20rem)]',
+                        )}
+                    >
                         {previewFailed ? (
                             <p className="flex max-w-64 flex-col items-center gap-3 px-6 text-center text-sm leading-snug text-white/70">
                                 <ImageOff
@@ -308,9 +356,8 @@ export function MealScanner({
                                 <ScanBeam />
                             </>
                         )}
-                        {!processing && photoOverlay}
                         {!processing && !showsError && !previewFailed && (
-                            <p className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-center">
+                            <p className="pointer-events-none absolute inset-x-3 bottom-3 hidden justify-center sm:flex">
                                 <span className="rounded-full bg-black/55 px-3.5 py-1.5 text-center text-xs font-medium text-white/90 backdrop-blur-md">
                                     {t('snap_to_track.index.preview_hint')}
                                 </span>
@@ -382,12 +429,17 @@ export function MealScanner({
                 )}
             </div>
 
-            <div className="@container/dock h-32">
+            <div
+                className={cn(
+                    '@container/dock',
+                    (!showsPhoto || processing) && 'h-32',
+                )}
+            >
                 {processing ? (
                     <AnalysisStatus uploadPercentage={uploadPercentage} />
                 ) : showsPhoto ? (
-                    <div className="flex h-full flex-col justify-end gap-2 pt-3">
-                        <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-2">
+                    <div className="flex flex-col gap-2 pt-2">
+                        <div className="grid grid-cols-2 gap-2">
                             <button
                                 type="button"
                                 aria-haspopup="dialog"
@@ -400,24 +452,32 @@ export function MealScanner({
                                     className="size-4 shrink-0 @max-[19rem]/dock:hidden"
                                     aria-hidden="true"
                                 />
-                                <span className="truncate">
-                                    {t('snap_to_track.index.retake')}
+                                <span>
+                                    {t('snap_to_track.index.retake_meal_photo')}
                                 </span>
                             </button>
                             <button
                                 type="button"
                                 className={DOCK_PILL}
-                                onClick={choosePhoto}
+                                onClick={() => choosePhoto()}
                             >
                                 <ImagePlus
                                     className="size-4 shrink-0 @max-[19rem]/dock:hidden"
                                     aria-hidden="true"
                                 />
-                                <span className="truncate">
-                                    {t('snap_to_track.index.replace')}
-                                </span>
+                                <span>{t('snap_to_track.index.replace')}</span>
                             </button>
                         </div>
+                        {onLabelChange && (
+                            <NutritionLabelPicker
+                                photo={labelPhoto}
+                                onTakePhoto={(trigger) =>
+                                    openCamera(trigger, 'label')
+                                }
+                                onChoosePhoto={() => choosePhoto('label')}
+                                onRemove={() => onLabelChange(null)}
+                            />
+                        )}
                         <button
                             ref={analyzeRef}
                             type="submit"
@@ -434,7 +494,7 @@ export function MealScanner({
                     <div className="grid h-full grid-cols-3 items-start justify-items-center pt-3">
                         <button
                             type="button"
-                            onClick={choosePhoto}
+                            onClick={() => choosePhoto()}
                             className={cn(
                                 'group/dock flex flex-col items-center gap-1.5 rounded-2xl',
                                 PRESSABLE,
@@ -475,10 +535,11 @@ export function MealScanner({
 
             <CameraCaptureDialog
                 open={cameraOpen && !processing}
+                subject={cameraSubject}
                 onOpenChange={setCameraOpen}
                 onCloseAutoFocus={restoreCameraFocus}
-                onCapture={selectPhoto}
-                onChoosePhoto={choosePhoto}
+                onCapture={(file) => selectPhoto(file, cameraSubject)}
+                onChoosePhoto={() => choosePhoto(cameraSubject)}
             />
         </div>
     );

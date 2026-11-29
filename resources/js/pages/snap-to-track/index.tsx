@@ -13,8 +13,8 @@ import {
     type PhotoAllowance,
 } from '@/components/photo-allowance';
 import { MealScanner } from '@/components/snap-to-track/meal-scanner';
-import { NutritionLabelPicker } from '@/components/snap-to-track/nutrition-label-picker';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { supportsLabelAnalysis } from '@/lib/snap-to-track-photo';
 import { cn, generateUUID } from '@/lib/utils';
 import { type AiAllowance } from '@/types';
 import { Form, Head } from '@inertiajs/react';
@@ -54,6 +54,7 @@ export default function SnapToTrackIndex({
     const { t } = useTranslation('common');
     const [photo, setPhoto] = useState<File | null>(null);
     const [labelPhoto, setLabelPhoto] = useState<File | null>(null);
+    const [labelError, setLabelError] = useState<string | null>(null);
     const [analysisRequestId, setAnalysisRequestId] = useState(generateUUID);
     const [dropping, setDropping] = useState(false);
     const [dayPart] = useState(currentDayPart);
@@ -67,11 +68,18 @@ export default function SnapToTrackIndex({
     function selectPhoto(file: File): void {
         setPhoto(file);
         setLabelPhoto(null);
+        setLabelError(null);
         setAnalysisRequestId(generateUUID());
         formRef.current?.clearErrors('photo', 'label_photo');
     }
 
     function selectLabel(file: File | null): void {
+        if (file && !supportsLabelAnalysis(file)) {
+            setLabelError(t('chat.composer.label_file_requirements'));
+            return;
+        }
+
+        setLabelError(null);
         setLabelPhoto(file);
         setAnalysisRequestId(generateUUID());
         formRef.current?.clearErrors('label_photo');
@@ -183,12 +191,19 @@ export default function SnapToTrackIndex({
                     <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
                         <div className="mx-auto grid min-h-[min(100%,48rem)] w-full max-w-[30rem] grid-cols-1 grid-rows-[auto_1fr] gap-4 px-3 pt-[4.25rem] pb-[max(0.75rem,env(safe-area-inset-bottom))] @min-[56rem]:min-h-full @min-[56rem]:max-w-[62rem] @min-[56rem]:grid-cols-[minmax(0,1fr)_27rem] @min-[56rem]:grid-rows-[1fr_auto_1fr] @min-[56rem]:gap-x-16 @min-[56rem]:gap-y-0 @min-[56rem]:px-10 @min-[56rem]:pt-[4.5rem] @min-[56rem]:pb-10">
                             <div className="px-1 @min-[56rem]:col-start-1 @min-[56rem]:row-start-2 @min-[56rem]:px-0">
-                                <h1 className="sr-only">
+                                <h1
+                                    className={
+                                        photo
+                                            ? 'text-xl font-bold tracking-tight @min-[56rem]:sr-only'
+                                            : 'sr-only'
+                                    }
+                                >
                                     {t('snap_to_track.title')}
                                 </h1>
                                 <h2
                                     className={cn(
                                         'text-[1.75rem] leading-[1.15] font-bold tracking-tight text-balance @min-[56rem]:text-5xl @min-[56rem]:leading-[1.05]',
+                                        photo && '@max-[56rem]:hidden',
                                         ENTER,
                                     )}
                                 >
@@ -199,6 +214,7 @@ export default function SnapToTrackIndex({
                                 <p
                                     className={cn(
                                         'mt-1 text-[15px] leading-snug text-muted-foreground [animation-delay:80ms] @min-[56rem]:hidden',
+                                        photo && '@max-[56rem]:hidden',
                                         ENTER,
                                     )}
                                 >
@@ -272,10 +288,26 @@ export default function SnapToTrackIndex({
                                                     name="analysis_request_id"
                                                     value={analysisRequestId}
                                                 />
-                                                <div className={STAGE}>
+                                                <div
+                                                    className={
+                                                        photo
+                                                            ? 'flex flex-1 items-center justify-center'
+                                                            : STAGE
+                                                    }
+                                                >
                                                     <MealScanner
                                                         photo={photo}
                                                         onChange={selectPhoto}
+                                                        labelPhoto={labelPhoto}
+                                                        onLabelChange={
+                                                            selectLabel
+                                                        }
+                                                        labelInvalid={
+                                                            !!(
+                                                                errors.label_photo ??
+                                                                labelError
+                                                            )
+                                                        }
                                                         processing={processing}
                                                         uploadPercentage={
                                                             progress?.percentage ??
@@ -284,24 +316,15 @@ export default function SnapToTrackIndex({
                                                         dropping={dropping}
                                                         error={
                                                             errors.photo ??
-                                                            errors.label_photo
+                                                            errors.label_photo ??
+                                                            labelError ??
+                                                            undefined
                                                         }
-                                                        photoOverlay={
-                                                            <NutritionLabelPicker
-                                                                photo={
-                                                                    labelPhoto
-                                                                }
-                                                                onChange={
-                                                                    selectLabel
-                                                                }
-                                                                errorId={
-                                                                    errors.label_photo
-                                                                        ? 'snap-photo-error'
-                                                                        : undefined
-                                                                }
-                                                            />
+                                                        className={
+                                                            photo
+                                                                ? 'w-full max-w-[27rem]'
+                                                                : SCANNER_SIZE
                                                         }
-                                                        className={SCANNER_SIZE}
                                                     />
                                                 </div>
                                             </>
