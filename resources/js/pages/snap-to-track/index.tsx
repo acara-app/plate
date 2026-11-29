@@ -273,42 +273,36 @@ export default function SnapToTrackIndex({
                                                     value={analysisRequestId}
                                                 />
                                                 <div className={STAGE}>
-                                                    <div
-                                                        className={cn(
-                                                            SCANNER_SIZE,
-                                                            'flex flex-col gap-3',
-                                                        )}
-                                                    >
-                                                        {photo &&
-                                                            !processing && (
-                                                                <NutritionLabelPicker
-                                                                    photo={
-                                                                        labelPhoto
-                                                                    }
-                                                                    onChange={
-                                                                        selectLabel
-                                                                    }
-                                                                    error={
-                                                                        errors.label_photo
-                                                                    }
-                                                                />
-                                                            )}
-                                                        <MealScanner
-                                                            photo={photo}
-                                                            onChange={
-                                                                selectPhoto
-                                                            }
-                                                            processing={
-                                                                processing
-                                                            }
-                                                            uploadPercentage={
-                                                                progress?.percentage ??
-                                                                null
-                                                            }
-                                                            dropping={dropping}
-                                                            error={errors.photo}
-                                                        />
-                                                    </div>
+                                                    <MealScanner
+                                                        photo={photo}
+                                                        onChange={selectPhoto}
+                                                        processing={processing}
+                                                        uploadPercentage={
+                                                            progress?.percentage ??
+                                                            null
+                                                        }
+                                                        dropping={dropping}
+                                                        error={
+                                                            errors.photo ??
+                                                            errors.label_photo
+                                                        }
+                                                        photoOverlay={
+                                                            <NutritionLabelPicker
+                                                                photo={
+                                                                    labelPhoto
+                                                                }
+                                                                onChange={
+                                                                    selectLabel
+                                                                }
+                                                                errorId={
+                                                                    errors.label_photo
+                                                                        ? 'snap-photo-error'
+                                                                        : undefined
+                                                                }
+                                                            />
+                                                        }
+                                                        className={SCANNER_SIZE}
+                                                    />
                                                 </div>
                                             </>
                                         )}

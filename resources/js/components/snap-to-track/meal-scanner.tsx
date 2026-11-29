@@ -9,7 +9,7 @@ import {
     ScanLine,
     TriangleAlert,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface MealScannerProps {
@@ -20,6 +20,7 @@ interface MealScannerProps {
     dropping?: boolean;
     paused?: boolean;
     error?: string;
+    photoOverlay?: ReactNode;
     className?: string;
 }
 
@@ -192,6 +193,7 @@ export function MealScanner({
     dropping = false,
     paused = false,
     error,
+    photoOverlay,
     className,
 }: MealScannerProps) {
     const { t } = useTranslation('common');
@@ -306,6 +308,7 @@ export function MealScanner({
                                 <ScanBeam />
                             </>
                         )}
+                        {!processing && photoOverlay}
                         {!processing && !showsError && !previewFailed && (
                             <p className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-center">
                                 <span className="rounded-full bg-black/55 px-3.5 py-1.5 text-center text-xs font-medium text-white/90 backdrop-blur-md">
