@@ -19,10 +19,19 @@ it('gives every photo chosen in the scanner its own analysis request ID', functi
     $this->actingAs($user);
     $photo = UploadedFile::fake()->image('meal.jpg', 64, 64);
 
-    $page = visit(route('snap-to-track.index', absolute: false))->attach('#snap-photo', (string) $photo->getRealPath());
+    $page = visit(route('snap-to-track.index', absolute: false))
+        ->assertMissing('#snap-nutrition-label')
+        ->attach('#snap-photo', (string) $photo->getRealPath());
     $firstRequestId = $page->value('input[name="analysis_request_id"]');
 
-    $page->attach('#snap-photo', (string) $photo->getRealPath())
+    $label = UploadedFile::fake()->image('nutrition-label.jpg', 48, 64);
+    $page->attach('#snap-nutrition-label', (string) $label->getRealPath())
         ->assertValueIsNot('input[name="analysis_request_id"]', $firstRequestId)
+        ->assertPresent('button[aria-label="Remove nutrition label photo"]');
+    $pairedRequestId = $page->value('input[name="analysis_request_id"]');
+
+    $page->attach('#snap-photo', (string) $photo->getRealPath())
+        ->assertMissing('button[aria-label="Remove nutrition label photo"]')
+        ->assertValueIsNot('input[name="analysis_request_id"]', $pairedRequestId)
         ->assertNoJavaScriptErrors();
 });

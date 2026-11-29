@@ -9,10 +9,12 @@ use App\Ai\Attributes\AiToolSensitivity;
 use App\Data\Billing\PhotoAnalysisContext;
 use App\Data\Billing\PhotoEntitlement;
 use App\Data\Billing\PhotoOffer;
+use App\Data\ChatPhotoAttachment;
 use App\Enums\DataSensitivity;
 use App\Exceptions\Billing\PhotoLimitExceeded;
 use App\Exceptions\Billing\UsageLimitExceededException;
 use App\Models\User;
+use App\Utilities\Base64Image as DecodedImage;
 use App\Utilities\LanguageUtil;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Facades\Auth;
@@ -42,12 +44,20 @@ final readonly class AnalyzePhoto implements Tool
 
     public function description(): string
     {
-        return 'Analyze a food photo shared by the user. Performs detailed nutritional analysis including calorie count, macronutrients (protein, carbs, fat), and portion size estimation for each food item. Use this tool when the user shares a photo of food or a meal. After receiving the results, present BOTH the per-ingredient breakdown (showing calories and carbs for each item) AND the meal totals. This per-item detail helps users understand where their carbs and calories come from. Present for confirmation before logging with log_health_entry. If the result has an `error`, the photo was not analyzed: explain why in one or two sentences and do not call this tool again for that photo. If it also has a `plan`, you may mention that plan once with its price and link.';
+        $description = 'Analyze a food photo shared by the user. Performs detailed nutritional analysis including calorie count, macronutrients (protein, carbs, fat), and portion size estimation for each food item. Use this tool when the user shares a photo of food or a meal. After receiving the results, present BOTH the per-ingredient breakdown (showing calories and carbs for each item) AND the meal totals. This per-item detail helps users understand where their carbs and calories come from. Present for confirmation before logging with log_health_entry. If the result has an `error`, the photo was not analyzed: explain why in one or two sentences and do not call this tool again for that photo. If it also has a `plan`, you may mention that plan once with its price and link.';
+
+        if ($this->labelPhoto() instanceof Base64Image) {
+            $description .= ' The user attached a nutrition label for this meal. Use this tool for the paired photos. Keep the returned portions and totals. Only describe nutrients listed in an item’s label_nutrients as coming from the label. If no nutrients matched, explain that the meal values are photo estimates.';
+        }
+
+        return $description;
     }
 
     public function handle(Request $request): string
     {
-        if ($this->images === []) {
+        $image = ChatPhotoAttachment::withoutLabels($this->images)[0] ?? null;
+
+        if (! $image instanceof Base64Image) {
             return (string) json_encode([
                 'error' => 'No image was provided. Please share a photo first.',
             ]);
@@ -55,7 +65,7 @@ final readonly class AnalyzePhoto implements Tool
 
         $user = $this->user ?? Auth::user();
 
-        $image = $this->images[0];
+        $label = $this->labelPhoto();
 
         $language = null;
         $languageCode = null;
@@ -71,6 +81,7 @@ final readonly class AnalyzePhoto implements Tool
                 $language,
                 $languageCode,
                 new PhotoAnalysisContext($user, null, $this->requestId, 'chat', hash('sha256', $image->base64)),
+                labelPhoto: $label instanceof Base64Image ? DecodedImage::decode($label->base64) : null,
             );
         } catch (PhotoLimitExceeded $photoLimitExceeded) {
             return $this->notAnalyzed($photoLimitExceeded->getMessage(), $photoLimitExceeded->entitlement);
@@ -93,6 +104,11 @@ final readonly class AnalyzePhoto implements Tool
                 ->description('Optional context about what the user wants to know about the photo (e.g., "How many calories?", "Is this healthy?"). Defaults to general food analysis.')
                 ->required(),
         ];
+    }
+
+    private function labelPhoto(): ?Base64Image
+    {
+        return array_find($this->images, ChatPhotoAttachment::isLabel(...));
     }
 
     private function notAnalyzed(string $reason, ?PhotoEntitlement $entitlement = null): string

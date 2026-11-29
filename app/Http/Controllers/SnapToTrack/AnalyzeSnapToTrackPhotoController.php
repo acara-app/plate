@@ -18,6 +18,7 @@ use App\Http\Requests\SnapToTrack\AnalyzeSnapToTrackPhotoRequest;
 use App\Models\AnalysisDraft;
 use App\Models\HealthSyncSample;
 use App\Models\User;
+use App\Utilities\Base64Image;
 use App\Utilities\LanguageUtil;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
@@ -43,6 +44,8 @@ final readonly class AnalyzeSnapToTrackPhotoController
             return back()->withErrors(['photo' => __('Please select a photo to analyze.')]);
         }
 
+        $labelFile = $request->file('label_photo');
+
         try {
             ['label' => $language, 'code' => $languageCode] = LanguageUtil::resolve($this->currentUser->locale);
 
@@ -55,6 +58,7 @@ final readonly class AnalyzeSnapToTrackPhotoController
                 $language,
                 $languageCode,
                 PhotoAnalysisContext::fromRequest($request, 'authenticated_snap_to_track', $imageBase64, $this->currentUser),
+                labelPhoto: $labelFile instanceof UploadedFile ? Base64Image::fromBytes((string) $labelFile->get()) : null,
             );
         } catch (PhotoLimitExceeded $exception) {
             return to_route('snap-to-track.index')->withErrors(['photo' => $exception->getMessage()]);
@@ -75,6 +79,9 @@ final readonly class AnalyzeSnapToTrackPhotoController
             return back()->withErrors(['photo' => __('Something went wrong. Please try again.')]);
         } finally {
             $this->deleteUploadedPhoto($photo);
+            if ($labelFile instanceof UploadedFile) {
+                $this->deleteUploadedPhoto($labelFile);
+            }
         }
 
         if ($analysis->items->count() === 0) {

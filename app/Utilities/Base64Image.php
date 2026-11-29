@@ -35,6 +35,11 @@ final readonly class Base64Image
             return null;
         }
 
+        return self::fromBytes($bytes);
+    }
+
+    public static function fromBytes(string $bytes): ?self
+    {
         $info = @getimagesizefromstring($bytes);
 
         if ($info === false) {

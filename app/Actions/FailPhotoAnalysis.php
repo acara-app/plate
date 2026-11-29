@@ -47,7 +47,7 @@ final readonly class FailPhotoAnalysis
                     DB::afterCommit(fn () => $this->keepPhoto($current, $user, $image, $token));
                 }
 
-                $current->update(['status' => PhotoAnalysisStatus::Succeeded, 'draft_token' => $token, 'image_base64' => null, 'completed_at' => now()]);
+                $current->update(['status' => PhotoAnalysisStatus::Succeeded, 'draft_token' => $token, 'image_base64' => null, 'label_image_base64' => null, 'completed_at' => now()]);
 
                 return true;
             }
@@ -56,7 +56,7 @@ final readonly class FailPhotoAnalysis
                 'status' => PhotoAnalysisStatus::Failed,
                 'failure_code' => $failure,
                 'failed_at' => now(),
-                ...$current->isExpired() ? ['image_base64' => null, 'draft_token' => null] : [],
+                ...$current->isExpired() ? ['image_base64' => null, 'label_image_base64' => null, 'draft_token' => null] : [],
             ]);
 
             return true;

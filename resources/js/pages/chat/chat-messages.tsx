@@ -117,25 +117,50 @@ function Attachments({
 
     return (
         <ul className={cn('flex flex-wrap gap-2', className)}>
-            {files.map((file, index) => (
-                <li key={`${file.url.slice(-24)}-${index}`}>
-                    {file.mediaType?.startsWith('image/') ? (
-                        <img
-                            src={file.url}
-                            alt={file.filename ?? t('chat.attachment.photo')}
-                            className="h-36 max-w-full rounded-2xl bg-muted object-cover sm:h-44"
-                        />
-                    ) : (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-muted/70 px-3 py-1.5 text-[13px] text-muted-foreground">
-                            <Paperclip
-                                className="size-3.5 shrink-0"
-                                aria-hidden="true"
-                            />
-                            {file.filename ?? t('chat.attachment.file')}
-                        </span>
-                    )}
-                </li>
-            ))}
+            {files.map((file, index) => {
+                const role = file.providerMetadata?.plate?.role;
+                const caption =
+                    role === 'meal_photo'
+                        ? t('snap_to_track.index.upload_label')
+                        : role === 'nutrition_label'
+                          ? t('chat.attachment.nutrition_label')
+                          : null;
+
+                return (
+                    <li key={`${file.url.slice(-24)}-${index}`}>
+                        {file.mediaType?.startsWith('image/') ? (
+                            <figure>
+                                <img
+                                    src={file.url}
+                                    alt={
+                                        file.filename ??
+                                        t('chat.attachment.photo')
+                                    }
+                                    className={cn(
+                                        'h-36 max-w-full rounded-2xl bg-muted sm:h-44',
+                                        role === 'nutrition_label'
+                                            ? 'object-contain'
+                                            : 'object-cover',
+                                    )}
+                                />
+                                {caption && (
+                                    <figcaption className="mt-1 text-xs font-medium text-muted-foreground">
+                                        {caption}
+                                    </figcaption>
+                                )}
+                            </figure>
+                        ) : (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-muted/70 px-3 py-1.5 text-[13px] text-muted-foreground">
+                                <Paperclip
+                                    className="size-3.5 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                {file.filename ?? t('chat.attachment.file')}
+                            </span>
+                        )}
+                    </li>
+                );
+            })}
         </ul>
     );
 }

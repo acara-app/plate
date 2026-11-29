@@ -23,6 +23,7 @@ final class HealthLogData extends Data
 {
     /**
      * @param  list<array<string, mixed>>|null  $foodItems
+     * @param  array<array-key, mixed>|null  $nutritionLabel
      */
     public function __construct(
         public bool $isHealthData,
@@ -61,6 +62,7 @@ final class HealthLogData extends Data
         public ?float $sleepHours = null,
         public ?SleepQuality $sleepQuality = null,
         public ?StressLevel $stressLevel = null,
+        public ?array $nutritionLabel = null,
     ) {}
 
     /**
@@ -431,6 +433,9 @@ final class HealthLogData extends Data
                 'draft_reference' => $this->draftReference,
                 'items' => $this->foodItems,
             ];
+            if ($this->nutritionLabel !== null) {
+                $metadata['snap_to_track']['nutrition_label'] = $this->nutritionLabel;
+            }
         }
 
         return $metadata === [] ? null : $metadata;

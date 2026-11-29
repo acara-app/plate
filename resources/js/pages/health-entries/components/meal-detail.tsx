@@ -42,6 +42,7 @@ import {
 } from './macros';
 import DetailsForm from './meal-details-form';
 import MealTypeSwitch from './meal-type-switch';
+import MealNutritionLabel from './meal-nutrition-label';
 import PhotoHero from './photo-hero';
 import { EASE_OUT, PRESS_BUTTON, PRESSABLE } from './pressable';
 import ValueForm from './value-form';
@@ -197,7 +198,20 @@ export default function MealDetail({
                   ]
                 : items.map((current, index) =>
                       index === ingredientIndex
-                          ? { ...current, ...item }
+                          ? {
+                                ...current,
+                                ...item,
+                                label_nutrients:
+                                    current.name === item.name &&
+                                    current.portion === item.portion &&
+                                    current.grams === item.grams
+                                        ? current.label_nutrients?.filter(
+                                              (field) =>
+                                                  current[field] ===
+                                                  item[field],
+                                          )
+                                        : undefined,
+                            }
                           : current,
                   ),
         );
@@ -571,6 +585,29 @@ export default function MealDetail({
                                                         {item.portion}
                                                     </span>
                                                 )}
+                                                {!!item.label_nutrients
+                                                    ?.length && (
+                                                    <span className="text-xs text-muted-foreground">
+                                                        {t(
+                                                            'health_entries.detail.nutrients_from_label',
+                                                            {
+                                                                nutrients:
+                                                                    new Intl.ListFormat(
+                                                                        locale,
+                                                                    ).format(
+                                                                        item.label_nutrients.map(
+                                                                            (
+                                                                                field,
+                                                                            ) =>
+                                                                                t(
+                                                                                    `health_entries.nutrition.${field}`,
+                                                                                ),
+                                                                        ),
+                                                                    ),
+                                                            },
+                                                        )}
+                                                    </span>
+                                                )}
                                             </span>
                                             <span className="shrink-0 text-right tabular-nums">
                                                 <span className="font-semibold">
@@ -620,6 +657,9 @@ export default function MealDetail({
                             )}
                         </ul>
                     </section>
+                )}
+                {analysis?.nutrition_label && (
+                    <MealNutritionLabel label={analysis.nutrition_label} />
                 )}
                 <section
                     aria-labelledby="meal-type-heading"

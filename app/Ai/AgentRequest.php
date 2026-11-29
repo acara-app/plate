@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Ai;
 
 use App\Data\Ai\AgentModelData;
+use App\Data\ChatPhotoAttachment;
 use Laravel\Ai\Enums\Lab;
 use Laravel\Ai\Files\Base64Image;
 
@@ -25,6 +26,14 @@ final readonly class AgentRequest
     public function hasImages(): bool
     {
         return $this->images !== [];
+    }
+
+    /**
+     * @return list<Base64Image>
+     */
+    public function modelAttachments(): array
+    {
+        return ChatPhotoAttachment::withoutLabels($this->images);
     }
 
     /**

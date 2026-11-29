@@ -34,7 +34,7 @@ final class FoodPhotoAnalyzerAgent implements AcceptsImages, Agent, BillsUsageTo
     use Promptable;
     use ReasonsWithMediumEffort;
 
-    public const string PROMPT_VERSION = '8';
+    public const string PROMPT_VERSION = '11';
 
     public ?User $user = null;
 
@@ -88,15 +88,10 @@ final class FoodPhotoAnalyzerAgent implements AcceptsImages, Agent, BillsUsageTo
     public function instructions(): string
     {
         $output = [
-            'Return the analysis using the provided structured format.',
-            'Each item MUST have accurate per-item values: name (food name), calories (kcal), protein (g), carbs (g), fat (g), fiber (g of total dietary fiber), portion (estimated size), grams (numeric total weight), match_name (canonical English food name)',
-            'carbs is total carbohydrate including dietary fiber; fiber is reported separately as well and is never subtracted from carbs',
-            'Do NOT put all macros in the totals only — each food item must carry its own calorie and macro breakdown',
-            'grams is the item\'s estimated total weight as a number, e.g. 150 for 150g of rice — provide it for every item',
-            'match_name is the food\'s short canonical English name, e.g. "rice, white, cooked" or "chicken breast, grilled" — always English, even when name is in another language',
-            'confidence is a percentage (0-100) indicating how confident you are in the analysis',
-            'All nutritional values should be rounded to 1 decimal place',
-            'If no food is detected in the image, return empty items array with zeros for totals and confidence of 0',
+            'Give each item a display `name` and a short canonical English `match_name` (e.g., "rice, white, cooked").',
+            "Round each item's nutrient values to one decimal place, then sum the rounded item values for each matching `total_*` field.",
+            'Give one whole-number `confidence` score from 0 to 100 for the meal estimate. Lower it when the image is unclear, foods are ambiguous, or portion sizes are hard to judge.',
+            'If no food is recognizable, return an empty `items` array, 0 for every total, and 0 for `confidence`.',
         ];
 
         if ($this->language !== null && $this->languageCode !== null) {
@@ -110,26 +105,25 @@ final class FoodPhotoAnalyzerAgent implements AcceptsImages, Agent, BillsUsageTo
 
         return (string) new SystemPrompt(
             background: [
-                'You are an expert nutritionist and food recognition specialist.',
-                'Your task is to analyze food photos and identify ALL distinct food items with accurate per-item nutritional data.',
-                'You have extensive knowledge of food portions, calories, macronutrients (protein, carbs, fat), and dietary fiber.',
-                'You can accurately estimate portion sizes from visual inspection.',
-                'Accuracy per ingredient matters more than speed — users track per-item carbohydrate values closely.',
+                'Identify every distinct food visible in the photo and estimate the nutrients in each pictured portion.',
+                'You are a nutritionist specializing in food recognition. Take particular care with portions because users track per-item carbohydrate values closely.',
             ],
             context: $this->region === null ? [] : [
                 sprintf(
-                    'The person is probably in the country with ISO 3166-1 code `%s`. Use this only to choose between look-alike dishes: prefer the one commonly eaten there. What is visible in the photo always wins — never add or rename food because of the location.',
+                    'Likely country (ISO 3166-1): `%s`. Use this only to break a tie between visually plausible dishes. Never infer an extra food or override visible evidence from location alone.',
                     $this->region,
                 ),
             ],
             steps: [
-                '1. Carefully identify ALL distinct food items visible in the image — do not merge separate ingredients into one entry',
-                '2. Estimate how much of each item is actually in the photo, not a standard serving size — use the plate, bowl, cutlery, or hands for scale. Give it as readable text (e.g., "200g rice", "2 slices of toast", "half an avocado") AND as a numeric weight in the grams field',
-                '3. Account for fats that are easy to miss — when food looks fried, sautéed, roasted, glossy, or dressed, include the cooking oil, butter, sauce, or dressing it likely contains in that item\'s values',
-                '4. Give each item a canonical English match_name, even when name is localized to another language',
-                '5. Calculate calories, macros (protein, carbs, fat), and fiber for EACH identified food item individually — these per-item values are critical',
-                '6. Sum up total calories, macros, and fiber for the entire meal (must equal the sum of individual items)',
-                '7. Provide a confidence score based on image clarity and food recognizability',
+                '1. List foods and sides that can be portioned separately. Keep a mixed dish as one item when its ingredients cannot be distinguished and portioned separately.',
+                '2. When two plausible foods differ substantially in carbohydrate content, check the cut surface, texture and shape. If they remain hard to distinguish, use a name supported by what is visible and lower confidence.',
+                '3. Estimate the edible amount shown, not a standard serving size. Use the piece count, thickness and size relative to nearby foods, the plate or utensils. '
+                    .'For food in a bowl or container, estimate its volume as the inner capacity (mL) times the fraction of that capacity occupied by the item. '
+                    .'On a flat plate, estimate the volume of each item from the area it actually covers (cm²) times its average thickness (cm). '
+                    .'Convert either volume to grams using a plausible bulk density for the food as served (g/mL). If the image gives little evidence of scale or depth, rely on visible size or count cues and lower confidence. '
+                    .'Check that the estimated portions fit the amount visible on the plate. Describe each portion in `portion` (e.g., "2 slices") and give its total weight as a number in `grams`.',
+                '4. Include likely cooking oil or butter in the prepared item when its appearance supports it. Count a visible sauce or dressing once. If listed separately, exclude it from the food it covers.',
+                '5. For each item, use a typical nutrient composition per 100 g for the food as served and scale it to the estimated edible grams. For a mixed dish, estimate how much of it is starch from what is visible; a little rice or bread accounts for only part of the dish. Return `calories` in kcal and `protein`, `carbs`, `fat`, and `fiber` in grams. Include dietary fiber in `carbs`.',
             ],
             output: $output,
         );

@@ -79,6 +79,8 @@ final class ReviewedMealData extends Data
             'analyzer_version' => $draft->payload['analyzer_version'] ?? null,
             'source' => $draft->source->value,
             'draft_reference' => mb_substr($draft->token_hash, 0, 12),
+            'nutrition_label' => $draft->payload['nutrition_label'] ?? null,
+            'items' => $draft->payload['items'] ?? [],
         ]);
     }
 
@@ -94,7 +96,7 @@ final class ReviewedMealData extends Data
             calories: (int) round($this->totalOf('calories')),
             measuredAt: $this->measuredAt,
             notes: $this->mealLabel(),
-            foodItems: $this->normalizedItems(),
+            foodItems: $this->normalizedItems(self::normalizeItems($metadata['items'] ?? null)),
             confidence: is_int($metadata['confidence'] ?? null) ? $metadata['confidence'] : null,
             analyzerVersion: is_string($metadata['analyzer_version'] ?? null) ? $metadata['analyzer_version'] : null,
             foodSource: is_string($metadata['source'] ?? null) ? $metadata['source'] : null,
@@ -103,6 +105,7 @@ final class ReviewedMealData extends Data
             fiberGrams: $this->hasAny('fiber') ? $this->totalOf('fiber') : null,
             mealName: $this->mealName,
             mealNameProvided: $this->mealNameProvided,
+            nutritionLabel: is_array($metadata['nutrition_label'] ?? null) ? $metadata['nutrition_label'] : null,
         );
     }
 
@@ -123,11 +126,12 @@ final class ReviewedMealData extends Data
     }
 
     /**
+     * @param  list<array<string, mixed>>  $storedItems
      * @return list<array<string, mixed>>
      */
-    private function normalizedItems(): array
+    private function normalizedItems(array $storedItems): array
     {
-        return array_map(fn (array $item): array => [
+        $normalized = array_map(fn (array $item): array => [
             'name' => is_string($item['name'] ?? null) ? $item['name'] : '',
             'portion' => is_string($item['portion'] ?? null) ? $item['portion'] : null,
             'grams' => is_numeric($item['grams'] ?? null) ? round((float) $item['grams'], 1) : null,
@@ -138,6 +142,40 @@ final class ReviewedMealData extends Data
             'fiber' => is_numeric($item['fiber'] ?? null) ? round((float) $item['fiber'], 1) : null,
             'provenance' => in_array($item['provenance'] ?? null, ['model', 'reference'], true) ? 'model' : 'user',
         ], $this->items);
+
+        if (! array_any($storedItems, fn (array $stored): bool => isset($stored['label_nutrients']))) {
+            return $normalized;
+        }
+
+        foreach ($normalized as $index => $item) {
+            $samePortion = fn (array $candidate): bool => ($candidate['name'] ?? null) === $item['name']
+                && ($candidate['portion'] ?? null) === $item['portion']
+                && (is_numeric($candidate['grams'] ?? null) ? round((float) $candidate['grams'], 1) : null) === $item['grams'];
+            $matches = array_filter($storedItems, $samePortion);
+            if (count($matches) !== 1) {
+                continue;
+            }
+
+            if (count(array_filter($normalized, $samePortion)) !== 1) {
+                continue;
+            }
+
+            $stored = reset($matches);
+            $storedFields = $stored['label_nutrients'] ?? null;
+            if (! is_array($storedFields)) {
+                continue;
+            }
+
+            $verified = array_filter(['calories', 'carbs', 'protein', 'fat', 'fiber'], fn (string $field): bool => in_array($field, $storedFields, true)
+                && is_numeric($stored[$field] ?? null)
+                && is_numeric($this->items[$index][$field] ?? null)
+                && (float) $stored[$field] === (float) $item[$field]);
+            if ($verified !== []) {
+                $normalized[$index]['label_nutrients'] = array_values($verified);
+            }
+        }
+
+        return $normalized;
     }
 
     private function mealLabel(): string

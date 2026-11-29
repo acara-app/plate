@@ -21,7 +21,7 @@ final readonly class CreatePendingChatStreamTurn
     ) {}
 
     /**
-     * @param  list<array{type: string, name: ?string, base64: string, mime: ?string}>  $attachments
+     * @param  list<array{type: string, name: ?string, base64: string, mime: ?string, role?: string}>  $attachments
      */
     public function handle(
         Conversation $conversation,

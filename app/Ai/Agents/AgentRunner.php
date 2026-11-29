@@ -61,7 +61,7 @@ final class AgentRunner implements AcceptsImages, Agent, BillsUsageToUser, Conve
             ->continue($request->conversationId ?? '', as: $user)
             ->stream(
                 prompt: $request->message,
-                attachments: $request->images,
+                attachments: $request->modelAttachments(),
                 provider: $modelName->provider,
                 model: $modelName->model,
             );
@@ -91,7 +91,7 @@ final class AgentRunner implements AcceptsImages, Agent, BillsUsageToUser, Conve
                 ->continue($request->conversationId ?? '', as: $user)
                 ->prompt(
                     prompt: $request->message,
-                    attachments: $request->images,
+                    attachments: $request->modelAttachments(),
                     provider: $modelName->provider,
                     model: $modelName->model,
                 ),

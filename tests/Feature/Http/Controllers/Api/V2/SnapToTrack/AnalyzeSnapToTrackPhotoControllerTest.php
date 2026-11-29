@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Ai\Agents\FoodPhotoAnalyzerAgent;
+use App\Ai\Agents\NutritionLabelMatcherAgent;
+use App\Ai\Agents\NutritionLabelReaderAgent;
 use App\Http\Controllers\Api\V2\SnapToTrack\AnalyzeSnapToTrackPhotoController;
 use App\Models\AiUsage;
 use App\Models\AnalysisDraft;
@@ -13,6 +15,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Laravel\Ai\Prompts\AgentPrompt;
 use Laravel\Cashier\Subscription;
 
 covers(AnalyzeSnapToTrackPhotoController::class);
@@ -75,6 +78,126 @@ it('analyzes a data url photo into a claimed mobile draft', function (): void {
         ->and($response->json('draft_token'))->toBeString()
         ->and($draft->token_hash)->toBe(AnalysisDraft::hashToken((string) $response->json('draft_token')))
         ->and($response->json('expires_at'))->not->toBeEmpty();
+});
+
+it('matches a pictured packaged roll after fixing its food-only grams and count', function (): void {
+    FoodPhotoAnalyzerAgent::fake([[
+        'items' => [['name' => 'Braided bread twists', 'match_name' => 'bread twist', 'grams' => 75,
+            'portion' => '2 twists', 'calories' => 210, 'carbs' => 40, 'protein' => 4, 'fat' => 5]],
+        'total_calories' => 210, 'total_carbs' => 40, 'total_protein' => 4, 'total_fat' => 5, 'confidence' => 78,
+    ]])->preventStrayPrompts();
+    NutritionLabelReaderAgent::fake([[
+        'product_aliases' => ['braided roll'], 'package' => ['pieces' => 8, 'count_text' => '8 rolls'],
+        'columns' => [['flavor' => null, 'flavor_aliases' => [], 'basis_kind' => 'piece', 'basis_text' => 'per roll',
+            'basis_grams' => null, 'basis_pieces' => 1, 'package_pieces' => null, 'package_count_text' => null,
+            'inner_unit_aliases' => ['roll'], 'nutrients' => ['calories' => 90, 'carbs' => 14]]],
+    ]])->preventStrayPrompts();
+    NutritionLabelMatcherAgent::fake([['decisions' => [[
+        'item_index' => 0, 'column_index' => 0, 'decision' => 'single_declaration', 'same_inner_unit' => 'twists',
+        'food_evidence' => 'Two individually braided whole rolls.', 'label_evidence' => 'Braided bread rolls, per roll.',
+    ]]]])->preventStrayPrompts();
+
+    $this->withHeader('Authorization', 'Bearer '.$this->token)->postJson(route('api.v2.snap-to-track.analyze'), [
+        'photo' => apiSnapPhotoBase64(), 'label_photo' => apiSnapPhotoBase64(),
+    ])->assertOk()
+        ->assertJsonPath('analysis.total_carbs', 28)
+        ->assertJsonPath('analysis.total_calories', 180)
+        ->assertJsonPath('analysis.items.0.grams', 75)
+        ->assertJsonPath('analysis.items.0.portion', '2 twists');
+    NutritionLabelMatcherAgent::assertPromptedTimes(1);
+});
+
+it('reads an optional separate label once per request and keeps its panel in the analysis draft', function (): void {
+    fakeApiSnapAnalysis();
+    $panel = [
+        'product_aliases' => ['toast'],
+        'package' => ['pieces' => 2, 'count_text' => '2 slices', 'inner_unit_aliases' => ['slice']],
+        'columns' => [[
+            'flavor' => null, 'flavor_aliases' => [], 'basis_text' => 'per pack (2 slices)', 'basis_kind' => 'package',
+            'basis_grams' => null, 'basis_pieces' => null, 'package_pieces' => 2, 'package_count_text' => '2 slices',
+            'inner_unit_aliases' => ['slice'], 'nutrients' => ['calories' => 400, 'carbs' => 40],
+        ]],
+    ];
+    NutritionLabelReaderAgent::fake([$panel])->preventStrayPrompts();
+    sellPhotoPlans();
+    $this->withHeader('Authorization', 'Bearer '.$this->token)->withHeader('Idempotency-Key', (string) Str::uuid());
+    $photo = apiSnapPhotoBase64();
+    $label = apiSnapPhotoBase64();
+    $body = ['photo' => $photo, 'label_photo' => $label];
+    $this->postJson(route('api.v2.snap-to-track.analyze'), $body)->assertOk()
+        ->assertJsonPath('analysis.total_carbs', 20)
+        ->assertJsonPath('analysis.items.0.portion', '1 slice')
+        ->assertJsonPath('analysis.nutrition_label.package.pieces', 2)
+        ->assertJsonPath('analysis.items.0.label_nutrients', ['calories', 'carbs']);
+
+    expect(AnalysisDraft::query()->sole()->payload['nutrition_label'])->toBe($panel);
+    $this->postJson(route('api.v2.snap-to-track.analyze'), $body)->assertOk()->assertJsonPath('analysis.total_calories', 200);
+    $this->postJson(route('api.v2.snap-to-track.analyze'), ['photo' => $photo])->assertConflict();
+    FoodPhotoAnalyzerAgent::assertPromptedTimes(1);
+    NutritionLabelReaderAgent::assertPromptedTimes(1);
+});
+
+it('validates an attached label and returns the original estimate on a label reader failure', function (): void {
+    fakeApiSnapAnalysis();
+    Exceptions::fake();
+    NutritionLabelReaderAgent::fake(function (): never {
+        throw new RuntimeException('Label reader unavailable');
+    });
+    $this->withHeader('Authorization', 'Bearer '.$this->token);
+    $photo = apiSnapPhotoBase64();
+    $this->postJson(route('api.v2.snap-to-track.analyze'), ['photo' => $photo, 'label_photo' => 'xx'])
+        ->assertUnprocessable()->assertJsonValidationErrors('label_photo');
+    $this->postJson(route('api.v2.snap-to-track.analyze'), ['photo' => $photo, 'label_photo' => $photo])
+        ->assertOk()->assertJsonPath('analysis.total_calories', 320)
+        ->assertJsonMissingPath('analysis.nutrition_label')
+        ->assertJsonMissingPath('analysis.items.0.label_nutrients');
+    Exceptions::assertReported(RuntimeException::class);
+});
+
+it('reads the label only while the scan has time left', function (int $mealSeconds, ?int $readerTimeout, int $totalCarbs): void {
+    $this->freezeTime();
+    FoodPhotoAnalyzerAgent::fake(function () use ($mealSeconds): array {
+        $this->travel($mealSeconds)->seconds();
+
+        return ['items' => [['name' => 'Avocado toast', 'calories' => 320, 'protein' => 9, 'carbs' => 30, 'fat' => 19, 'portion' => '1 slice']],
+            'total_calories' => 320, 'total_protein' => 9, 'total_carbs' => 30, 'total_fat' => 19, 'confidence' => 74];
+    });
+    NutritionLabelReaderAgent::fake([[
+        'product_aliases' => ['toast'], 'package' => ['pieces' => 2, 'count_text' => '2 slices', 'inner_unit_aliases' => ['slice']],
+        'columns' => [['flavor' => null, 'flavor_aliases' => [], 'basis_text' => 'per pack (2 slices)', 'basis_kind' => 'package',
+            'basis_grams' => null, 'basis_pieces' => null, 'package_pieces' => 2, 'package_count_text' => '2 slices',
+            'inner_unit_aliases' => ['slice'], 'nutrients' => ['calories' => 400, 'carbs' => 40]]],
+    ]]);
+
+    $this->withHeader('Authorization', 'Bearer '.$this->token)->postJson(route('api.v2.snap-to-track.analyze'), [
+        'photo' => apiSnapPhotoBase64(), 'label_photo' => apiSnapPhotoBase64(),
+    ])->assertOk()->assertJsonPath('analysis.total_carbs', $totalCarbs);
+
+    if ($readerTimeout === null) {
+        NutritionLabelReaderAgent::assertNeverPrompted();
+    } else {
+        NutritionLabelReaderAgent::assertPrompted(fn (AgentPrompt $prompt): bool => $prompt->timeout === $readerTimeout);
+    }
+})->with([
+    'meal analysis leaves time for the label' => [20, 25, 20],
+    'meal analysis uses up the label time' => [40, null, 30],
+]);
+
+it('applies the label values when the reader leaves out the package count', function (): void {
+    fakeApiSnapAnalysis();
+    NutritionLabelReaderAgent::fake([[
+        'product_aliases' => ['toast'],
+        'columns' => [['flavor' => null, 'flavor_aliases' => [], 'basis_text' => 'per slice', 'basis_kind' => 'piece',
+            'basis_grams' => null, 'basis_pieces' => 1, 'package_pieces' => null, 'package_count_text' => null,
+            'inner_unit_aliases' => ['slice'], 'nutrients' => ['calories' => 150, 'carbs' => 18]]],
+    ]]);
+
+    $this->withHeader('Authorization', 'Bearer '.$this->token)->postJson(route('api.v2.snap-to-track.analyze'), [
+        'photo' => apiSnapPhotoBase64(), 'label_photo' => apiSnapPhotoBase64(),
+    ])->assertOk()
+        ->assertJsonPath('analysis.total_carbs', 18)
+        ->assertJsonPath('analysis.items.0.label_nutrients', ['calories', 'carbs'])
+        ->assertJsonPath('analysis.nutrition_label.package.pieces', null);
 });
 
 it('accepts a bare base64 payload without a data url prefix', function (): void {

@@ -47,6 +47,7 @@ final readonly class AnalyzeSnapToTrackPhotoController
                 $language,
                 $languageCode,
                 PhotoAnalysisContext::fromRequest($request, 'mobile_snap_to_track', $imageBase64, $user),
+                labelPhoto: $request->labelPhoto(),
             );
         } catch (PhotoLimitExceeded $exception) {
             return $exception->render();

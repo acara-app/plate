@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Ai\Agents\FoodPhotoAnalyzerAgent;
+use App\Ai\Agents\NutritionLabelReaderAgent;
 use App\Contracts\Billing\ManagesPhotoAnalyses;
 use App\Data\Billing\PhotoAnalysisContext;
 use App\Data\Billing\PhotoEntitlement;
@@ -321,6 +322,72 @@ it('shows analyze button after photo is uploaded', function (): void {
         ->assertDontSee('Tap to take photo or upload');
 });
 
+it('accepts an optional package label with the verified meal and shows printed values alongside the estimated portion', function (): void {
+    fakeTurnstileForSnapToTrack();
+    Queue::fake([ProcessPhotoAnalysis::class]);
+    FoodPhotoAnalyzerAgent::fake([[
+        'items' => [['name' => 'Rice cracker', 'match_name' => 'rice cracker', 'portion' => '1 cracker', 'grams' => 5,
+            'calories' => 24, 'carbs' => 4, 'protein' => 0.5, 'fat' => 1]],
+        'total_calories' => 24, 'total_carbs' => 4, 'total_protein' => 0.5, 'total_fat' => 1, 'confidence' => 80,
+    ]]);
+    NutritionLabelReaderAgent::fake([[
+        'product_aliases' => ['rice cracker'],
+        'package' => ['pieces' => 10, 'count_text' => '10 crackers', 'inner_unit_aliases' => ['cracker']],
+        'columns' => [[
+            'heading_text' => 'Original', 'flavor' => null, 'flavor_aliases' => [], 'shared_flavors' => [],
+            'basis_kind' => 'package', 'basis_text' => 'Per bag (10 crackers)', 'basis_pieces' => null, 'basis_grams' => null,
+            'package_pieces' => 10, 'package_count_text' => '10 crackers', 'inner_unit_aliases' => ['cracker'],
+            'nutrients' => ['calories' => 200, 'carbs' => 30, 'fat' => null, 'protein' => null, 'fiber' => null],
+        ]],
+    ]]);
+    $fileInfo = [['name' => 'photo.jpg', 'size' => 1024, 'type' => 'image/jpeg']];
+    $label = UploadedFile::fake()->image('package.jpg', 40, 60);
+    $component = Livewire::test('pages::snap-to-track')
+        ->set('turnstileToken', Turnstile::dummy())
+        ->call('_startUpload', 'photo', $fileInfo, false)
+        ->set('photo', UploadedFile::fake()->image('crackers.jpg'))
+        ->assertSee('Nutrition label photo (optional)')
+        ->call('_startUpload', 'labelPhoto', $fileInfo, false)
+        ->set('labelPhoto', $label)
+        ->assertSee('package.jpg')
+        ->call('analyze')
+        ->assertHasNoErrors()
+        ->assertSet('labelPhoto', null);
+
+    $request = PhotoAnalysisRequest::query()->sole();
+    expect($request->label_image_base64)->toBe(base64_encode($label->getContent()))
+        ->and($request->toArray())->not->toHaveKey('label_image_base64');
+
+    finishQueuedSnapAnalysis($component)->assertRedirect(route('snap-to-track.result'));
+    expect($request->refresh()->label_image_base64)->toBeNull();
+
+    Livewire::test('pages::snap-to-track-result')
+        ->assertSet('analysis.items.0.portion', '1 cracker')
+        ->assertSet('analysis.items.0.grams', 5)
+        ->assertSet('analysis.total_carbs', 3)
+        ->assertSet('analysis.total_calories', 20)
+        ->assertSee('From the label: Calories, Carbs')
+        ->assertSee('Pieces per package: 10')
+        ->assertSee('Per bag (10 crackers)')
+        ->assertSee('200 kcal');
+});
+
+it('discards an unreadable label and keeps the verified meal ready to analyze', function (): void {
+    Queue::fake([ProcessPhotoAnalysis::class]);
+    Livewire::test('pages::snap-to-track')
+        ->set('photo', UploadedFile::fake()->image('meal.jpg'))
+        ->set('turnstileToken', verifiedTurnstileTokenForSnapToTrack())
+        ->set('labelPhoto', UploadedFile::fake()->createWithContent('broken.jpg', "\xff\xd8\xff\xe0JFIF"))
+        ->assertHasErrors('labelPhoto')
+        ->assertSet('labelPhoto', null)
+        ->assertSee('Food photo preview')
+        ->call('analyze')
+        ->assertHasNoErrors();
+
+    Queue::assertPushed(ProcessPhotoAnalysis::class, 1);
+    expect(PhotoAnalysisRequest::query()->sole()->label_image_base64)->toBeNull();
+});
+
 it('clears the photo and reloads verification for the next upload', function (): void {
     $file = UploadedFile::fake()->image('food.jpg');
 
@@ -577,6 +644,28 @@ it('blocks temporary upload URL generation once the upload limit is exhausted', 
         ->call('_startUpload', 'photo', [['name' => 'food.jpg', 'size' => 1024, 'type' => 'image/jpeg']], false)
         ->assertHasErrors(['photo'])
         ->assertDispatched('upload:errored', name: 'photo');
+});
+
+it('requires verification for label uploads and lets a verified meal proceed when the label upload limit is reached', function (): void {
+    $fileInfo = [['name' => 'label.jpg', 'size' => 1024, 'type' => 'image/jpeg']];
+    $component = Livewire::test('pages::snap-to-track')
+        ->set('photo', UploadedFile::fake()->image('meal.jpg'))
+        ->call('_startUpload', 'labelPhoto', $fileInfo, false)
+        ->assertHasErrors(['turnstileToken'])
+        ->assertDispatched('upload:errored', name: 'labelPhoto');
+    foreach (range(1, 5) as $attempt) {
+        RateLimiter::hit('snap-to-track-upload:127.0.0.1', 3600);
+    }
+
+    Queue::fake([ProcessPhotoAnalysis::class]);
+    $component->set('turnstileToken', verifiedTurnstileTokenForSnapToTrack())
+        ->call('_startUpload', 'labelPhoto', $fileInfo, false)
+        ->assertHasErrors('labelPhoto')
+        ->assertNotDispatched('upload:generatedSignedUrl')
+        ->call('analyze')
+        ->assertHasNoErrors();
+    Queue::assertPushed(ProcessPhotoAnalysis::class, 1);
+    expect(PhotoAnalysisRequest::query()->sole()->label_image_base64)->toBeNull();
 });
 
 it('configures Livewire temporary uploads for photo-only hourly throttling', function (): void {
