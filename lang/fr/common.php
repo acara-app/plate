@@ -716,6 +716,8 @@ return [
             'remove_label_photo' => 'Retirer la photo du tableau nutritionnel',
             'retake_label_photo' => 'Reprendre la photo de l’étiquette',
             'replace_label_photo' => 'Remplacer l’étiquette depuis Photos',
+            'label_gallery' => 'Photos',
+            'label_finishing' => 'Finalisation…',
             'label_uploading' => 'Envoi de l’étiquette…',
             'cancel_label_upload' => 'Annuler l’envoi de l’étiquette',
             'label_upload_failed' => 'La photo de l’étiquette n’a pas été envoyée. Réessayez.',
