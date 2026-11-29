@@ -226,7 +226,6 @@ class extends Component
             return false;
         }
 
-        // Livewire expires the previous file, which the browser still needs if this response is lost.
         $this->labelPhoto = $this->labelUpload;
         $this->labelUpload = null;
 
