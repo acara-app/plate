@@ -13,6 +13,7 @@ import {
     type PhotoAllowance,
 } from '@/components/photo-allowance';
 import { MealScanner } from '@/components/snap-to-track/meal-scanner';
+import { NutritionLabelPicker } from '@/components/snap-to-track/nutrition-label-picker';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { cn, generateUUID } from '@/lib/utils';
 import { type AiAllowance } from '@/types';
@@ -52,6 +53,7 @@ export default function SnapToTrackIndex({
 }: SnapToTrackIndexProps) {
     const { t } = useTranslation('common');
     const [photo, setPhoto] = useState<File | null>(null);
+    const [labelPhoto, setLabelPhoto] = useState<File | null>(null);
     const [analysisRequestId, setAnalysisRequestId] = useState(generateUUID);
     const [dropping, setDropping] = useState(false);
     const [dayPart] = useState(currentDayPart);
@@ -64,8 +66,15 @@ export default function SnapToTrackIndex({
 
     function selectPhoto(file: File): void {
         setPhoto(file);
+        setLabelPhoto(null);
         setAnalysisRequestId(generateUUID());
-        formRef.current?.clearErrors('photo');
+        formRef.current?.clearErrors('photo', 'label_photo');
+    }
+
+    function selectLabel(file: File | null): void {
+        setLabelPhoto(file);
+        setAnalysisRequestId(generateUUID());
+        formRef.current?.clearErrors('label_photo');
     }
 
     function acceptsPhoto(): boolean {
@@ -193,7 +202,7 @@ export default function SnapToTrackIndex({
                                         ENTER,
                                     )}
                                 >
-                                    {t('snap_to_track.launcher.subtitle')}
+                                    {t('snap_to_track.index.upload_hint')}
                                 </p>
                                 <p
                                     className={cn(
@@ -250,6 +259,9 @@ export default function SnapToTrackIndex({
                                         transform={(data) => ({
                                             ...data,
                                             photo,
+                                            ...(labelPhoto && {
+                                                label_photo: labelPhoto,
+                                            }),
                                         })}
                                         className="flex min-h-0 flex-1 flex-col"
                                     >
@@ -261,18 +273,42 @@ export default function SnapToTrackIndex({
                                                     value={analysisRequestId}
                                                 />
                                                 <div className={STAGE}>
-                                                    <MealScanner
-                                                        photo={photo}
-                                                        onChange={selectPhoto}
-                                                        processing={processing}
-                                                        uploadPercentage={
-                                                            progress?.percentage ??
-                                                            null
-                                                        }
-                                                        dropping={dropping}
-                                                        error={errors.photo}
-                                                        className={SCANNER_SIZE}
-                                                    />
+                                                    <div
+                                                        className={cn(
+                                                            SCANNER_SIZE,
+                                                            'flex flex-col gap-3',
+                                                        )}
+                                                    >
+                                                        {photo &&
+                                                            !processing && (
+                                                                <NutritionLabelPicker
+                                                                    photo={
+                                                                        labelPhoto
+                                                                    }
+                                                                    onChange={
+                                                                        selectLabel
+                                                                    }
+                                                                    error={
+                                                                        errors.label_photo
+                                                                    }
+                                                                />
+                                                            )}
+                                                        <MealScanner
+                                                            photo={photo}
+                                                            onChange={
+                                                                selectPhoto
+                                                            }
+                                                            processing={
+                                                                processing
+                                                            }
+                                                            uploadPercentage={
+                                                                progress?.percentage ??
+                                                                null
+                                                            }
+                                                            dropping={dropping}
+                                                            error={errors.photo}
+                                                        />
+                                                    </div>
                                                 </div>
                                             </>
                                         )}

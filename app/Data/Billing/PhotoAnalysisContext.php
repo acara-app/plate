@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Data\Billing;
 
 use App\Models\User;
+use App\Utilities\Base64Image;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -41,6 +42,18 @@ final readonly class PhotoAnalysisContext
             $key,
             $source,
             hash('sha256', $image),
+        );
+    }
+
+    public function withLabel(Base64Image $label): self
+    {
+        return new self(
+            $this->user,
+            $this->guestId,
+            $this->requestId,
+            $this->source,
+            hash('sha256', $this->fingerprint.':label:'.hash('sha256', $label->bytes)),
+            $this->region,
         );
     }
 }

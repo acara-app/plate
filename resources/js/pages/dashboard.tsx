@@ -127,8 +127,8 @@ export default function Dashboard({
 
     const form = useForm<{ messages: ChatMessage[] }>({ messages: [] });
 
-    const submitError = (form.errors as Record<string, string | undefined>)
-        .message;
+    const errors = form.errors as Record<string, string | undefined>;
+    const submitError = errors.message ?? errors.messages;
 
     function startChat(text: string, files?: FileUIPart[]): void {
         const parts: ChatMessagePart[] = [
@@ -288,7 +288,10 @@ export default function Dashboard({
                                     surfaceClassName="bg-white shadow-[0_1px_2px_rgb(0_0_0/0.05),0_16px_32px_-16px_rgb(0_0_0/0.22)] dark:bg-white/[0.08] dark:shadow-none"
                                 />
                                 {submitError && (
-                                    <p className="px-4 pt-2 text-sm text-destructive">
+                                    <p
+                                        role="alert"
+                                        className="px-4 pt-2 text-sm text-destructive"
+                                    >
                                         {submitError}
                                     </p>
                                 )}

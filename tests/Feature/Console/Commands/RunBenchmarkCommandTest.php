@@ -186,7 +186,7 @@ it('benchmarks an explicit premium model and refuses to treat unmetered calls as
 
     $report = BenchmarkRun::query()->sole()->toHarnessReport();
     expect($report->provider)->toBe('openai')
-        ->and($report->analyzerVersion)->toBe('gpt-5.6-terra/p8')
+        ->and($report->analyzerVersion)->toBe(FoodPhotoAnalyzerAgent::version('gpt-5.6-terra'))
         ->and($report->maxTokens)->toBe(4096)
         ->and($report->datasetHash)->not->toBeNull()
         ->and($report->paths[0]->unmeteredRuns)->toBe(3)

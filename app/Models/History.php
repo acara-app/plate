@@ -27,7 +27,7 @@ use stdClass;
  * @property string $agent
  * @property MessageRole $role
  * @property string $content
- * @property list<array{type?: string, name?: ?string, base64?: string, mime?: ?string}>|null $attachments
+ * @property list<array{type?: string, name?: ?string, base64?: string, mime?: ?string, role?: string}>|null $attachments
  * @property list<array{content: string, tool_calls: list<TStoredToolCall>, reasoning: string, replay_blocks: array<array-key, mixed>, provider_tool_calls: list<array<string, mixed>>}>|null $steps
  * @property MessageStatus|null $status
  * @property array<string, mixed> $usage

@@ -136,7 +136,10 @@ export function useChatStream({
 
             void fetch(stream.url(conversationId), {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json',
+                },
                 credentials: 'include',
                 body: JSON.stringify({
                     messages: [{ role: 'user', parts }],
@@ -156,6 +159,13 @@ export function useChatStream({
 
                     if (response.status === 404) {
                         throw new Error('conversation_expired');
+                    }
+
+                    if (response.status === 422) {
+                        const body = await response.json();
+                        if (typeof body.message === 'string') {
+                            throw new Error(body.message);
+                        }
                     }
 
                     if (!response.ok) {

@@ -21,7 +21,7 @@ final readonly class StartPhotoAnalysis
 {
     public function __construct(private FailPhotoAnalysis $failures) {}
 
-    public function handle(string $requestId, string $base64, string $mimeType, PhotoAnalysisContext $context, bool $keepPhoto = false): PhotoAnalysisRequest
+    public function handle(string $requestId, string $base64, string $mimeType, PhotoAnalysisContext $context, bool $keepPhoto = false, ?Base64Image $labelPhoto = null): PhotoAnalysisRequest
     {
         if (mb_strlen($base64, '8bit') > 4 * (int) ceil(10 * 1024 * 1024 / 3)) {
             throw ValidationException::withMessages(['photo' => 'Choose a photo up to 10MB to analyze.']);
@@ -33,6 +33,14 @@ final readonly class StartPhotoAnalysis
             throw ValidationException::withMessages(['photo' => 'Choose a JPG, PNG or WebP photo up to 10MB to analyze.']);
         }
 
+        if ($labelPhoto instanceof Base64Image) {
+            if ($labelPhoto->byteLength() > 10 * 1024 * 1024 || ! in_array($labelPhoto->mimeType, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+                throw ValidationException::withMessages(['labelPhoto' => 'Choose a JPG, PNG or WebP label photo up to 10MB.']);
+            }
+
+            $context = $context->withLabel($labelPhoto);
+        }
+
         abort_if(! $context->user instanceof User && $context->guestId === null, 422, 'A browser session or account is required.');
 
         $driver = config('queue.connections.'.config()->string('queue.default').'.driver');
@@ -41,7 +49,7 @@ final readonly class StartPhotoAnalysis
         $createdId = null;
 
         try {
-            return DB::transaction(function () use ($requestId, $base64, $mimeType, $context, $keepPhoto, &$createdId): PhotoAnalysisRequest {
+            return DB::transaction(function () use ($requestId, $base64, $mimeType, $context, $keepPhoto, $labelPhoto, &$createdId): PhotoAnalysisRequest {
                 $request = PhotoAnalysisRequest::query()->createOrFirst(['request_id' => $requestId], [
                     'user_id' => $context->user?->id,
                     'guest_hash' => $context->guestId === null ? null : hash('sha256', $context->guestId),
@@ -50,6 +58,7 @@ final readonly class StartPhotoAnalysis
                     'source' => $context->source,
                     'mime_type' => $mimeType,
                     'image_base64' => $base64,
+                    'label_image_base64' => $labelPhoto?->base64(),
                     'keep_photo' => $keepPhoto && ! $context->user instanceof User,
                     'region' => $context->region,
                     'status' => PhotoAnalysisStatus::Queued,
@@ -63,7 +72,7 @@ final readonly class StartPhotoAnalysis
 
                 if ($request->wasRecentlyCreated) {
                     $createdId = $request->id;
-                    dispatch(new ProcessPhotoAnalysis($request->id))->afterCommit();
+                    dispatch(new ProcessPhotoAnalysis($request->id, hasLabel: $labelPhoto instanceof Base64Image))->afterCommit();
                 }
 
                 return $request;

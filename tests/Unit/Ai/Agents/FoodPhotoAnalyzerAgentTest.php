@@ -38,7 +38,13 @@ it('returns instructions with food analysis guidance', function (): void {
         ->toContain('fat')
         ->toContain('portion')
         ->toContain('not a standard serving size')
-        ->toContain('include the cooking oil, butter, sauce, or dressing');
+        ->toContain('inner capacity (mL) times the fraction of that capacity occupied by the item')
+        ->toContain('area it actually covers (cm²) times its average thickness (cm)')
+        ->toContain('bulk density for the food as served (g/mL)')
+        ->toContain('per 100 g')
+        ->toContain('cooking oil or butter')
+        ->toContain('Count a visible sauce or dressing once')
+        ->toContain('sum the rounded item values');
 });
 
 it('omits language directive when language is not set', function (): void {

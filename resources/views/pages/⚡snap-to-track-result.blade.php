@@ -30,7 +30,7 @@ class extends Component
 {
     private const int REFERENCE_DAILY_CALORIES = 2000;
 
-    /** @var array{items: array<int, array<string, mixed>>, total_calories: float, total_protein: float, total_carbs: float, total_fat: float, total_fiber: float|null, confidence: int}|null */
+    /** @var array{items: array<int, array<string, mixed>>, total_calories: float, total_protein: float, total_carbs: float, total_fat: float, total_fiber: float|null, confidence: int, nutrition_label?: array<string, mixed>}|null */
     #[Locked]
     public ?array $analysis = null;
 
@@ -484,11 +484,18 @@ class extends Component
                     <h2 id="ingredients-heading" class="px-1 text-xl font-semibold tracking-tight">Ingredients and portions</h2>
                     <ul class="{{ $card }} flex flex-col px-5 py-2">
                         @foreach ($analysis['items'] as $item)
+                            @php
+                                $sources = collect($item['label_nutrients'] ?? [])->map(fn (string $key): string => __('common.health_entries.nutrition.'.$key));
+                                $labelSource = strtr(__('common.health_entries.detail.nutrients_from_label'), ['{{nutrients}}' => $sources->implode(', ')]);
+                            @endphp
                             <li class="flex items-baseline justify-between gap-4 py-3">
                                 <span class="flex min-w-0 flex-col gap-0.5">
                                     <span class="text-base break-words">{{ $item['name'] }}</span>
                                     @if (filled($item['portion'] ?? null))
                                         <span class="text-sm text-muted-foreground">{{ $item['portion'] }}</span>
+                                    @endif
+                                    @if ($sources->isNotEmpty())
+                                        <span class="text-xs text-muted-foreground">{{ $labelSource }}</span>
                                     @endif
                                 </span>
                                 <span class="shrink-0 text-sm font-medium text-muted-foreground tabular-nums">{{ $kcal($item['calories']) }} kcal</span>
@@ -500,6 +507,46 @@ class extends Component
                         <span>Snap to Track · AI confidence: {{ $analysis['confidence'] }}%. Nutrition values are estimates, and you can adjust any portion after saving.</span>
                     </p>
                 </section>
+
+                @php
+                    $pieces = data_get($analysis, 'nutrition_label.package.pieces');
+                    $columns = data_get($analysis, 'nutrition_label.columns', []);
+                    $packageCount = strtr(__('common.health_entries.detail.package_pieces'), ['{{pieces}}' => (string) $pieces]);
+                @endphp
+                @if ($pieces !== null || filled($columns))
+                    <section id="nutrition-label" aria-labelledby="nutrition-label-heading" class="flex flex-col gap-3">
+                        <h2 id="nutrition-label-heading" class="px-1 text-xl font-semibold tracking-tight">{{ __('common.health_entries.detail.printed_nutrition') }}</h2>
+                        @if ($pieces !== null)
+                            <p class="px-1 text-sm text-muted-foreground">{{ $packageCount }}</p>
+                        @endif
+                        @foreach ($columns as $column)
+                            @php
+                                $heading = ($column['flavor'] ?? null) ?: ($column['heading_text'] ?? null);
+                                $flavors = implode(', ', $column['shared_flavors'] ?? []);
+                                $shared = strtr(__('common.health_entries.detail.shared_flavors'), ['{{flavors}}' => $flavors]);
+                            @endphp
+                            <div class="{{ $card }} flex flex-col gap-2 p-5">
+                                @if (filled($heading))
+                                    <h3 class="font-semibold">{{ $heading }}</h3>
+                                @endif
+                                @if (filled($flavors))
+                                    <p class="text-sm">{{ $shared }}</p>
+                                @endif
+                                <p class="text-sm text-muted-foreground">{{ ($column['basis_text'] ?? null) ?: __('common.health_entries.detail.unknown_label_basis') }}</p>
+                                <dl class="flex flex-col gap-1 text-sm">
+                                    @foreach (['calories', 'carbs', 'protein', 'fat', 'fiber'] as $nutrient)
+                                        @if (isset($column['nutrients'][$nutrient]))
+                                            <div class="flex items-baseline justify-between gap-3">
+                                                <dt>{{ __('common.health_entries.nutrition.'.$nutrient) }}</dt>
+                                                <dd class="font-medium tabular-nums">{{ $column['nutrients'][$nutrient] }} {{ __('common.health_entries.nutrition.'.($nutrient === 'calories' ? 'kcal' : 'grams_unit')) }}</dd>
+                                            </div>
+                                        @endif
+                                    @endforeach
+                                </dl>
+                            </div>
+                        @endforeach
+                    </section>
+                @endif
 
                 <x-snap-result.offer :allowance="$photoAllowance" :offer="$barOffer" :result-key="$this->resultKey()" />
 

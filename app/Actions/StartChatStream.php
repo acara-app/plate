@@ -8,6 +8,7 @@ use App\Actions\Billing\EnforceAiUsageLimit;
 use App\Ai\Agents\AgentRunner;
 use App\Contracts\Memory\DispatchesMemoryExtraction;
 use App\Data\Ai\AgentModelData;
+use App\Data\ChatPhotoAttachment;
 use App\Data\ChatStreamTurn;
 use App\Http\Requests\StreamChatRequest;
 use App\Jobs\GenerateConversationTitleJob;
@@ -66,19 +67,28 @@ final readonly class StartChatStream
 
     /**
      * @param  list<Base64Image>  $images
-     * @return list<array{type: string, name: ?string, base64: string, mime: ?string}>
+     * @return list<array{type: string, name: ?string, base64: string, mime: ?string, role?: string}>
      */
     private function serializeAttachments(array $images): array
     {
-        return array_map(
-            fn (Base64Image $image): array => [
+        $attachments = [];
+
+        foreach ($images as $image) {
+            $attachment = [
                 'type' => 'base64-image',
                 'name' => $image->name(),
                 'base64' => $image->base64,
                 'mime' => $image->mime,
-            ],
-            $images,
-        );
+            ];
+
+            if ($image instanceof ChatPhotoAttachment) {
+                $attachment['role'] = $image->role;
+            }
+
+            $attachments[] = $attachment;
+        }
+
+        return $attachments;
     }
 
     private function dispatchSummarizationIfNeeded(Conversation $conversation, int $messageCount): void

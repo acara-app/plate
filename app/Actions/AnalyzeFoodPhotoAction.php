@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace App\Actions;
 
 use App\Ai\Agents\FoodPhotoAnalyzerAgent;
+use App\Ai\Agents\NutritionLabelReaderAgent;
 use App\Contracts\Billing\ManagesPhotoAnalyses;
 use App\Data\Billing\PhotoAnalysisContext;
 use App\Data\Billing\PhotoModel;
 use App\Data\FoodAnalysisData;
 use App\Models\User;
+use App\Utilities\Base64Image;
 use App\Utilities\CountryUtil;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 final readonly class AnalyzeFoodPhotoAction
 {
@@ -20,19 +23,25 @@ final readonly class AnalyzeFoodPhotoAction
     public function __construct(
         private FoodPhotoAnalyzerAgent $agent,
         private ResizePhoto $resizePhoto,
+        private NutritionLabelReaderAgent $labelReader,
+        private MatchNutritionLabel $matchNutritionLabel,
     ) {}
 
-    public function handle(string $imageBase64, string $mimeType, ?string $language = null, ?string $languageCode = null, ?PhotoAnalysisContext $context = null): FoodAnalysisData
+    public function handle(string $imageBase64, string $mimeType, ?string $language = null, ?string $languageCode = null, ?PhotoAnalysisContext $context = null, ?Base64Image $labelPhoto = null): FoodAnalysisData
     {
         $context ??= PhotoAnalysisContext::fromRequest(request(), 'photo_tool', $imageBase64);
 
+        if ($labelPhoto instanceof Base64Image) {
+            $context = $context->withLabel($labelPhoto);
+        }
+
         return resolve(ManagesPhotoAnalyses::class)->analyze(
             $context,
-            fn (PhotoModel $model): FoodAnalysisData => $this->analyzeUsingModel($imageBase64, $mimeType, $model, $language, $languageCode, $context->user, $context->requestId, $context->region),
+            fn (PhotoModel $model): FoodAnalysisData => $this->analyzeUsingModel($imageBase64, $mimeType, $model, $language, $languageCode, $context->user, $context->requestId, $context->region, $labelPhoto),
         );
     }
 
-    public function analyzeUsingModel(string $imageBase64, string $mimeType, PhotoModel $model, ?string $language = null, ?string $languageCode = null, ?User $user = null, ?string $requestId = null, ?string $region = null): FoodAnalysisData
+    public function analyzeUsingModel(string $imageBase64, string $mimeType, PhotoModel $model, ?string $language = null, ?string $languageCode = null, ?User $user = null, ?string $requestId = null, ?string $region = null, ?Base64Image $labelPhoto = null): FoodAnalysisData
     {
         $agent = $this->agent->usingModel($model, $user);
 
@@ -55,7 +64,20 @@ final readonly class AnalyzeFoodPhotoAction
 
         $startedAt = microtime(true);
         try {
-            return $agent->analyze($imageBase64, $mimeType);
+            $analysis = $agent->analyze($imageBase64, $mimeType);
+            if (! $labelPhoto instanceof Base64Image || $analysis->items->count() === 0) {
+                return $analysis;
+            }
+
+            try {
+                $panel = $this->labelReader->read($labelPhoto->base64(), $labelPhoto->mimeType, $model, $user);
+
+                return $this->matchNutritionLabel->handle($analysis, $panel, $imageBase64, $mimeType, $labelPhoto, $model, $user);
+            } catch (Throwable $exception) {
+                report($exception);
+
+                return $analysis;
+            }
         } finally {
             Log::info('food_photo_provider_finished', [
                 'request_id' => $requestId,

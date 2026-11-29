@@ -58,7 +58,7 @@ final class LogHealthEntry implements Approvable, Tool
 
     public function description(): string
     {
-        return 'Log a health entry for the current user. Use this when the user reports a health measurement like food intake, water intake, sleep, stress, glucose reading, weight, blood pressure, insulin dose, medication, or exercise. Extract the relevant data from the user message and call this tool to save it. When logging food, always estimate calories and macronutrients (carbs, protein, fat) from the description — never log a food entry with no nutrition values. Log plain water as a water entry with water_ml, never as food. Log how the user slept and how stressed they feel as a check_in entry with only the answers they gave; it updates that day’s check-in. Last night’s sleep belongs to today’s check-in, so leave measured_at empty unless the user means another day.';
+        return 'Log a health entry for the current user. Use this when the user reports a health measurement like food intake, water intake, sleep, stress, glucose reading, weight, blood pressure, insulin dose, medication, or exercise. Extract the relevant data from the user message and call this tool to save it. When logging a meal from analyze_photo, use its returned totals and any corrections the user confirmed. For food described only in text, estimate calories and macronutrients (carbs, protein, fat). Log plain water as a water entry with water_ml, never as food. Log how the user slept and how stressed they feel as a check_in entry with only the answers they gave; it updates that day’s check-in. Last night’s sleep belongs to today’s check-in, so leave measured_at empty unless the user means another day.';
     }
 
     public function handle(Request $request): string
@@ -170,7 +170,7 @@ final class LogHealthEntry implements Approvable, Tool
             'fat_grams' => $schema->number()->required()->nullable()
                 ->description('Fat intake in grams (can be decimal like 12.5).'),
             'calories' => $schema->integer()->required()->nullable()
-                ->description('Total calories. For food entries, always provide your best estimate (e.g. two pancakes ≈ 175 kcal) even when the user does not state it.'),
+                ->description('Total calories. Use the confirmed meal analysis when available. For food described only in text, estimate calories (e.g. two pancakes ≈ 175 kcal).'),
             'notes' => $schema->string()->required()->nullable()
                 ->description('Food name or additional notes.'),
             'water_ml' => $schema->integer()->required()->nullable()

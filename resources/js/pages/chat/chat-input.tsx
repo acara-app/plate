@@ -5,7 +5,7 @@ import {
 } from '@/components/ui/tooltip';
 import { cn, generateUUID } from '@/lib/utils';
 import type { FileUIPart } from 'ai';
-import { ArrowUp, ImagePlus, Square, X } from 'lucide-react';
+import { ArrowUp, ImagePlus, ScanLine, Square, X } from 'lucide-react';
 import {
     forwardRef,
     useEffect,
@@ -34,6 +34,18 @@ export interface ChatInputHandle {
 }
 
 const MAX_TEXTAREA_HEIGHT = 240;
+const LABEL_PHOTO_TYPES = [
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/gif',
+];
+
+function supportsLabelAnalysis(file: File): boolean {
+    return (
+        LABEL_PHOTO_TYPES.includes(file.type) && file.size <= 10 * 1024 * 1024
+    );
+}
 
 const FOCUS_RING =
     'focus-visible:ring-2 focus-visible:ring-emerald-600 dark:focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none';
@@ -59,9 +71,13 @@ function readFileAsDataURL(file: File): Promise<FileUIPart> {
 
 function PhotoPreview({
     file,
+    caption,
+    disabled,
     onRemove,
 }: {
     file: FileUIPart;
+    caption?: string;
+    disabled: boolean;
     onRemove: () => void;
 }) {
     const { t } = useTranslation('common');
@@ -72,12 +88,23 @@ function PhotoPreview({
             <img
                 src={file.url}
                 alt={name}
-                className="size-16 rounded-2xl bg-muted object-cover"
+                className={cn(
+                    'h-16 rounded-2xl bg-muted',
+                    caption ? 'w-28 object-contain' : 'w-16 object-cover',
+                )}
             />
+            {caption && (
+                <span className="mt-1 block max-w-28 text-xs font-medium text-foreground">
+                    {caption}
+                </span>
+            )}
             <button
                 type="button"
+                disabled={disabled}
                 onClick={onRemove}
-                aria-label={t('chat.composer.remove_photo', { name })}
+                aria-label={t('chat.composer.remove_photo', {
+                    name: caption ?? name,
+                })}
                 className={cn(
                     'absolute -top-1.5 -right-1.5 flex size-6 cursor-pointer items-center justify-center rounded-full bg-foreground text-background shadow-xs hover:scale-105',
                     PRESSABLE,
@@ -108,9 +135,13 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
     const hintId = useId();
     const [message, setMessage] = useState(initialMessage ?? '');
     const [selectedFiles, setSelectedFiles] = useState<
-        { id: string; part: FileUIPart }[]
+        { id: string; part: FileUIPart; supportsLabel: boolean }[]
     >([]);
+    const [labelPhoto, setLabelPhoto] = useState<FileUIPart | null>(null);
+    const [readingPhotos, setReadingPhotos] = useState(false);
+    const [photoError, setPhotoError] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const labelInputRef = useRef<HTMLInputElement>(null);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
     useImperativeHandle(
@@ -123,7 +154,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
     );
 
     const hasContent = message.trim() !== '' || selectedFiles.length > 0;
-    const canSend = hasContent && !disabled && !isLoading;
+    const canSend = hasContent && !disabled && !isLoading && !readingPhotos;
     const showStop = isLoading && onStop !== undefined;
 
     useEffect(() => {
@@ -144,12 +175,29 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
 
         const text =
             message.trim() ||
-            (selectedFiles.length > 0 ? t('chat.composer.photo_prompt') : '');
-        const fileParts = selectedFiles.map((file) => file.part);
+            t(
+                labelPhoto
+                    ? 'chat.composer.meal_label_prompt'
+                    : 'chat.composer.photo_prompt',
+            );
+        const fileParts: FileUIPart[] = labelPhoto
+            ? [
+                  {
+                      ...selectedFiles[0].part,
+                      providerMetadata: { plate: { role: 'meal_photo' } },
+                  },
+                  {
+                      ...labelPhoto,
+                      providerMetadata: { plate: { role: 'nutrition_label' } },
+                  },
+              ]
+            : selectedFiles.map((file) => file.part);
 
         onSubmit(text, fileParts.length > 0 ? fileParts : undefined);
         setMessage('');
         setSelectedFiles([]);
+        setLabelPhoto(null);
+        setPhotoError(null);
     };
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -165,30 +213,50 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
 
     const handleFileSelect = async (
         event: React.ChangeEvent<HTMLInputElement>,
+        asLabel = false,
     ) => {
-        const files = event.target.files;
+        const files = Array.from(event.target.files ?? []);
+        event.target.value = '';
 
-        if (!files || files.length === 0) {
+        if (files.length === 0) {
             return;
         }
 
-        const fileParts = await Promise.all(
-            Array.from(files).map(readFileAsDataURL),
-        );
-
-        setSelectedFiles((previous) => [
-            ...previous,
-            ...fileParts.map((part) => ({ id: generateUUID(), part })),
-        ]);
-
-        if (fileInputRef.current) {
-            fileInputRef.current.value = '';
+        setPhotoError(null);
+        if (
+            asLabel &&
+            (!selectedFiles[0]?.supportsLabel ||
+                !supportsLabelAnalysis(files[0]))
+        ) {
+            setPhotoError(t('chat.composer.label_file_requirements'));
+            return;
         }
 
-        textareaRef.current?.focus();
+        setReadingPhotos(true);
+        try {
+            if (asLabel) {
+                setLabelPhoto(await readFileAsDataURL(files[0]));
+            } else {
+                const attachments = await Promise.all(
+                    files.map(async (file) => ({
+                        id: generateUUID(),
+                        part: await readFileAsDataURL(file),
+                        supportsLabel: supportsLabelAnalysis(file),
+                    })),
+                );
+                setSelectedFiles((previous) => [...previous, ...attachments]);
+            }
+            textareaRef.current?.focus();
+        } catch {
+            setPhotoError(t('chat.composer.photo_read_failed'));
+        } finally {
+            setReadingPhotos(false);
+        }
     };
 
     const removeFile = (id: string) => {
+        setPhotoError(null);
+        setLabelPhoto(null);
         setSelectedFiles((previous) =>
             previous.filter((file) => file.id !== id),
         );
@@ -211,7 +279,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
                 {selectedFiles.length > 0 && (
                     <ul
                         aria-label={t('chat.composer.attached', {
-                            count: selectedFiles.length,
+                            count: selectedFiles.length + (labelPhoto ? 1 : 0),
                         })}
                         className="flex flex-wrap gap-3 px-2.5 pt-2.5 pb-2"
                     >
@@ -219,10 +287,68 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
                             <PhotoPreview
                                 key={file.id}
                                 file={file.part}
+                                caption={
+                                    labelPhoto
+                                        ? t('snap_to_track.index.upload_label')
+                                        : undefined
+                                }
+                                disabled={disabled || readingPhotos}
                                 onRemove={() => removeFile(file.id)}
                             />
                         ))}
+                        {labelPhoto ? (
+                            <PhotoPreview
+                                file={labelPhoto}
+                                caption={t('chat.attachment.nutrition_label')}
+                                disabled={disabled || readingPhotos}
+                                onRemove={() => {
+                                    setLabelPhoto(null);
+                                    setPhotoError(null);
+                                    textareaRef.current?.focus();
+                                }}
+                            />
+                        ) : (
+                            selectedFiles.length === 1 && (
+                                <li className="flex items-center">
+                                    <button
+                                        type="button"
+                                        disabled={disabled || readingPhotos}
+                                        onClick={() => {
+                                            if (
+                                                !selectedFiles[0].supportsLabel
+                                            ) {
+                                                setPhotoError(
+                                                    t(
+                                                        'chat.composer.label_file_requirements',
+                                                    ),
+                                                );
+                                                return;
+                                            }
+                                            labelInputRef.current?.click();
+                                        }}
+                                        className={cn(
+                                            'inline-flex min-h-11 items-center gap-2 rounded-xl border border-dashed border-border bg-background/70 px-3 text-sm font-medium text-foreground hover:border-emerald-600 hover:bg-background disabled:opacity-50',
+                                            FOCUS_RING,
+                                        )}
+                                    >
+                                        <ScanLine
+                                            className="size-4 text-emerald-700 dark:text-emerald-400"
+                                            aria-hidden="true"
+                                        />
+                                        {t('chat.composer.add_nutrition_label')}
+                                    </button>
+                                </li>
+                            )
+                        )}
                     </ul>
+                )}
+                {photoError && (
+                    <p
+                        role="alert"
+                        className="px-3 pb-2 text-sm text-destructive"
+                    >
+                        {photoError}
+                    </p>
                 )}
 
                 <div className="flex items-end gap-1">
@@ -236,11 +362,24 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
                         tabIndex={-1}
                         aria-hidden="true"
                     />
+                    <input
+                        ref={labelInputRef}
+                        type="file"
+                        accept={LABEL_PHOTO_TYPES.join(',')}
+                        onChange={(event) => handleFileSelect(event, true)}
+                        className="hidden"
+                        tabIndex={-1}
+                        aria-hidden="true"
+                    />
                     <Tooltip>
                         <TooltipTrigger asChild>
                             <button
                                 type="button"
-                                disabled={disabled}
+                                disabled={
+                                    disabled ||
+                                    readingPhotos ||
+                                    labelPhoto !== null
+                                }
                                 onClick={() => fileInputRef.current?.click()}
                                 aria-label={t('chat.composer.add_photo')}
                                 className={cn(

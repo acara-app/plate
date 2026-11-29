@@ -12,6 +12,7 @@ use App\Ai\Concerns\ReasonsWithMediumEffort;
 use App\Contracts\Ai\AcceptsImages;
 use App\Contracts\Ai\BillsUsageToUser;
 use App\Data\Ai\AgentModelData;
+use App\Data\ChatPhotoAttachment;
 use App\Models\History;
 use App\Models\User;
 use App\Services\Ai\AgentModelContext;
@@ -61,7 +62,7 @@ final class AgentRunner implements AcceptsImages, Agent, BillsUsageToUser, Conve
             ->continue($request->conversationId ?? '', as: $user)
             ->stream(
                 prompt: $request->message,
-                attachments: $request->images,
+                attachments: ChatPhotoAttachment::withoutLabels($request->images),
                 provider: $modelName->provider,
                 model: $modelName->model,
             );
@@ -91,7 +92,7 @@ final class AgentRunner implements AcceptsImages, Agent, BillsUsageToUser, Conve
                 ->continue($request->conversationId ?? '', as: $user)
                 ->prompt(
                     prompt: $request->message,
-                    attachments: $request->images,
+                    attachments: ChatPhotoAttachment::withoutLabels($request->images),
                     provider: $modelName->provider,
                     model: $modelName->model,
                 ),

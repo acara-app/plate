@@ -37,7 +37,14 @@ final class ProcessPhotoAnalysis implements ShouldBeEncrypted, ShouldQueue
 {
     use Queueable;
 
-    public function __construct(public int $analysisRequestId) {}
+    public ?int $timeout = null;
+
+    public function __construct(public int $analysisRequestId, bool $hasLabel = false)
+    {
+        if ($hasLabel) {
+            $this->timeout = 105;
+        }
+    }
 
     public function handle(ManagesPhotoAnalyses $photoAnalyses, AnalyzeFoodPhotoAction $analyzer, CreateAnalysisDraftAction $drafts, KeepScannedPhoto $keepPhoto, FailPhotoAnalysis $failures): void
     {
@@ -83,7 +90,9 @@ final class ProcessPhotoAnalysis implements ShouldBeEncrypted, ShouldQueue
             $result = $photoAnalyses->analyze($context, function (PhotoModel $model) use ($analyzer, $request, $base64, $context): FoodAnalysisData {
                 throw_unless($request->isStillProcessing(), PhotoAnalysisNotProcessingException::class);
 
-                return $analyzer->analyzeUsingModel($base64, $request->mime_type, $model, user: $context->user, requestId: $request->request_id, region: $context->region);
+                $label = $request->label_image_base64;
+
+                return $analyzer->analyzeUsingModel($base64, $request->mime_type, $model, user: $context->user, requestId: $request->request_id, region: $context->region, labelPhoto: $label === null ? null : Base64Image::decode($label));
             });
 
             if ($result->items->count() === 0) {
@@ -100,7 +109,7 @@ final class ProcessPhotoAnalysis implements ShouldBeEncrypted, ShouldQueue
                 }
 
                 $token = $drafts->handle($result, AnalysisDraftSource::PublicSnapToTrack, $context->user?->id);
-                $current->update(['status' => PhotoAnalysisStatus::Succeeded, 'draft_token' => $token, 'image_base64' => null, 'completed_at' => now()]);
+                $current->update(['status' => PhotoAnalysisStatus::Succeeded, 'draft_token' => $token, 'image_base64' => null, 'label_image_base64' => null, 'completed_at' => now()]);
                 $current->recordOutcome();
 
                 return $token;

@@ -31,6 +31,7 @@ use Illuminate\Support\Facades\Log;
  * @property string $source
  * @property string $mime_type
  * @property string|null $image_base64
+ * @property string|null $label_image_base64
  * @property string|null $draft_token
  * @property bool $keep_photo
  * @property string|null $region
@@ -44,7 +45,7 @@ use Illuminate\Support\Facades\Log;
  * @property CarbonInterface $created_at
  * @property-read User|null $user
  */
-#[Hidden(['image_base64', 'guest_id', 'draft_token'])]
+#[Hidden(['image_base64', 'label_image_base64', 'guest_id', 'draft_token'])]
 final class PhotoAnalysisRequest extends Model
 {
     /** @use HasFactory<PhotoAnalysisRequestFactory> */
@@ -170,6 +171,7 @@ final class PhotoAnalysisRequest extends Model
             'user_id' => 'integer',
             'guest_id' => 'encrypted',
             'image_base64' => 'encrypted',
+            'label_image_base64' => 'encrypted',
             'draft_token' => 'encrypted',
             'keep_photo' => 'boolean',
             'status' => PhotoAnalysisStatus::class,
