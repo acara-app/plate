@@ -172,8 +172,8 @@ class extends Component
 
                 throw $e;
             }
+            $this->cancelLabelUpload();
             $this->awaitingLabelUpload = true;
-            $this->resetValidation('labelPhoto');
         }
 
         $this->startLivewireUpload($name, $fileInfo, $isMultiple);
@@ -194,14 +194,13 @@ class extends Component
     public function updatedLabelUpload(): void
     {
         $upload = $this->labelUpload;
-        $this->labelUpload = null;
 
         if (! $upload instanceof TemporaryUploadedFile) {
             return;
         }
 
         if (! $this->awaitingLabelUpload) {
-            $upload->delete();
+            $this->cancelLabelUpload();
 
             return;
         }
@@ -215,13 +214,23 @@ class extends Component
                 $this->photoMessages(),
             )->validate();
         } catch (ValidationException $e) {
-            $upload->delete();
+            $this->cancelLabelUpload();
 
             throw $e;
         }
+    }
 
-        $this->labelPhoto?->delete();
-        $this->labelPhoto = $upload;
+    public function acceptLabelUpload(string $filename): bool
+    {
+        if ($this->labelUpload?->getFilename() !== $filename) {
+            return false;
+        }
+
+        // Livewire expires the previous file, which the browser still needs if this response is lost.
+        $this->labelPhoto = $this->labelUpload;
+        $this->labelUpload = null;
+
+        return true;
     }
 
     public function analyze(StartPhotoAnalysis $start, ShrinkOversizedPhoto $shrinkOversizedPhoto): void
@@ -453,13 +462,15 @@ class extends Component
     {
         $this->labelPhoto?->delete();
         $this->labelPhoto = null;
-        $this->awaitingLabelUpload = false;
-        $this->resetValidation('labelPhoto');
+        $this->cancelLabelUpload();
     }
 
     public function cancelLabelUpload(): void
     {
+        $this->labelUpload?->delete();
+        $this->labelUpload = null;
         $this->awaitingLabelUpload = false;
+        $this->resetValidation('labelPhoto');
     }
 
     public function limitReachedGate(): ?string
@@ -1083,7 +1094,7 @@ class extends Component
                                         @endif
                                         <button
                                             type="button"
-                                            x-show="labelUploading"
+                                            x-show="labelUploadState === 'uploading'"
                                             wire:key="label-cancel"
                                             x-on:click="cancelLabel()"
                                             style="display: none;"

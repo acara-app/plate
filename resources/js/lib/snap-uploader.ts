@@ -33,11 +33,12 @@ interface UploaderWire {
     $upload(
         name: string,
         file: File,
-        finish: () => void,
+        finish: (filename: string) => void,
         error: () => void,
         progress: (event: UploadProgressEvent) => void,
         cancel: () => void,
     ): void;
+    acceptLabelUpload(filename: string): Promise<boolean>;
     cancelLabelUpload(): void;
 }
 
@@ -57,7 +58,8 @@ interface SnapUploader {
     verificationVisible: boolean;
     uploadFailed: boolean;
     progress: number;
-    labelUploading: boolean;
+    labelUploadState: 'idle' | 'uploading' | 'accepting';
+    readonly labelUploading: boolean;
     labelFailed: boolean;
     labelProgress: number;
     init(): void;
@@ -92,7 +94,10 @@ export function snapUploader(
         verificationVisible: false,
         uploadFailed: false,
         progress: 0,
-        labelUploading: false,
+        labelUploadState: 'idle',
+        get labelUploading() {
+            return this.labelUploadState !== 'idle';
+        },
         labelFailed: false,
         labelProgress: 0,
 
@@ -124,6 +129,7 @@ export function snapUploader(
 
         destroy() {
             active = false;
+            labelAttempt++;
             window.clearInterval(scriptPoll);
             window.clearTimeout(slowTimer);
             if (widget) {
@@ -278,7 +284,7 @@ export function snapUploader(
             };
             this.labelFailed = false;
             this.labelProgress = 0;
-            this.labelUploading = true;
+            this.labelUploadState = 'uploading';
             const prepared = await prepareSnapPhoto(picked);
 
             if (attempt !== labelAttempt) {
@@ -287,7 +293,19 @@ export function snapUploader(
             this.$wire.$upload(
                 'labelUpload',
                 prepared,
-                () => settle(false),
+                async (filename) => {
+                    if (attempt !== labelAttempt) {
+                        return;
+                    }
+                    this.labelUploadState = 'accepting';
+                    try {
+                        const accepted =
+                            await this.$wire.acceptLabelUpload(filename);
+                        settle(!accepted);
+                    } catch {
+                        settle(true);
+                    }
+                },
                 () => settle(true),
                 (event) => {
                     if (attempt === labelAttempt) {
@@ -299,7 +317,7 @@ export function snapUploader(
         },
 
         cancelLabel() {
-            if (!this.labelUploading) {
+            if (this.labelUploadState !== 'uploading') {
                 return;
             }
             labelAttempt++;
@@ -308,7 +326,7 @@ export function snapUploader(
         },
 
         settleLabel(failed) {
-            this.labelUploading = false;
+            this.labelUploadState = 'idle';
             this.labelFailed = failed;
             this.labelProgress = 0;
             void this.$nextTick(() => {

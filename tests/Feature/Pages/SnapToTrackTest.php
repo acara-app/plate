@@ -91,6 +91,15 @@ function finishDirectUploadForSnapToTrack(Testable $component, UploadedFile $pho
     return $path;
 }
 
+function acceptLabelUploadForSnapToTrack(Testable $component, UploadedFile $label): Testable
+{
+    $component->set('labelUpload', $label);
+
+    return $component
+        ->call('acceptLabelUpload', $component->get('labelUpload')->getFilename())
+        ->assertReturned(fn (mixed $accepted): bool => $accepted === true);
+}
+
 function rotatedJpegForSnapToTrack(int $width, int $height): UploadedFile
 {
     $jpeg = UploadedFile::fake()->image('meal.jpg', $width, $height)->getContent();
@@ -348,6 +357,17 @@ it('accepts an optional package label with the verified meal and shows printed v
         ->set('photo', UploadedFile::fake()->image('crackers.jpg'))
         ->assertSee('Nutrition label photo (optional)')
         ->set('labelUpload', $label)
+        ->assertSet('labelPhoto', null);
+    $candidate = $component->get('labelUpload');
+    expect($candidate)->toBeInstanceOf(TemporaryUploadedFile::class);
+
+    $component
+        ->call('acceptLabelUpload', 'another-label.jpg')
+        ->assertReturned(fn (mixed $accepted): bool => $accepted === false)
+        ->assertSet('labelPhoto', null)
+        ->call('acceptLabelUpload', $candidate->getFilename())
+        ->assertReturned(fn (mixed $accepted): bool => $accepted === true)
+        ->assertSet('labelUpload', null)
         ->assertSeeHtml('aria-label="Retake label photo"')
         ->call('analyze')
         ->assertHasNoErrors()
@@ -375,12 +395,14 @@ it('keeps the accepted label and the meal when a replacement label is unreadable
     Queue::fake([ProcessPhotoAnalysis::class]);
     $label = UploadedFile::fake()->image('package.jpg', 40, 60);
 
-    Livewire::test('pages::snap-to-track')
+    $component = Livewire::test('pages::snap-to-track')
         ->set('photo', UploadedFile::fake()->image('meal.jpg'))
-        ->set('turnstileToken', verifiedTurnstileTokenForSnapToTrack())
-        ->set('labelUpload', $label)
+        ->set('turnstileToken', verifiedTurnstileTokenForSnapToTrack());
+
+    acceptLabelUploadForSnapToTrack($component, $label)
         ->set('labelUpload', UploadedFile::fake()->createWithContent('broken.jpg', "\xff\xd8\xff\xe0JFIF"))
         ->assertHasErrors('labelPhoto')
+        ->assertSet('labelUpload', null)
         ->assertSee('Food photo preview')
         ->call('analyze')
         ->assertHasNoErrors();
@@ -393,17 +415,44 @@ it('ignores a replacement label that finishes uploading after it was cancelled',
     $label = UploadedFile::fake()->image('package.jpg', 40, 60);
     $component = Livewire::test('pages::snap-to-track')
         ->set('photo', UploadedFile::fake()->image('meal.jpg'))
-        ->set('turnstileToken', verifiedTurnstileTokenForSnapToTrack())
-        ->set('labelUpload', $label);
+        ->set('turnstileToken', verifiedTurnstileTokenForSnapToTrack());
+    acceptLabelUploadForSnapToTrack($component, $label);
     $late = (string) FileUploadConfiguration::storeTemporaryFile(UploadedFile::fake()->image('late.jpg', 60, 40), FileUploadConfiguration::disk());
 
     $component
         ->call('_startUpload', 'labelUpload', [['name' => 'late.jpg', 'size' => 1024, 'type' => 'image/jpeg']], false)
         ->call('cancelLabelUpload')
         ->call('_finishUpload', 'labelUpload', [TemporaryUploadedFile::signPath(basename($late))], false)
+        ->assertSet('labelUpload', null)
         ->call('analyze')
         ->assertHasNoErrors();
 
+    expect(PhotoAnalysisRequest::query()->sole()->label_image_base64)->toBe(base64_encode($label->getContent()));
+});
+
+it('keeps the accepted label when a replacement is cancelled after its upload finishes', function (): void {
+    Queue::fake([ProcessPhotoAnalysis::class]);
+    $label = UploadedFile::fake()->image('package.jpg', 40, 60);
+    $replacement = UploadedFile::fake()->image('replacement.jpg', 60, 40);
+    $component = Livewire::test('pages::snap-to-track')
+        ->set('photo', UploadedFile::fake()->image('meal.jpg'))
+        ->set('turnstileToken', verifiedTurnstileTokenForSnapToTrack());
+    acceptLabelUploadForSnapToTrack($component, $label);
+    $path = (string) FileUploadConfiguration::storeTemporaryFile($replacement, FileUploadConfiguration::disk());
+
+    $component
+        ->call('_startUpload', 'labelUpload', [['name' => 'replacement.jpg', 'size' => 1024, 'type' => 'image/jpeg']], false)
+        ->call('_finishUpload', 'labelUpload', [TemporaryUploadedFile::signPath(basename($path))], false)
+        ->assertSet('labelUpload', fn (?TemporaryUploadedFile $candidate): bool => $candidate?->getFilename() === basename($path))
+        ->call('cancelLabelUpload')
+        ->assertSet('awaitingLabelUpload', false)
+        ->assertSet('labelUpload', null)
+        ->call('acceptLabelUpload', basename($path))
+        ->assertReturned(fn (mixed $accepted): bool => $accepted === false)
+        ->call('analyze')
+        ->assertHasNoErrors();
+
+    Storage::disk(FileUploadConfiguration::disk())->assertMissing($path);
     expect(PhotoAnalysisRequest::query()->sole()->label_image_base64)->toBe(base64_encode($label->getContent()));
 });
 
