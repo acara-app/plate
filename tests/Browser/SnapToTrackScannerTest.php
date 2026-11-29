@@ -66,8 +66,13 @@ it('retakes only the nutrition label and analyzes it with the original meal phot
         ->assertValueIsNot('input[name="analysis_request_id"]', $requestId);
     $page->script(<<<'JS'
         (() => {
+            const send = XMLHttpRequest.prototype.send;
             XMLHttpRequest.prototype.send = function (body) {
-                window.analyzed = body;
+                if (body instanceof FormData && body.has('photo')) {
+                    window.analyzed = body;
+                    return;
+                }
+                send.call(this, body);
             };
             return true;
         })()
@@ -75,12 +80,14 @@ it('retakes only the nutrition label and analyzes it with the original meal phot
     $page->click('button[type="submit"]');
 
     expect($page->script(<<<'JS'
-        new Promise((resolve) => {
+        new Promise((resolve, reject) => {
+            const giveUp = setTimeout(() => reject(new Error('The scan was not submitted.')), 5000);
             const poll = setInterval(async () => {
                 if (!window.analyzed) {
                     return;
                 }
                 clearInterval(poll);
+                clearTimeout(giveUp);
                 const labels = window.analyzed.getAll('label_photo');
                 const label = await createImageBitmap(labels[0]);
                 resolve([window.analyzed.get('photo').size, labels.length, label.width, label.height]);
