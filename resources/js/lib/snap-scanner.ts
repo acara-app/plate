@@ -11,14 +11,19 @@ interface ScannerMagics {
     $nextTick: (callback?: () => void) => Promise<void>;
 }
 
+export type SnapPhotoTarget = 'meal' | 'label';
+
 interface SnapScanner {
     open: boolean;
+    target: SnapPhotoTarget;
+    ratio: number;
     camera: MealCameraState;
     destroy(): void;
-    show(): void;
+    show(target?: SnapPhotoTarget): void;
     close(): void;
     retry(): void;
     playing(): void;
+    syncRatio(): void;
     toggleTorch(): void;
     capture(): Promise<void>;
     pick(input: HTMLInputElement): void;
@@ -30,6 +35,8 @@ export function snapScanner(): SnapScanner &
 
     return {
         open: false,
+        target: 'meal',
+        ratio: 1,
         camera: { ...initialMealCameraState },
 
         destroy() {
@@ -37,19 +44,26 @@ export function snapScanner(): SnapScanner &
             session = null;
         },
 
-        show() {
+        show(target = 'meal') {
             if (this.open) {
                 return;
             }
+            this.target = target;
             this.open = true;
             void this.$nextTick(() => {
                 const video = this.$refs.video as HTMLVideoElement | undefined;
                 if (!this.open || !video || session) {
                     return;
                 }
-                session = createMealCameraSession(video, (state) => {
-                    this.camera = state;
-                });
+                session = createMealCameraSession(
+                    video,
+                    (state) => {
+                        this.camera = state;
+                    },
+                    this.target === 'label'
+                        ? { frame: 'full', filePrefix: 'label' }
+                        : undefined,
+                );
                 session.open();
             });
         },
@@ -65,7 +79,15 @@ export function snapScanner(): SnapScanner &
         },
 
         playing() {
+            this.syncRatio();
             session?.playing();
+        },
+
+        syncRatio() {
+            const video = this.$refs.video as HTMLVideoElement | undefined;
+            if (video?.videoWidth && video.videoHeight) {
+                this.ratio = video.videoWidth / video.videoHeight;
+            }
         },
 
         toggleTorch() {
@@ -78,7 +100,7 @@ export function snapScanner(): SnapScanner &
                 return;
             }
             this.close();
-            this.$dispatch('snap-photo-picked', { photo });
+            this.$dispatch('snap-photo-picked', { photo, target: this.target });
         },
 
         pick(input) {
@@ -88,7 +110,7 @@ export function snapScanner(): SnapScanner &
                 return;
             }
             this.close();
-            this.$dispatch('snap-photo-picked', { photo });
+            this.$dispatch('snap-photo-picked', { photo, target: this.target });
         },
     };
 }
