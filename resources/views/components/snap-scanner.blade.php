@@ -5,7 +5,7 @@
 <div
     wire:ignore
     x-data="snapScanner"
-    x-on:snap-scanner-open.window="show()"
+    x-on:snap-scanner-open.window="show($event.detail?.target)"
     x-on:keydown.escape.window="open && close()"
 >
     <div
@@ -19,7 +19,7 @@
         style="display: none;"
     >
         <div class="grid h-dvh w-full grid-rows-[auto_auto_minmax(0,1fr)_auto] overflow-hidden bg-black text-white lg:h-[48rem] lg:max-h-[90dvh] lg:max-w-lg lg:rounded-3xl [@media(orientation:landscape)_and_(max-height:32rem)]:grid-cols-[minmax(0,1fr)_auto] [@media(orientation:landscape)_and_(max-height:32rem)]:grid-rows-[auto_minmax(0,1fr)]">
-            <h2 id="snap-scanner-title" class="sr-only">{{ __('common.snap_to_track.camera.title') }}</h2>
+            <h2 id="snap-scanner-title" class="sr-only" x-text="target === 'label' ? @js(__('common.snap_to_track.camera.label_title')) : @js(__('common.snap_to_track.camera.title'))">{{ __('common.snap_to_track.camera.title') }}</h2>
 
             <div class="row-start-1 flex items-center justify-between gap-4 pt-[max(1.25rem,env(safe-area-inset-top))] pr-[max(1.25rem,env(safe-area-inset-right))] pb-4 pl-[max(1.25rem,env(safe-area-inset-left))] [@media(max-height:32rem)]:pt-[max(0.75rem,env(safe-area-inset-top))] [@media(max-height:32rem)]:pb-3 [@media(orientation:landscape)_and_(max-height:32rem)]:col-span-full">
                 <button
@@ -60,11 +60,15 @@
                     <path d="M9 18h6" />
                     <path d="M10 22h4" />
                 </svg>
-                <span>{{ __('common.snap_to_track.camera.tip') }}</span>
+                <span x-text="target === 'label' ? @js(__('common.snap_to_track.camera.label_tip')) : @js(__('common.snap_to_track.camera.tip'))">{{ __('common.snap_to_track.camera.tip') }}</span>
             </p>
 
             <div class="relative row-start-3 mr-[max(1rem,env(safe-area-inset-right))] ml-[max(1rem,env(safe-area-inset-left))] flex min-h-0 min-w-0 items-center justify-center @container-size [@media(orientation:landscape)_and_(max-height:32rem)]:col-start-1 [@media(orientation:landscape)_and_(max-height:32rem)]:row-start-2 [@media(orientation:landscape)_and_(max-height:32rem)]:mb-[max(0.75rem,env(safe-area-inset-bottom))]">
-                <div class="relative aspect-square w-[min(100cqw,100cqh)] shrink-0 overflow-hidden rounded-3xl bg-neutral-900">
+                <div
+                    x-bind:style="target === 'label' ? { '--camera-ratio': ratio } : {}"
+                    x-bind:class="target === 'label' ? 'aspect-(--camera-ratio) w-[min(100cqw,calc(100cqh*var(--camera-ratio)))]' : 'aspect-square w-[min(100cqw,100cqh)]'"
+                    class="relative shrink-0 overflow-hidden rounded-3xl bg-neutral-900"
+                >
                     <video
                         x-ref="video"
                         autoplay
@@ -72,6 +76,7 @@
                         muted
                         aria-label="{{ __('common.snap_to_track.camera.live_view') }}"
                         x-on:playing="playing()"
+                        x-on:resize="syncRatio()"
                         class="absolute inset-0 size-full object-cover object-center"
                     ></video>
                     <div x-show="camera.status === 'ready'" aria-hidden="true" class="pointer-events-none absolute inset-3" style="display: none;">
@@ -127,7 +132,7 @@
                         <svg class="size-7 animate-spin motion-reduce:animate-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M21 12a9 9 0 1 1-6.219-8.56" />
                         </svg>
-                        <p x-text="camera.status === 'paused' ? @js(__('common.snap_to_track.camera.paused')) : @js(__('common.snap_to_track.camera.loading'))"></p>
+                        <p x-text="camera.status === 'paused' ? @js(__('common.snap_to_track.camera.paused')) : (target === 'label' ? @js(__('common.snap_to_track.camera.label_loading')) : @js(__('common.snap_to_track.camera.loading')))"></p>
                     </div>
                 </div>
             </div>

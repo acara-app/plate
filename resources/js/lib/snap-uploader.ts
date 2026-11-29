@@ -1,3 +1,4 @@
+import type { SnapPhotoTarget } from './snap-scanner';
 import { keepSnapPhoto, prepareSnapPhoto } from './snap-to-track-photo';
 
 const POLL_MS = 100;
@@ -37,6 +38,8 @@ interface UploaderWire {
         progress: (event: UploadProgressEvent) => void,
         cancel: () => void,
     ): void;
+    $cancelUpload(name: string): void;
+    cancelLabelUpload(): void;
 }
 
 interface UploaderMagics {
@@ -46,6 +49,7 @@ interface UploaderMagics {
         expression: string,
         callback: (value: unknown, previous: unknown) => void,
     ): void;
+    $nextTick(callback?: () => void): Promise<void>;
 }
 
 interface SnapUploader {
@@ -54,6 +58,9 @@ interface SnapUploader {
     verificationVisible: boolean;
     uploadFailed: boolean;
     progress: number;
+    labelUploading: boolean;
+    labelFailed: boolean;
+    labelProgress: number;
     init(): void;
     destroy(): void;
     renderVerification(): void;
@@ -62,6 +69,12 @@ interface SnapUploader {
     pickPhoto(): void;
     sendPhoto(input: HTMLInputElement): void;
     sendFile(picked: File | undefined): Promise<void>;
+    receivePhoto(picked: { photo?: File; target?: SnapPhotoTarget }): void;
+    pickLabel(): void;
+    sendLabel(input: HTMLInputElement): void;
+    sendLabelFile(picked: File | undefined): Promise<void>;
+    cancelLabel(): void;
+    settleLabel(failed: boolean): void;
 }
 
 export function snapUploader(
@@ -79,6 +92,9 @@ export function snapUploader(
         verificationVisible: false,
         uploadFailed: false,
         progress: 0,
+        labelUploading: false,
+        labelFailed: false,
+        labelProgress: 0,
 
         init() {
             if (!siteKey) {
@@ -230,6 +246,62 @@ export function snapUploader(
                     this.progress = 0;
                 },
             );
+        },
+
+        receivePhoto(picked) {
+            if (picked.target === 'label') {
+                void this.sendLabelFile(picked.photo);
+            } else {
+                void this.sendFile(picked.photo);
+            }
+        },
+
+        pickLabel() {
+            this.$refs.labelUpload?.click();
+        },
+
+        sendLabel(input) {
+            const picked = input.files?.[0];
+            input.value = '';
+            void this.sendLabelFile(picked);
+        },
+
+        async sendLabelFile(picked) {
+            if (!picked || this.uploading || this.labelUploading) {
+                return;
+            }
+            this.labelFailed = false;
+            this.labelProgress = 0;
+            this.labelUploading = true;
+            this.$wire.$upload(
+                'labelUpload',
+                await prepareSnapPhoto(picked),
+                () => this.settleLabel(false),
+                () => this.settleLabel(true),
+                (event) => {
+                    this.labelProgress = event.detail.progress;
+                },
+                () => this.settleLabel(false),
+            );
+        },
+
+        cancelLabel() {
+            if (!this.labelUploading || this.labelProgress >= 100) {
+                return;
+            }
+            this.$wire.$cancelUpload('labelUpload');
+            this.$wire.cancelLabelUpload();
+        },
+
+        settleLabel(failed) {
+            this.labelUploading = false;
+            this.labelFailed = failed;
+            this.labelProgress = 0;
+            void this.$nextTick(() => {
+                if (document.activeElement === document.body) {
+                    this.$refs.labelCamera?.focus();
+                }
+            });
         },
     };
 }

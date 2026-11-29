@@ -347,9 +347,8 @@ it('accepts an optional package label with the verified meal and shows printed v
         ->call('_startUpload', 'photo', $fileInfo, false)
         ->set('photo', UploadedFile::fake()->image('crackers.jpg'))
         ->assertSee('Nutrition label photo (optional)')
-        ->call('_startUpload', 'labelPhoto', $fileInfo, false)
-        ->set('labelPhoto', $label)
-        ->assertSee('package.jpg')
+        ->set('labelUpload', $label)
+        ->assertSeeHtml('aria-label="Retake label photo"')
         ->call('analyze')
         ->assertHasNoErrors()
         ->assertSet('labelPhoto', null);
@@ -372,20 +371,40 @@ it('accepts an optional package label with the verified meal and shows printed v
         ->assertSee('200 kcal');
 });
 
-it('discards an unreadable label and keeps the verified meal ready to analyze', function (): void {
+it('keeps the accepted label and the meal when a replacement label is unreadable', function (): void {
     Queue::fake([ProcessPhotoAnalysis::class]);
+    $label = UploadedFile::fake()->image('package.jpg', 40, 60);
+
     Livewire::test('pages::snap-to-track')
         ->set('photo', UploadedFile::fake()->image('meal.jpg'))
         ->set('turnstileToken', verifiedTurnstileTokenForSnapToTrack())
-        ->set('labelPhoto', UploadedFile::fake()->createWithContent('broken.jpg', "\xff\xd8\xff\xe0JFIF"))
+        ->set('labelUpload', $label)
+        ->set('labelUpload', UploadedFile::fake()->createWithContent('broken.jpg', "\xff\xd8\xff\xe0JFIF"))
         ->assertHasErrors('labelPhoto')
-        ->assertSet('labelPhoto', null)
         ->assertSee('Food photo preview')
         ->call('analyze')
         ->assertHasNoErrors();
 
-    Queue::assertPushed(ProcessPhotoAnalysis::class, 1);
-    expect(PhotoAnalysisRequest::query()->sole()->label_image_base64)->toBeNull();
+    expect(PhotoAnalysisRequest::query()->sole()->label_image_base64)->toBe(base64_encode($label->getContent()));
+});
+
+it('ignores a replacement label that finishes uploading after it was cancelled', function (): void {
+    Queue::fake([ProcessPhotoAnalysis::class]);
+    $label = UploadedFile::fake()->image('package.jpg', 40, 60);
+    $component = Livewire::test('pages::snap-to-track')
+        ->set('photo', UploadedFile::fake()->image('meal.jpg'))
+        ->set('turnstileToken', verifiedTurnstileTokenForSnapToTrack())
+        ->set('labelUpload', $label);
+    $late = (string) FileUploadConfiguration::storeTemporaryFile(UploadedFile::fake()->image('late.jpg', 60, 40), FileUploadConfiguration::disk());
+
+    $component
+        ->call('_startUpload', 'labelUpload', [['name' => 'late.jpg', 'size' => 1024, 'type' => 'image/jpeg']], false)
+        ->call('cancelLabelUpload')
+        ->call('_finishUpload', 'labelUpload', [TemporaryUploadedFile::signPath(basename($late))], false)
+        ->call('analyze')
+        ->assertHasNoErrors();
+
+    expect(PhotoAnalysisRequest::query()->sole()->label_image_base64)->toBe(base64_encode($label->getContent()));
 });
 
 it('clears the photo and reloads verification for the next upload', function (): void {
@@ -650,16 +669,16 @@ it('requires verification for label uploads and lets a verified meal proceed whe
     $fileInfo = [['name' => 'label.jpg', 'size' => 1024, 'type' => 'image/jpeg']];
     $component = Livewire::test('pages::snap-to-track')
         ->set('photo', UploadedFile::fake()->image('meal.jpg'))
-        ->call('_startUpload', 'labelPhoto', $fileInfo, false)
+        ->call('_startUpload', 'labelUpload', $fileInfo, false)
         ->assertHasErrors(['turnstileToken'])
-        ->assertDispatched('upload:errored', name: 'labelPhoto');
+        ->assertDispatched('upload:errored', name: 'labelUpload');
     foreach (range(1, 5) as $attempt) {
         RateLimiter::hit('snap-to-track-upload:127.0.0.1', 3600);
     }
 
     Queue::fake([ProcessPhotoAnalysis::class]);
     $component->set('turnstileToken', verifiedTurnstileTokenForSnapToTrack())
-        ->call('_startUpload', 'labelPhoto', $fileInfo, false)
+        ->call('_startUpload', 'labelUpload', $fileInfo, false)
         ->assertHasErrors('labelPhoto')
         ->assertNotDispatched('upload:generatedSignedUrl')
         ->call('analyze')
