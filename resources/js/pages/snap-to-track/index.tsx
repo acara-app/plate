@@ -13,8 +13,8 @@ import {
     type PhotoAllowance,
 } from '@/components/photo-allowance';
 import { MealScanner } from '@/components/snap-to-track/meal-scanner';
-import { NutritionLabelPicker } from '@/components/snap-to-track/nutrition-label-picker';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { supportsLabelAnalysis } from '@/lib/snap-to-track-photo';
 import { cn, generateUUID } from '@/lib/utils';
 import { type AiAllowance } from '@/types';
 import { Form, Head } from '@inertiajs/react';
@@ -54,6 +54,7 @@ export default function SnapToTrackIndex({
     const { t } = useTranslation('common');
     const [photo, setPhoto] = useState<File | null>(null);
     const [labelPhoto, setLabelPhoto] = useState<File | null>(null);
+    const [labelError, setLabelError] = useState<string | null>(null);
     const [analysisRequestId, setAnalysisRequestId] = useState(generateUUID);
     const [dropping, setDropping] = useState(false);
     const [dayPart] = useState(currentDayPart);
@@ -67,11 +68,18 @@ export default function SnapToTrackIndex({
     function selectPhoto(file: File): void {
         setPhoto(file);
         setLabelPhoto(null);
+        setLabelError(null);
         setAnalysisRequestId(generateUUID());
         formRef.current?.clearErrors('photo', 'label_photo');
     }
 
     function selectLabel(file: File | null): void {
+        if (file && !supportsLabelAnalysis(file)) {
+            setLabelError(t('chat.composer.label_file_requirements'));
+            return;
+        }
+
+        setLabelError(null);
         setLabelPhoto(file);
         setAnalysisRequestId(generateUUID());
         formRef.current?.clearErrors('label_photo');
@@ -276,6 +284,16 @@ export default function SnapToTrackIndex({
                                                     <MealScanner
                                                         photo={photo}
                                                         onChange={selectPhoto}
+                                                        labelPhoto={labelPhoto}
+                                                        onLabelChange={
+                                                            selectLabel
+                                                        }
+                                                        labelInvalid={
+                                                            !!(
+                                                                errors.label_photo ??
+                                                                labelError
+                                                            )
+                                                        }
                                                         processing={processing}
                                                         uploadPercentage={
                                                             progress?.percentage ??
@@ -284,22 +302,9 @@ export default function SnapToTrackIndex({
                                                         dropping={dropping}
                                                         error={
                                                             errors.photo ??
-                                                            errors.label_photo
-                                                        }
-                                                        photoOverlay={
-                                                            <NutritionLabelPicker
-                                                                photo={
-                                                                    labelPhoto
-                                                                }
-                                                                onChange={
-                                                                    selectLabel
-                                                                }
-                                                                errorId={
-                                                                    errors.label_photo
-                                                                        ? 'snap-photo-error'
-                                                                        : undefined
-                                                                }
-                                                            />
+                                                            errors.label_photo ??
+                                                            labelError ??
+                                                            undefined
                                                         }
                                                         className={SCANNER_SIZE}
                                                     />

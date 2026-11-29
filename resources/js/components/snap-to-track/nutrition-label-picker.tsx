@@ -1,25 +1,39 @@
-import { NUTRITION_LABEL_TYPES } from '@/lib/snap-to-track-photo';
 import { cn } from '@/lib/utils';
-import { FilePlus2, X } from 'lucide-react';
+import { Camera, ImagePlus, RotateCcw, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 const GLASS = 'bg-black/55 text-white backdrop-blur-md';
 
-const PRESSABLE =
-    'cursor-pointer touch-manipulation select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] transition-[scale,background-color] duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none';
+const CONTROL = cn(
+    'flex h-11 shrink-0 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-full text-sm font-medium transition-[scale,background-color] duration-150 ease-out outline-none select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] hover:bg-black/70 focus-visible:ring-2 focus-visible:ring-white/80 active:scale-[0.97] motion-reduce:transition-none',
+    GLASS,
+);
 
 export function NutritionLabelPicker({
     photo,
-    onChange,
-    errorId,
+    onTakePhoto,
+    onChoosePhoto,
+    onRemove,
 }: {
     photo: File | null;
-    onChange: (file: File | null) => void;
-    errorId?: string;
+    onTakePhoto: (trigger: HTMLButtonElement) => void;
+    onChoosePhoto: () => void;
+    onRemove: () => void;
 }) {
     const { t } = useTranslation('common');
     const [preview, setPreview] = useState<string | null>(null);
+    const attached = photo !== null;
+    const cameraLabel = t(
+        attached
+            ? 'snap_to_track.index.retake_label_photo'
+            : 'snap_to_track.index.take_label_photo',
+    );
+    const galleryLabel = t(
+        attached
+            ? 'snap_to_track.index.replace_label_photo'
+            : 'snap_to_track.index.choose_label_photo',
+    );
 
     useEffect(() => {
         if (!photo) {
@@ -33,65 +47,80 @@ export function NutritionLabelPicker({
     }, [photo]);
 
     return (
-        <div className="absolute inset-x-3 top-3 flex gap-1.5 duration-300 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95">
-            <label
-                className={cn(
-                    'relative flex h-11 min-w-0 items-center gap-2 rounded-full pr-4 text-sm font-medium hover:bg-black/70 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-white/80',
-                    photo && preview ? 'pl-1.5' : 'pl-3.5',
-                    GLASS,
-                    PRESSABLE,
-                )}
+        <div className="@container absolute inset-x-3 top-3 duration-300 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95">
+            <div
+                role="group"
+                aria-label={t('chat.attachment.nutrition_label')}
+                aria-describedby="snap-label-description"
+                className="flex gap-1.5"
             >
-                <input
-                    id="snap-nutrition-label"
-                    type="file"
-                    accept={NUTRITION_LABEL_TYPES.join(',')}
-                    className="sr-only"
-                    aria-labelledby="snap-label-title"
-                    aria-invalid={!!errorId}
-                    aria-describedby={errorId ?? 'snap-label-description'}
-                    onChange={(event) => {
-                        const file = event.currentTarget.files?.[0];
-                        if (file) {
-                            onChange(file);
-                        }
-                        event.currentTarget.value = '';
-                    }}
-                />
-                {photo && preview ? (
-                    <img
-                        src={preview}
-                        alt=""
-                        className="size-8 shrink-0 rounded-full bg-white/10 object-cover"
-                    />
-                ) : (
-                    <FilePlus2 className="size-4 shrink-0" aria-hidden="true" />
+                {attached && (
+                    <span
+                        data-test="snap-label-preview"
+                        className={cn(
+                            'flex h-11 min-w-0 items-center gap-2 rounded-full p-1.5 text-sm font-medium @min-[23rem]:pr-4',
+                            GLASS,
+                        )}
+                    >
+                        {preview && (
+                            <img
+                                src={preview}
+                                alt=""
+                                className="size-8 shrink-0 rounded-full bg-white/10 object-cover"
+                            />
+                        )}
+                        <span className="truncate @max-[23rem]:sr-only">
+                            {t('chat.attachment.nutrition_label')}
+                        </span>
+                    </span>
                 )}
-                <span id="snap-label-title" className="truncate">
-                    {t(
-                        photo
-                            ? 'chat.attachment.nutrition_label'
-                            : 'chat.composer.add_nutrition_label',
+                <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-label={cameraLabel}
+                    title={attached ? cameraLabel : undefined}
+                    onClick={(event) => onTakePhoto(event.currentTarget)}
+                    className={cn(
+                        CONTROL,
+                        attached ? 'w-11' : 'min-w-0 pr-4 pl-3.5',
                     )}
-                </span>
+                >
+                    {attached ? (
+                        <RotateCcw className="size-4" aria-hidden="true" />
+                    ) : (
+                        <Camera
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                        />
+                    )}
+                    {!attached && (
+                        <span className="truncate">{cameraLabel}</span>
+                    )}
+                </button>
+                <button
+                    type="button"
+                    aria-label={galleryLabel}
+                    title={galleryLabel}
+                    onClick={onChoosePhoto}
+                    className={cn(CONTROL, 'w-11')}
+                >
+                    <ImagePlus className="size-4" aria-hidden="true" />
+                </button>
+                {attached && (
+                    <button
+                        type="button"
+                        aria-label={t('snap_to_track.index.remove_label_photo')}
+                        title={t('snap_to_track.index.remove_label_photo')}
+                        onClick={onRemove}
+                        className={cn(CONTROL, 'w-11')}
+                    >
+                        <X className="size-4" aria-hidden="true" />
+                    </button>
+                )}
                 <span id="snap-label-description" className="sr-only">
                     {t('snap_to_track.index.label_photo_hint')}
                 </span>
-            </label>
-            {photo && (
-                <button
-                    type="button"
-                    aria-label={t('snap_to_track.index.remove_label_photo')}
-                    onClick={() => onChange(null)}
-                    className={cn(
-                        'flex size-11 shrink-0 items-center justify-center rounded-full outline-none hover:bg-black/70 focus-visible:ring-2 focus-visible:ring-white/80',
-                        GLASS,
-                        PRESSABLE,
-                    )}
-                >
-                    <X className="size-4" aria-hidden="true" />
-                </button>
-            )}
+            </div>
         </div>
     );
 }

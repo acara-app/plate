@@ -1,12 +1,24 @@
+import { CameraCaptureDialog } from '@/components/snap-to-track/camera-capture-dialog';
 import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { NUTRITION_LABEL_TYPES } from '@/lib/snap-to-track-photo';
+import {
+    NUTRITION_LABEL_TYPES,
+    supportsLabelAnalysis,
+} from '@/lib/snap-to-track-photo';
 import { cn, generateUUID } from '@/lib/utils';
 import type { FileUIPart } from 'ai';
-import { ArrowUp, ImagePlus, ScanLine, Square, X } from 'lucide-react';
+import {
+    ArrowUp,
+    Camera,
+    ImagePlus,
+    RotateCcw,
+    Square,
+    X,
+    type LucideIcon,
+} from 'lucide-react';
 import {
     forwardRef,
     useEffect,
@@ -14,6 +26,7 @@ import {
     useImperativeHandle,
     useRef,
     useState,
+    type Ref,
 } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -35,13 +48,6 @@ export interface ChatInputHandle {
 }
 
 const MAX_TEXTAREA_HEIGHT = 240;
-
-function supportsLabelAnalysis(file: File): boolean {
-    return (
-        NUTRITION_LABEL_TYPES.includes(file.type) &&
-        file.size <= 10 * 1024 * 1024
-    );
-}
 
 const FOCUS_RING =
     'focus-visible:ring-2 focus-visible:ring-emerald-600 dark:focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none';
@@ -116,6 +122,59 @@ function PhotoPreview({
     );
 }
 
+function LabelSourceButton({
+    ref,
+    label,
+    icon: Icon,
+    showLabel = false,
+    opensDialog = false,
+    disabled,
+    onClick,
+}: {
+    ref?: Ref<HTMLButtonElement>;
+    label: string;
+    icon: LucideIcon;
+    showLabel?: boolean;
+    opensDialog?: boolean;
+    disabled: boolean;
+    onClick: () => void;
+}) {
+    const button = (
+        <button
+            ref={ref}
+            type="button"
+            aria-haspopup={opensDialog ? 'dialog' : undefined}
+            aria-label={label}
+            disabled={disabled}
+            onClick={onClick}
+            className={cn(
+                'inline-flex h-11 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-foreground/[0.06] text-sm font-medium text-foreground hover:bg-foreground/10 disabled:pointer-events-none disabled:opacity-50',
+                showLabel ? 'px-3.5' : 'w-11 shrink-0',
+                PRESSABLE,
+                'active:scale-[0.97]',
+                FOCUS_RING,
+            )}
+        >
+            <Icon
+                className="size-4 shrink-0 text-emerald-700 dark:text-emerald-400"
+                aria-hidden="true"
+            />
+            {showLabel && <span className="truncate">{label}</span>}
+        </button>
+    );
+
+    if (showLabel) {
+        return button;
+    }
+
+    return (
+        <Tooltip>
+            <TooltipTrigger asChild>{button}</TooltipTrigger>
+            <TooltipContent side="top">{label}</TooltipContent>
+        </Tooltip>
+    );
+}
+
 const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
     {
         className,
@@ -139,8 +198,11 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
     const [labelPhoto, setLabelPhoto] = useState<FileUIPart | null>(null);
     const [readingPhotos, setReadingPhotos] = useState(false);
     const [photoError, setPhotoError] = useState<string | null>(null);
+    const [labelCameraOpen, setLabelCameraOpen] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const labelInputRef = useRef<HTMLInputElement>(null);
+    const labelCameraRef = useRef<HTMLButtonElement>(null);
+    const labelReadRef = useRef(0);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
     useImperativeHandle(
@@ -213,7 +275,6 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
 
     const handleFileSelect = async (
         event: React.ChangeEvent<HTMLInputElement>,
-        asLabel = false,
     ) => {
         const files = Array.from(event.target.files ?? []);
         event.target.value = '';
@@ -223,35 +284,59 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
         }
 
         setPhotoError(null);
-        if (
-            asLabel &&
-            (!selectedFiles[0]?.supportsLabel ||
-                !supportsLabelAnalysis(files[0]))
-        ) {
-            setPhotoError(t('chat.composer.label_file_requirements'));
-            return;
-        }
-
         setReadingPhotos(true);
         try {
-            if (asLabel) {
-                setLabelPhoto(await readFileAsDataURL(files[0]));
-            } else {
-                const attachments = await Promise.all(
-                    files.map(async (file) => ({
-                        id: generateUUID(),
-                        part: await readFileAsDataURL(file),
-                        supportsLabel: supportsLabelAnalysis(file),
-                    })),
-                );
-                setSelectedFiles((previous) => [...previous, ...attachments]);
-            }
+            const attachments = await Promise.all(
+                files.map(async (file) => ({
+                    id: generateUUID(),
+                    part: await readFileAsDataURL(file),
+                    supportsLabel: supportsLabelAnalysis(file),
+                })),
+            );
+            setSelectedFiles((previous) => [...previous, ...attachments]);
             textareaRef.current?.focus();
         } catch {
             setPhotoError(t('chat.composer.photo_read_failed'));
         } finally {
             setReadingPhotos(false);
         }
+    };
+
+    const attachLabel = async (file: File) => {
+        setLabelCameraOpen(false);
+
+        if (!supportsLabelAnalysis(file)) {
+            setPhotoError(t('chat.composer.label_file_requirements'));
+            return;
+        }
+
+        const read = ++labelReadRef.current;
+        setPhotoError(null);
+        setReadingPhotos(true);
+        try {
+            const part = await readFileAsDataURL(file);
+            if (read === labelReadRef.current) {
+                setLabelPhoto(part);
+                textareaRef.current?.focus();
+            }
+        } catch {
+            if (read === labelReadRef.current) {
+                setPhotoError(t('chat.composer.photo_read_failed'));
+            }
+        } finally {
+            if (read === labelReadRef.current) {
+                setReadingPhotos(false);
+            }
+        }
+    };
+
+    const requestLabel = (open: () => void) => {
+        if (!selectedFiles[0]?.supportsLabel) {
+            setPhotoError(t('chat.composer.label_file_requirements'));
+            return;
+        }
+
+        open();
     };
 
     const removeFile = (id: string) => {
@@ -296,7 +381,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
                                 onRemove={() => removeFile(file.id)}
                             />
                         ))}
-                        {labelPhoto ? (
+                        {labelPhoto && (
                             <PhotoPreview
                                 file={labelPhoto}
                                 caption={t('chat.attachment.nutrition_label')}
@@ -307,40 +392,49 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
                                     textareaRef.current?.focus();
                                 }}
                             />
-                        ) : (
-                            selectedFiles.length === 1 && (
-                                <li className="flex h-16 items-center">
-                                    <button
-                                        type="button"
-                                        disabled={busy}
-                                        onClick={() => {
-                                            if (
-                                                !selectedFiles[0].supportsLabel
-                                            ) {
-                                                setPhotoError(
-                                                    t(
-                                                        'chat.composer.label_file_requirements',
-                                                    ),
-                                                );
-                                                return;
-                                            }
-                                            labelInputRef.current?.click();
-                                        }}
-                                        className={cn(
-                                            'inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-foreground/[0.06] px-3.5 text-sm font-medium text-foreground hover:bg-foreground/10 disabled:pointer-events-none disabled:opacity-50',
-                                            PRESSABLE,
-                                            'active:scale-[0.97]',
-                                            FOCUS_RING,
+                        )}
+                        {selectedFiles.length === 1 && (
+                            <li className="flex h-16 min-w-0 items-center">
+                                <div
+                                    role="group"
+                                    aria-label={t(
+                                        'chat.attachment.nutrition_label',
+                                    )}
+                                    className="flex min-w-0 items-center gap-1.5"
+                                >
+                                    <LabelSourceButton
+                                        ref={labelCameraRef}
+                                        label={t(
+                                            labelPhoto
+                                                ? 'snap_to_track.index.retake_label_photo'
+                                                : 'snap_to_track.index.take_label_photo',
                                         )}
-                                    >
-                                        <ScanLine
-                                            className="size-4 text-emerald-700 dark:text-emerald-400"
-                                            aria-hidden="true"
-                                        />
-                                        {t('chat.composer.add_nutrition_label')}
-                                    </button>
-                                </li>
-                            )
+                                        icon={labelPhoto ? RotateCcw : Camera}
+                                        showLabel={!labelPhoto}
+                                        opensDialog
+                                        disabled={busy}
+                                        onClick={() =>
+                                            requestLabel(() =>
+                                                setLabelCameraOpen(true),
+                                            )
+                                        }
+                                    />
+                                    <LabelSourceButton
+                                        label={t(
+                                            labelPhoto
+                                                ? 'snap_to_track.index.replace_label_photo'
+                                                : 'snap_to_track.index.choose_label_photo',
+                                        )}
+                                        icon={ImagePlus}
+                                        disabled={busy}
+                                        onClick={() =>
+                                            requestLabel(() =>
+                                                labelInputRef.current?.click(),
+                                            )
+                                        }
+                                    />
+                                </div>
+                            </li>
                         )}
                     </ul>
                 )}
@@ -368,7 +462,13 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
                         ref={labelInputRef}
                         type="file"
                         accept={NUTRITION_LABEL_TYPES.join(',')}
-                        onChange={(event) => handleFileSelect(event, true)}
+                        onChange={(event) => {
+                            const file = event.target.files?.[0];
+                            event.target.value = '';
+                            if (file) {
+                                void attachLabel(file);
+                            }
+                        }}
                         className="hidden"
                         tabIndex={-1}
                         aria-hidden="true"
@@ -468,6 +568,19 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
             <span id={hintId} className="sr-only">
                 {t('chat.composer.hint')}
             </span>
+
+            <CameraCaptureDialog
+                open={labelCameraOpen}
+                subject="label"
+                onOpenChange={setLabelCameraOpen}
+                onCloseAutoFocus={() => {
+                    if (document.activeElement !== textareaRef.current) {
+                        labelCameraRef.current?.focus();
+                    }
+                }}
+                onCapture={(photo) => void attachLabel(photo)}
+                onChoosePhoto={() => labelInputRef.current?.click()}
+            />
         </div>
     );
 });

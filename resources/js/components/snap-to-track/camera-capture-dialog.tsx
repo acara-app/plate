@@ -24,11 +24,14 @@ import {
     Zap,
     ZapOff,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
+
+export type CameraSubject = 'meal' | 'label';
 
 interface CameraCaptureDialogProps {
     open: boolean;
+    subject?: CameraSubject;
     onOpenChange: (open: boolean) => void;
     onCapture: (photo: File) => void;
     onChoosePhoto: () => void;
@@ -38,18 +41,40 @@ interface CameraCaptureDialogProps {
 const ROUND_CONTROL =
     'rounded-full bg-white/10 text-white hover:bg-white/20 hover:text-white focus-visible:ring-white/50';
 
+const COPY: Record<
+    CameraSubject,
+    { title: string; tip: string; loading: string }
+> = {
+    meal: {
+        title: 'snap_to_track.camera.title',
+        tip: 'snap_to_track.camera.tip',
+        loading: 'snap_to_track.camera.loading',
+    },
+    label: {
+        title: 'snap_to_track.camera.label_title',
+        tip: 'snap_to_track.camera.label_tip',
+        loading: 'snap_to_track.camera.label_loading',
+    },
+};
+
 function CameraView({
     open,
+    subject,
     onCapture,
     onChoosePhoto,
-}: Pick<CameraCaptureDialogProps, 'open' | 'onCapture' | 'onChoosePhoto'>) {
+}: Pick<CameraCaptureDialogProps, 'open' | 'onCapture' | 'onChoosePhoto'> & {
+    subject: CameraSubject;
+}) {
     const { t } = useTranslation('common');
     const videoRef = useRef<HTMLVideoElement>(null);
     const sessionRef = useRef<MealCameraSession | null>(null);
     const [camera, setCamera] = useState<MealCameraState>(
         initialMealCameraState,
     );
+    const [ratio, setRatio] = useState(1);
     const { status, error, capturing, torchAvailable, torchOn } = camera;
+    const copy = COPY[subject];
+    const fullFrame = subject === 'label';
 
     useEffect(() => {
         const video = videoRef.current;
@@ -57,7 +82,11 @@ function CameraView({
             return;
         }
 
-        const session = createMealCameraSession(video, setCamera);
+        const session = createMealCameraSession(
+            video,
+            setCamera,
+            fullFrame ? { frame: 'full', filePrefix: 'label' } : undefined,
+        );
         sessionRef.current = session;
         session.open();
 
@@ -65,7 +94,14 @@ function CameraView({
             session.destroy();
             sessionRef.current = null;
         };
-    }, [open]);
+    }, [open, fullFrame]);
+
+    function syncRatio(): void {
+        const video = videoRef.current;
+        if (video?.videoWidth && video.videoHeight) {
+            setRatio(video.videoWidth / video.videoHeight);
+        }
+    }
 
     async function capturePhoto(): Promise<void> {
         const photo = await sessionRef.current?.capture();
@@ -94,9 +130,7 @@ function CameraView({
                         <X />
                     </Button>
                 </DialogClose>
-                <DialogTitle className="sr-only">
-                    {t('snap_to_track.camera.title')}
-                </DialogTitle>
+                <DialogTitle className="sr-only">{t(copy.title)}</DialogTitle>
                 {torchAvailable && (
                     <Button
                         type="button"
@@ -125,7 +159,7 @@ function CameraView({
                     className="size-5 shrink-0 text-amber-300"
                     aria-hidden="true"
                 />
-                <span>{t('snap_to_track.camera.tip')}</span>
+                <span>{t(copy.tip)}</span>
             </p>
 
             <div
@@ -134,7 +168,17 @@ function CameraView({
             >
                 <div
                     data-camera-frame
-                    className="relative aspect-square w-[min(100cqw,100cqh)] shrink-0 overflow-hidden rounded-3xl bg-neutral-900"
+                    style={
+                        fullFrame
+                            ? ({ '--camera-ratio': ratio } as CSSProperties)
+                            : undefined
+                    }
+                    className={cn(
+                        'relative shrink-0 overflow-hidden rounded-3xl bg-neutral-900',
+                        fullFrame
+                            ? 'aspect-(--camera-ratio) w-[min(100cqw,calc(100cqh*var(--camera-ratio)))]'
+                            : 'aspect-square w-[min(100cqw,100cqh)]',
+                    )}
                 >
                     <video
                         ref={videoRef}
@@ -143,7 +187,11 @@ function CameraView({
                         muted
                         aria-label={t('snap_to_track.camera.live_view')}
                         className="absolute inset-0 size-full object-cover object-center"
-                        onPlaying={() => sessionRef.current?.playing()}
+                        onPlaying={() => {
+                            syncRatio();
+                            sessionRef.current?.playing();
+                        }}
+                        onResize={syncRatio}
                     />
                     {status === 'ready' && (
                         <div
@@ -197,7 +245,9 @@ function CameraView({
                                 />
                                 <p>
                                     {t(
-                                        `snap_to_track.camera.${status === 'paused' ? 'paused' : 'loading'}`,
+                                        status === 'paused'
+                                            ? 'snap_to_track.camera.paused'
+                                            : copy.loading,
                                     )}
                                 </p>
                             </div>
@@ -248,6 +298,7 @@ function CameraView({
 
 export function CameraCaptureDialog({
     open,
+    subject = 'meal',
     onOpenChange,
     onCapture,
     onChoosePhoto,
@@ -266,10 +317,11 @@ export function CameraCaptureDialog({
                 className="camera-capture dark flex h-dvh w-full max-w-none flex-col gap-0 overflow-hidden rounded-none border-0 bg-black p-0 sm:max-w-none lg:h-[48rem] lg:max-h-[90dvh] lg:max-w-lg lg:rounded-3xl"
             >
                 <DialogDescription className="sr-only">
-                    {t('snap_to_track.camera.tip')}
+                    {t(COPY[subject].tip)}
                 </DialogDescription>
                 <CameraView
                     open={open}
+                    subject={subject}
                     onCapture={onCapture}
                     onChoosePhoto={onChoosePhoto}
                 />

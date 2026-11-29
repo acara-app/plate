@@ -2,11 +2,15 @@
 
 declare(strict_types=1);
 
+use App\Models\Conversation;
+use App\Models\History;
 use App\Models\User;
 use App\Services\StreamEventStore;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
+use Laravel\Ai\Messages\MessageRole;
+use Tests\Helpers\FakeCamera;
 use Tests\Helpers\FakeStreamEventStore;
 use Tests\TestCase;
 
@@ -25,21 +29,69 @@ it('lets a user manage a meal and label pair and keeps their roles when the dash
 
     visit(route('dashboard', absolute: false))
         ->attach($mealInput, (string) $meal->getRealPath())
-        ->assertSee('Add nutrition label')
+        ->assertSee('Take label photo')
         ->attach($labelInput, (string) $label->getRealPath())
         ->assertSee('Meal photo')
         ->assertSee('Nutrition label')
         ->click('[aria-label="Remove Nutrition label"]')
-        ->assertSee('Add nutrition label')
+        ->assertSee('Take label photo')
         ->assertEnabled('[aria-label="Send message"]')
         ->attach($labelInput, (string) $label->getRealPath())
         ->click('[aria-label="Remove Meal photo"]')
         ->assertMissing('[aria-label="Remove Nutrition label"]')
         ->assertDisabled('[aria-label="Send message"]')
         ->attach($mealInput, (string) $meal->getRealPath())
-        ->assertSee('Add nutrition label')
+        ->assertSee('Take label photo')
         ->attach($labelInput, (string) $label->getRealPath())
         ->click('[aria-label="Send message"]')
         ->assertScript('Array.from(document.querySelectorAll("article figcaption"), caption => caption.textContent)', ['Meal photo', 'Nutrition label'])
         ->assertNoJavaScriptErrors();
+});
+
+it('keeps the draft while a label is retaken and sends the meal with only the new label', function (): void {
+    Queue::fake();
+    $this->app->instance(StreamEventStore::class, new FakeStreamEventStore);
+    $user = User::factory()->create();
+    $conversation = Conversation::factory()->forUser($user)->create();
+    $this->actingAs($user);
+
+    $draft = "How many carbs are in this?\nI ate half of it.";
+    $meal = UploadedFile::fake()->image('meal.jpg');
+    $label = UploadedFile::fake()->image('label.png');
+
+    $page = visit(route('chat.create', $conversation->id, absolute: false))
+        ->fill('textarea[aria-label="Message Acara"]', $draft)
+        ->attach('input[type=file][multiple]', (string) $meal->getRealPath());
+    $page->script(FakeCamera::install());
+    $page->script('window.cameraDenied = true');
+
+    $page->click('button[aria-label="Take label photo"]')
+        ->assertSee('Camera access is blocked')
+        ->attach('input[type=file]:not([multiple])', (string) $label->getRealPath())
+        ->assertMissing('[role="dialog"]')
+        ->assertSee('Nutrition label');
+    $page->script('window.cameraDenied = false');
+
+    $page->click('button[aria-label="Retake label photo"]')
+        ->click('button[aria-label="Capture photo"]')
+        ->assertMissing('[role="dialog"]')
+        ->assertValue('textarea[aria-label="Message Acara"]', $draft)
+        ->click('[aria-label="Send message"]')
+        ->assertNoJavaScriptErrors();
+    $page->script(<<<'JS'
+        new Promise((resolve) => {
+            const poll = setInterval(() => {
+                if (performance.getEntriesByType('resource').some((entry) => entry.name.includes('/chat/stream/'))) {
+                    clearInterval(poll);
+                    resolve(true);
+                }
+            }, 50);
+        })
+        JS);
+
+    $message = History::query()->where('role', MessageRole::User)->sole();
+
+    expect($message->content)->toBe($draft)
+        ->and(array_column($message->attachments, 'role'))->toBe(['meal_photo', 'nutrition_label'])
+        ->and(array_column($message->attachments, 'mime'))->toBe(['image/jpeg', 'image/jpeg']);
 });

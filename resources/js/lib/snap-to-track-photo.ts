@@ -13,6 +13,15 @@ export const NUTRITION_LABEL_TYPES = [
     'image/gif',
 ];
 
+const NUTRITION_LABEL_MAX_BYTES = 10 * 1024 * 1024;
+
+export function supportsLabelAnalysis(file: File): boolean {
+    return (
+        NUTRITION_LABEL_TYPES.includes(file.type) &&
+        file.size <= NUTRITION_LABEL_MAX_BYTES
+    );
+}
+
 interface StoredPhoto {
     requestId: string | null;
     dataUrl: string;
