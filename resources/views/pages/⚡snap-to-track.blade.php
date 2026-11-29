@@ -991,36 +991,36 @@ class extends Component
                                     </div>
                                 @endif
                             @else
-                                <div class="rounded-3xl border border-white/20 bg-white/5 p-4">
+                                <div class="flex flex-col gap-2">
                                     @if ($labelPhoto)
-                                        <div class="flex items-center gap-3">
-                                            <img src="{{ $labelPhoto->temporaryUrl() }}" alt="" class="size-14 shrink-0 rounded-xl bg-white/10 object-cover">
+                                        <div class="flex items-center gap-3 rounded-3xl bg-white/10 py-3 pr-3 pl-4">
+                                            <img src="{{ $labelPhoto->temporaryUrl() }}" alt="" class="size-14 shrink-0 rounded-2xl bg-white/10 object-cover">
                                             <div class="min-w-0 flex-1">
-                                                <p class="text-sm font-semibold">{{ __('common.health_entries.detail.printed_nutrition') }}</p>
+                                                <p class="text-[15px] font-semibold">{{ __('common.health_entries.detail.printed_nutrition') }}</p>
                                                 <p class="truncate text-sm text-white/65">{{ $labelPhoto->getClientOriginalName() }}</p>
                                             </div>
-                                            <button type="button" wire:click="clearLabelPhoto" wire:loading.attr="disabled"
+                                            <button type="button" wire:click="clearLabelPhoto" wire:loading.attr="disabled" wire:target="clearLabelPhoto, analyze"
                                                 aria-label="{{ __('common.snap_to_track.index.remove_label_photo') }}"
-                                                class="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 {{ $ring }}">
+                                                class="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-50 {{ $press }} {{ $ring }}">
                                                 <x-snap-result.icon name="x" class="size-4" />
                                             </button>
                                         </div>
                                     @else
-                                        <label for="nutrition-label-upload" class="flex cursor-pointer items-center gap-3 rounded-xl focus-within:ring-2 focus-within:ring-white/70">
+                                        <label for="nutrition-label-upload" class="relative flex cursor-pointer touch-manipulation items-center gap-3 rounded-3xl bg-white/10 py-3 pr-4 pl-4 select-none [-webkit-touch-callout:none] transition duration-150 ease-out active:scale-[0.985] has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-white/70 motion-reduce:transition-none">
                                             <input id="nutrition-label-upload" type="file" accept="image/jpeg,image/png,image/webp"
                                                 wire:model="labelPhoto" class="sr-only" aria-describedby="nutrition-label-hint">
-                                            <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/10">
-                                                <x-snap-result.icon name="image-plus" class="size-5" />
+                                            <span class="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white/10">
+                                                <x-snap-result.icon name="image-plus" wire:loading.remove wire:target="labelPhoto" class="size-5" />
+                                                <x-snap-result.icon name="loader" wire:loading wire:target="labelPhoto" class="size-5 motion-safe:animate-spin" />
                                             </span>
                                             <span class="min-w-0 flex-1">
-                                                <span class="block text-sm font-semibold">{{ __('common.snap_to_track.index.label_photo') }}</span>
-                                                <span id="nutrition-label-hint" class="block text-sm text-white/65">{{ __('common.snap_to_track.index.label_photo_hint') }}</span>
+                                                <span class="block text-[15px] font-semibold">{{ __('common.snap_to_track.index.label_photo') }}</span>
+                                                <span id="nutrition-label-hint" class="block text-sm leading-snug text-white/65">{{ __('common.snap_to_track.index.label_photo_hint') }}</span>
                                             </span>
-                                            <x-snap-result.icon name="loader" wire:loading wire:target="labelPhoto" class="size-4 shrink-0 motion-safe:animate-spin" />
                                         </label>
                                     @endif
                                     @error('labelPhoto')
-                                        <p role="alert" class="mt-2 text-sm text-red-300">{{ $message }}</p>
+                                        <p role="alert" class="px-4 text-sm text-red-300">{{ $message }}</p>
                                     @enderror
                                 </div>
                                 @guest
@@ -1045,7 +1045,7 @@ class extends Component
                                     wire:loading.attr="disabled"
                                     wire:target="analyze,clearLabelPhoto,labelPhoto"
                                     x-on:click="window.acaraTagSnapPhoto?.($wire.analysisRequestId)"
-                                    class="{{ $pill }} bg-primary text-emerald-950 disabled:cursor-wait"
+                                    class="{{ $pill }} bg-primary text-emerald-950 disabled:cursor-wait disabled:opacity-60"
                                     @disabled($loading)
                                 >
                                     <span wire:loading.remove wire:target="analyze" class="inline-flex items-center gap-2">

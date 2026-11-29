@@ -31,7 +31,7 @@ export default function MealNutritionLabel({
                 {t('health_entries.detail.printed_nutrition')}
             </h2>
             {pieces != null && (
-                <p className="text-sm">
+                <p className="text-sm text-muted-foreground">
                     {t('health_entries.detail.package_pieces', {
                         pieces: numbers.format(pieces),
                     })}
@@ -66,14 +66,14 @@ export default function MealNutritionLabel({
                                 return (
                                     <div
                                         key={key}
-                                        className="flex justify-between gap-4"
+                                        className="flex items-baseline justify-between gap-4"
                                     >
                                         <dt>
                                             {t(
                                                 `health_entries.nutrition.${key}`,
                                             )}
                                         </dt>
-                                        <dd className="tabular-nums">
+                                        <dd className="font-medium tabular-nums">
                                             {numbers.format(value)}{' '}
                                             {t(
                                                 key === 'calories'

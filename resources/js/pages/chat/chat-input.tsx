@@ -80,35 +80,38 @@ function PhotoPreview({
     const name = file.filename ?? t('chat.attachment.photo');
 
     return (
-        <li className="relative duration-200 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95">
-            <img
-                src={file.url}
-                alt={name}
-                className={cn(
-                    'h-16 rounded-2xl bg-muted',
-                    caption ? 'w-28 object-contain' : 'w-16 object-cover',
-                )}
-            />
+        <li className="flex flex-col items-start gap-1 duration-200 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95">
+            <span className="relative">
+                <img
+                    src={file.url}
+                    alt={name}
+                    className="size-16 rounded-2xl bg-muted object-cover"
+                />
+                <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={onRemove}
+                    aria-label={t('chat.composer.remove_photo', {
+                        name: caption ?? name,
+                    })}
+                    className={cn(
+                        'absolute -top-1.5 -right-1.5 flex size-6 cursor-pointer items-center justify-center rounded-full bg-foreground text-background shadow-xs after:absolute after:-inset-2.5 hover:scale-105 disabled:pointer-events-none disabled:opacity-50',
+                        PRESSABLE,
+                        FOCUS_RING,
+                    )}
+                >
+                    <X
+                        className="size-3.5"
+                        strokeWidth={2.25}
+                        aria-hidden="true"
+                    />
+                </button>
+            </span>
             {caption && (
-                <span className="mt-1 block max-w-28 text-xs font-medium text-foreground">
+                <span className="text-xs font-medium whitespace-nowrap text-foreground">
                     {caption}
                 </span>
             )}
-            <button
-                type="button"
-                disabled={disabled}
-                onClick={onRemove}
-                aria-label={t('chat.composer.remove_photo', {
-                    name: caption ?? name,
-                })}
-                className={cn(
-                    'absolute -top-1.5 -right-1.5 flex size-6 cursor-pointer items-center justify-center rounded-full bg-foreground text-background shadow-xs hover:scale-105',
-                    PRESSABLE,
-                    FOCUS_RING,
-                )}
-            >
-                <X className="size-3.5" strokeWidth={2.25} aria-hidden="true" />
-            </button>
         </li>
     );
 }
@@ -306,7 +309,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
                             />
                         ) : (
                             selectedFiles.length === 1 && (
-                                <li className="flex items-center">
+                                <li className="flex h-16 items-center">
                                     <button
                                         type="button"
                                         disabled={busy}
@@ -324,7 +327,9 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
                                             labelInputRef.current?.click();
                                         }}
                                         className={cn(
-                                            'inline-flex min-h-11 items-center gap-2 rounded-xl border border-dashed border-border bg-background/70 px-3 text-sm font-medium text-foreground hover:border-emerald-600 hover:bg-background disabled:opacity-50',
+                                            'inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-foreground/[0.06] px-3.5 text-sm font-medium text-foreground hover:bg-foreground/10 disabled:pointer-events-none disabled:opacity-50',
+                                            PRESSABLE,
+                                            'active:scale-[0.97]',
                                             FOCUS_RING,
                                         )}
                                     >
