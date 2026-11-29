@@ -36,7 +36,8 @@ function fakeApiSnapAnalysis(): void
 {
     FoodPhotoAnalyzerAgent::fake([[
         'items' => [
-            ['name' => 'Avocado toast', 'calories' => 320, 'protein' => 9, 'carbs' => 30, 'fat' => 19, 'portion' => '1 slice'],
+            ['name' => 'Avocado toast', 'match_name' => 'avocado toast', 'calories' => 320, 'protein' => 9, 'carbs' => 30, 'fat' => 19, 'portion' => '1 slice',
+                'count' => 1, 'count_unit' => 'slice', 'count_kind' => 'part'],
         ],
         'total_calories' => 320,
         'total_protein' => 9,
@@ -83,7 +84,7 @@ it('analyzes a data url photo into a claimed mobile draft', function (): void {
 it('matches a pictured packaged roll after fixing its food-only grams and count', function (): void {
     FoodPhotoAnalyzerAgent::fake([[
         'items' => [['name' => 'Braided bread twists', 'match_name' => 'bread twist', 'grams' => 75,
-            'portion' => '2 twists', 'calories' => 210, 'carbs' => 40, 'protein' => 4, 'fat' => 5]],
+            'portion' => '2 twists', 'count' => 2, 'count_unit' => 'twist', 'count_kind' => 'whole', 'calories' => 210, 'carbs' => 40, 'protein' => 4, 'fat' => 5]],
         'total_calories' => 210, 'total_carbs' => 40, 'total_protein' => 4, 'total_fat' => 5, 'confidence' => 78,
     ]])->preventStrayPrompts();
     NutritionLabelReaderAgent::fake([[
@@ -93,7 +94,7 @@ it('matches a pictured packaged roll after fixing its food-only grams and count'
             'inner_unit_aliases' => ['roll'], 'nutrients' => ['calories' => 90, 'carbs' => 14]]],
     ]])->preventStrayPrompts();
     NutritionLabelMatcherAgent::fake([['decisions' => [[
-        'item_index' => 0, 'column_index' => 0, 'decision' => 'single_declaration', 'same_inner_unit' => 'twists',
+        'item_index' => 0, 'column_index' => 0, 'decision' => 'single_declaration', 'same_unit' => true,
         'food_evidence' => 'Two individually braided whole rolls.', 'label_evidence' => 'Braided bread rolls, per roll.',
     ]]]])->preventStrayPrompts();
 
@@ -159,7 +160,8 @@ it('reads the label only while the scan has time left', function (int $mealSecon
     FoodPhotoAnalyzerAgent::fake(function () use ($mealSeconds): array {
         $this->travel($mealSeconds)->seconds();
 
-        return ['items' => [['name' => 'Avocado toast', 'calories' => 320, 'protein' => 9, 'carbs' => 30, 'fat' => 19, 'portion' => '1 slice']],
+        return ['items' => [['name' => 'Avocado toast', 'match_name' => 'avocado toast', 'calories' => 320, 'protein' => 9, 'carbs' => 30, 'fat' => 19, 'portion' => '1 slice',
+            'count' => 1, 'count_unit' => 'slice', 'count_kind' => 'part']],
             'total_calories' => 320, 'total_protein' => 9, 'total_carbs' => 30, 'total_fat' => 19, 'confidence' => 74];
     });
     NutritionLabelReaderAgent::fake([[

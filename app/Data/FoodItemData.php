@@ -26,5 +26,8 @@ final class FoodItemData extends Data
         public FoodValueProvenance $provenance = FoodValueProvenance::Model,
         public ?float $fiber = null,
         public array|Optional $labelNutrients = new Optional,
+        public ?float $count = null,
+        public ?string $countUnit = null,
+        public ?string $countKind = null,
     ) {}
 }

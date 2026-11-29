@@ -8,7 +8,7 @@ use App\Data\FoodAnalysisData;
 use App\Data\FoodItemData;
 use App\Data\NutritionLabelColumnData;
 use App\Data\NutritionLabelData;
-use App\Utilities\LabelPortion;
+use Illuminate\Support\Str;
 use Spatie\LaravelData\DataCollection;
 
 final class ApplyNutritionLabel
@@ -18,9 +18,13 @@ final class ApplyNutritionLabel
         'fat' => 'totalFat', 'fiber' => 'totalFiber',
     ];
 
+    private const array GENERIC_NAMES = ['', 'food', 'product', 'item', 'snack', 'piece', 'flavor', 'pack', 'package', 'serving'];
+
+    private const array GENERIC_UNITS = ['', 'piece', 'item', 'unit', 'each'];
+
     /**
      * @param  array<string, mixed>  $panel
-     * @param  array<int, array{column: int, unit: ?string}>  $verifiedMatches
+     * @param  array<int, array{column: int, same_unit: bool}>  $verifiedMatches
      * @param  array<int, int>  $appliedColumns
      */
     public function handle(FoodAnalysisData $baseline, array $panel, array $verifiedMatches = [], array &$appliedColumns = []): FoodAnalysisData
@@ -32,20 +36,19 @@ final class ApplyNutritionLabel
         $matches = [];
         $items = $baseline->items->items();
         $common = $label->hasOneReusableColumn() && count($columns[0]->sharedFlavors) >= 2
-            && array_all($items, fn (FoodItemData $item): bool => LabelPortion::matches($item->name.' '.$item->matchName, $productAliases));
+            && array_all($items, fn (FoodItemData $item): bool => $this->isNamedBy($item, $productAliases));
 
         foreach ($items as $index => $item) {
-            $identity = $item->name.' '.$item->matchName;
-            if (! LabelPortion::matches($identity, $productAliases)) {
+            if (! $this->isNamedBy($item, $productAliases)) {
                 continue;
             }
 
             foreach ($columns as $key => $column) {
                 $flavor = $column->flavor;
                 if ($label->hasOneCommonColumn() && (count($items) === 1 || $common)
-                    && ($column->sharedFlavors === [] || LabelPortion::matches($identity, $column->sharedFlavors))) {
+                    && ($column->sharedFlavors === [] || $this->isNamedBy($item, $column->sharedFlavors))) {
                     $matches[$index][] = $key;
-                } elseif ($flavor !== null && LabelPortion::matches($identity, [$flavor, ...$column->flavorAliases])) {
+                } elseif ($flavor !== null && $this->isNamedBy($item, [$flavor, ...$column->flavorAliases])) {
                     $matches[$index][] = $key;
                 }
             }
@@ -62,7 +65,7 @@ final class ApplyNutritionLabel
 
             $columnIndex = $verified['column'] ?? $keys[0];
             $column = $columns[$columnIndex];
-            $factor = $this->factor($item, $column, $productAliases, $verified['unit'] ?? null);
+            $factor = $this->factor($item, $column, $verified['same_unit'] ?? false);
             if ($factor === null) {
                 continue;
             }
@@ -100,40 +103,30 @@ final class ApplyNutritionLabel
         return $result;
     }
 
-    /**
-     * @param  list<string>  $productAliases
-     */
-    private function factor(FoodItemData $item, NutritionLabelColumnData $column, array $productAliases, ?string $verifiedUnit): ?float
+    private function factor(FoodItemData $item, NutritionLabelColumnData $column, bool $sameUnit): ?float
     {
         if (! $column->hasSupportedBasis()) {
             return null;
         }
 
-        $kind = $column->basisKind;
-        $innerAliases = $column->innerUnitAliases;
-        if ($kind === 'piece' && array_diff($innerAliases, ['piece', 'item', 'unit', 'each']) === []) {
-            $innerAliases = [...$productAliases, 'piece', 'ширхэг'];
-        }
+        $count = in_array($item->countKind, ['whole', 'part', 'package'], true) && ($item->count ?? 0.0) > 0 ? $item->count : null;
+        $units = array_diff(array_map($this->normalize(...), $column->innerUnitAliases), self::GENERIC_UNITS);
+        $namesUnit = in_array($this->normalize((string) $item->countUnit), $units, true);
+        $countsUnit = $namesUnit || ($item->countKind === 'whole' && ($units === [] || $sameUnit));
+        $perPackage = $column->packagePieces;
 
-        if ($verifiedUnit !== null && LabelPortion::isInnerUnit($verifiedUnit, $item->portion)) {
-            $innerAliases[] = $verifiedUnit;
-        }
-
-        $pieces = LabelPortion::count($item->portion, $innerAliases);
-        if ($kind === 'package') {
-            $packs = LabelPortion::count($item->portion, ['package', 'pack', 'савлагаа']);
-            $perPackage = $column->packagePieces;
-            if ($packs !== null) {
-                return $packs;
+        if ($count !== null && $column->basisKind === 'package') {
+            if ($countsUnit && is_int($perPackage) && $perPackage > 0 && mb_trim((string) $column->packageCountText) !== '') {
+                return $count / $perPackage;
             }
 
-            if ($pieces !== null && is_int($perPackage) && $perPackage > 0 && mb_trim((string) $column->packageCountText) !== '') {
-                return $pieces / $perPackage;
+            if ($sameUnit && ! $namesUnit && $item->countKind === 'package') {
+                return $count;
             }
         }
 
-        if (in_array($kind, ['piece', 'serving'], true) && $pieces !== null && ($column->basisPieces ?? 0) > 0) {
-            return $pieces / $column->basisPieces;
+        if ($count !== null && $countsUnit && in_array($column->basisKind, ['piece', 'serving'], true) && ($column->basisPieces ?? 0) > 0) {
+            return $count / $column->basisPieces;
         }
 
         if (($column->basisGrams ?? 0) > 0 && $item->grams > 0) {
@@ -141,5 +134,21 @@ final class ApplyNutritionLabel
         }
 
         return null;
+    }
+
+    /** @param list<string> $aliases */
+    private function isNamedBy(FoodItemData $item, array $aliases): bool
+    {
+        $name = ' '.$this->normalize((string) $item->matchName).' ';
+        $terms = array_diff(array_map($this->normalize(...), $aliases), self::GENERIC_NAMES);
+
+        return array_any($terms, fn (string $term): bool => str_contains($name, ' '.$term.' '));
+    }
+
+    private function normalize(string $text): string
+    {
+        $words = explode(' ', mb_trim(preg_replace('/[^\p{L}\d]+/u', ' ', mb_strtolower($text)) ?? ''));
+
+        return implode(' ', array_map(fn (string $word): string => preg_match('/^[a-z]{3,}$/', $word) === 1 ? Str::singular($word) : $word, $words));
     }
 }

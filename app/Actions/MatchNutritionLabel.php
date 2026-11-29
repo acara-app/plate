@@ -35,7 +35,8 @@ final readonly class MatchNutritionLabel
 
         $items = [];
         foreach ($baseline->items as $index => $item) {
-            $items[] = ['item_index' => $index, 'name' => $item->name, 'match_name' => $item->matchName, 'portion' => $item->portion];
+            $items[] = ['item_index' => $index, 'name' => $item->name, 'match_name' => $item->matchName, 'portion' => $item->portion,
+                'count' => $item->count, 'count_unit' => $item->countUnit, 'count_kind' => $item->countKind];
         }
 
         $columns = [];
@@ -113,8 +114,7 @@ final readonly class MatchNutritionLabel
                     continue;
                 }
 
-                $unit = $choice['same_inner_unit'] ?? null;
-                $matches[$index] = ['column' => $column, 'unit' => is_string($unit) ? $unit : null];
+                $matches[$index] = ['column' => $column, 'same_unit' => ($choice['same_unit'] ?? null) === true];
                 $used[] = $column;
             }
 

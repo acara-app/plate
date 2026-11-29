@@ -327,7 +327,7 @@ it('accepts an optional package label with the verified meal and shows printed v
     Queue::fake([ProcessPhotoAnalysis::class]);
     FoodPhotoAnalyzerAgent::fake([[
         'items' => [['name' => 'Rice cracker', 'match_name' => 'rice cracker', 'portion' => '1 cracker', 'grams' => 5,
-            'calories' => 24, 'carbs' => 4, 'protein' => 0.5, 'fat' => 1]],
+            'count' => 1, 'count_unit' => 'cracker', 'count_kind' => 'whole', 'calories' => 24, 'carbs' => 4, 'protein' => 0.5, 'fat' => 1]],
         'total_calories' => 24, 'total_carbs' => 4, 'total_protein' => 0.5, 'total_fat' => 1, 'confidence' => 80,
     ]]);
     NutritionLabelReaderAgent::fake([[
