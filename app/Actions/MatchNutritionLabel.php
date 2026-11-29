@@ -85,9 +85,11 @@ final readonly class MatchNutritionLabel
                 if (! is_string($decision)) {
                     continue;
                 }
+
                 if (! is_string($foodEvidence)) {
                     continue;
                 }
+
                 if (! is_string($labelEvidence)) {
                     continue;
                 }
@@ -96,15 +98,19 @@ final readonly class MatchNutritionLabel
                 if (! is_int($column)) {
                     continue;
                 }
+
                 if (! isset($label->columns[$column])) {
                     continue;
                 }
+
                 if (mb_trim($foodEvidence) === '') {
                     continue;
                 }
+
                 if (mb_trim($labelEvidence) === '') {
                     continue;
                 }
+
                 if (! $this->acceptsDeclaration($decision, $label->columns[$column], count($columns))) {
                     continue;
                 }

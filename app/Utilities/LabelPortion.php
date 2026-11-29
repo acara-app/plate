@@ -81,9 +81,11 @@ final class LabelPortion
             if ($value === null) {
                 continue;
             }
+
             if ($noun === '') {
                 continue;
             }
+
             if (preg_match('/\b(?:of|per|some|partial|half|quarter)\b/u', $noun)) {
                 continue;
             }

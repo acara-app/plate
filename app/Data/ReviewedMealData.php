@@ -155,6 +155,7 @@ final class ReviewedMealData extends Data
             if (count($matches) !== 1) {
                 continue;
             }
+
             if (count(array_filter($normalized, $samePortion)) !== 1) {
                 continue;
             }
