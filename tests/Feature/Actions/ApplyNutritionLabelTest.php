@@ -88,9 +88,9 @@ it('matches two flavors to distinct frozen items independently of column order a
             labelColumn('custard', 'piece', ['basis_pieces' => 1, 'inner_unit_aliases' => ['sandwich']], 119, 18.8)],
     ];
     $action = resolve(ApplyNutritionLabel::class);
-    $trace = [];
-    $result = $action->handle($baseline, $panel, $trace);
-    expect($trace[0]['column_index'])->toBe(1)
+    $applied = [];
+    $result = $action->handle($baseline, $panel, appliedColumns: $applied);
+    expect($applied[0])->toBe(1)
         ->and($result->items->first()->calories)->toBe(119.0)
         ->and($result->totalCalories)->toBe(236.0)
         ->and($result->totalCarbs)->toBe(37.2)

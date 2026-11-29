@@ -17,6 +17,11 @@ final class ChatPhotoAttachment extends Base64Image
         parent::__construct($base64, $mimeType);
     }
 
+    public static function make(string $base64, ?string $mimeType, ?string $role): Base64Image
+    {
+        return $role === null ? new Base64Image($base64, $mimeType) : new self($base64, $mimeType, $role);
+    }
+
     public static function isLabel(Base64Image $image): bool
     {
         return $image instanceof self && $image->role === self::LABEL;

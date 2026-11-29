@@ -30,4 +30,9 @@ final class NutritionLabelColumnData extends Data
         public array $nutrients,
         public array $sharedFlavors = [],
     ) {}
+
+    public function hasSupportedBasis(): bool
+    {
+        return mb_trim($this->basisText) !== '' && ! in_array($this->basisKind, ['unknown', 'volume'], true);
+    }
 }

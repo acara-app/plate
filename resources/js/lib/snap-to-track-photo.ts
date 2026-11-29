@@ -6,6 +6,13 @@ const UPLOADABLE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const UPLOAD_MAX_EDGE = 2048;
 const UPLOAD_JPEG_QUALITY = 0.9;
 
+export const NUTRITION_LABEL_TYPES = [
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/gif',
+];
+
 interface StoredPhoto {
     requestId: string | null;
     dataUrl: string;

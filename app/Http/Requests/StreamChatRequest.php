@@ -113,11 +113,7 @@ class StreamChatRequest extends FormRequest
 
                 $base64Data = mb_substr($url, mb_strpos($url, ',') + 1);
 
-                $role = $part['providerMetadata']['plate']['role'] ?? null;
-
-                return $role === null
-                    ? new Base64Image($base64Data, $mediaType)
-                    : new ChatPhotoAttachment($base64Data, $mediaType, $role);
+                return ChatPhotoAttachment::make($base64Data, $mediaType, $part['providerMetadata']['plate']['role'] ?? null);
             })
             ->all());
     }

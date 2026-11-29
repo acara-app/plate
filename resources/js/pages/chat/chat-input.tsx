@@ -3,6 +3,7 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { NUTRITION_LABEL_TYPES } from '@/lib/snap-to-track-photo';
 import { cn, generateUUID } from '@/lib/utils';
 import type { FileUIPart } from 'ai';
 import { ArrowUp, ImagePlus, ScanLine, Square, X } from 'lucide-react';
@@ -34,16 +35,11 @@ export interface ChatInputHandle {
 }
 
 const MAX_TEXTAREA_HEIGHT = 240;
-const LABEL_PHOTO_TYPES = [
-    'image/jpeg',
-    'image/png',
-    'image/webp',
-    'image/gif',
-];
 
 function supportsLabelAnalysis(file: File): boolean {
     return (
-        LABEL_PHOTO_TYPES.includes(file.type) && file.size <= 10 * 1024 * 1024
+        NUTRITION_LABEL_TYPES.includes(file.type) &&
+        file.size <= 10 * 1024 * 1024
     );
 }
 
@@ -154,7 +150,8 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
     );
 
     const hasContent = message.trim() !== '' || selectedFiles.length > 0;
-    const canSend = hasContent && !disabled && !isLoading && !readingPhotos;
+    const busy = disabled || readingPhotos;
+    const canSend = hasContent && !busy && !isLoading;
     const showStop = isLoading && onStop !== undefined;
 
     useEffect(() => {
@@ -292,7 +289,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
                                         ? t('snap_to_track.index.upload_label')
                                         : undefined
                                 }
-                                disabled={disabled || readingPhotos}
+                                disabled={busy}
                                 onRemove={() => removeFile(file.id)}
                             />
                         ))}
@@ -300,7 +297,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
                             <PhotoPreview
                                 file={labelPhoto}
                                 caption={t('chat.attachment.nutrition_label')}
-                                disabled={disabled || readingPhotos}
+                                disabled={busy}
                                 onRemove={() => {
                                     setLabelPhoto(null);
                                     setPhotoError(null);
@@ -312,7 +309,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
                                 <li className="flex items-center">
                                     <button
                                         type="button"
-                                        disabled={disabled || readingPhotos}
+                                        disabled={busy}
                                         onClick={() => {
                                             if (
                                                 !selectedFiles[0].supportsLabel
@@ -365,7 +362,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
                     <input
                         ref={labelInputRef}
                         type="file"
-                        accept={LABEL_PHOTO_TYPES.join(',')}
+                        accept={NUTRITION_LABEL_TYPES.join(',')}
                         onChange={(event) => handleFileSelect(event, true)}
                         className="hidden"
                         tabIndex={-1}
@@ -375,11 +372,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
                         <TooltipTrigger asChild>
                             <button
                                 type="button"
-                                disabled={
-                                    disabled ||
-                                    readingPhotos ||
-                                    labelPhoto !== null
-                                }
+                                disabled={busy || labelPhoto !== null}
                                 onClick={() => fileInputRef.current?.click()}
                                 aria-label={t('chat.composer.add_photo')}
                                 className={cn(

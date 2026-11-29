@@ -1,3 +1,4 @@
+import { NUTRITION_LABEL_TYPES } from '@/lib/snap-to-track-photo';
 import { FilePlus2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -32,7 +33,7 @@ export function NutritionLabelPicker({
                     <input
                         id="snap-nutrition-label"
                         type="file"
-                        accept="image/jpeg,image/png,image/webp,image/gif"
+                        accept={NUTRITION_LABEL_TYPES.join(',')}
                         className="sr-only"
                         aria-labelledby="snap-label-title"
                         aria-invalid={!!error}

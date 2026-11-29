@@ -19,22 +19,26 @@ use Throwable;
 
 final readonly class StartPhotoAnalysis
 {
+    private const int MAX_BYTES = 10 * 1024 * 1024;
+
+    private const array ANALYZABLE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
     public function __construct(private FailPhotoAnalysis $failures) {}
 
     public function handle(string $requestId, string $base64, string $mimeType, PhotoAnalysisContext $context, bool $keepPhoto = false, ?Base64Image $labelPhoto = null): PhotoAnalysisRequest
     {
-        if (mb_strlen($base64, '8bit') > 4 * (int) ceil(10 * 1024 * 1024 / 3)) {
+        if (mb_strlen($base64, '8bit') > 4 * (int) ceil(self::MAX_BYTES / 3)) {
             throw ValidationException::withMessages(['photo' => 'Choose a photo up to 10MB to analyze.']);
         }
 
         $image = Base64Image::decode($base64);
 
-        if (! Str::isUuid($requestId) || $context->requestId !== $requestId || ! $image instanceof Base64Image || $image->byteLength() > 10 * 1024 * 1024 || $image->mimeType !== $mimeType || ! in_array($mimeType, ['image/jpeg', 'image/png', 'image/webp'], true) || ! hash_equals($context->fingerprint, hash('sha256', $base64))) {
+        if (! Str::isUuid($requestId) || $context->requestId !== $requestId || ! $image instanceof Base64Image || $image->byteLength() > self::MAX_BYTES || $image->mimeType !== $mimeType || ! in_array($mimeType, self::ANALYZABLE_TYPES, true) || ! hash_equals($context->fingerprint, hash('sha256', $base64))) {
             throw ValidationException::withMessages(['photo' => 'Choose a JPG, PNG or WebP photo up to 10MB to analyze.']);
         }
 
         if ($labelPhoto instanceof Base64Image) {
-            if ($labelPhoto->byteLength() > 10 * 1024 * 1024 || ! in_array($labelPhoto->mimeType, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+            if ($labelPhoto->byteLength() > self::MAX_BYTES || ! in_array($labelPhoto->mimeType, self::ANALYZABLE_TYPES, true)) {
                 throw ValidationException::withMessages(['labelPhoto' => 'Choose a JPG, PNG or WebP label photo up to 10MB.']);
             }
 

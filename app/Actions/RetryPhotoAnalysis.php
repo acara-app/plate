@@ -33,12 +33,14 @@ final readonly class RetryPhotoAnalysis
                     return $retry;
                 }
 
-                abort_unless($previous->canRetry() && $previous->image_base64 !== null, 410, 'This photo has expired or cannot be retried.');
+                $image = $previous->canRetry() ? $previous->image_base64 : null;
+                abort_if($image === null, 410, 'This photo has expired or cannot be retried.');
                 $requestId = (string) Str::uuid();
-                $label = $previous->label_image_base64 === null ? null : Base64Image::decode($previous->label_image_base64);
-                $context = new PhotoAnalysisContext($user, $previous->guest_id, $requestId, $previous->source, hash('sha256', $previous->image_base64), $previous->region);
+                $labelImage = $previous->label_image_base64;
+                $label = $labelImage === null ? null : Base64Image::decode($labelImage);
+                $context = new PhotoAnalysisContext($user, $previous->guest_id, $requestId, $previous->source, hash('sha256', $image), $previous->region);
                 abort_unless(hash_equals($previous->fingerprint, ($label instanceof Base64Image ? $context->withLabel($label) : $context)->fingerprint), 409, 'The saved scan photos have changed.');
-                $retry = $this->start->handle($requestId, $previous->image_base64, $previous->mime_type, $context, keepPhoto: $previous->keep_photo, labelPhoto: $label);
+                $retry = $this->start->handle($requestId, $image, $previous->mime_type, $context, keepPhoto: $previous->keep_photo, labelPhoto: $label);
                 $retryId = $retry->id;
                 $retry->update(['expires_at' => $previous->expires_at, 'deadline_at' => min($retry->deadline_at, $previous->expires_at)]);
                 $previous->update(['retry_request_id' => $requestId, 'image_base64' => null, 'label_image_base64' => null]);

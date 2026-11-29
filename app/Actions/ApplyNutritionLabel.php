@@ -20,19 +20,18 @@ final class ApplyNutritionLabel
 
     /**
      * @param  array<string, mixed>  $panel
-     * @param  array<int, array<string, mixed>>  $trace
      * @param  array<int, array{column: int, unit: ?string}>  $verifiedMatches
+     * @param  array<int, int>  $appliedColumns
      */
-    public function handle(FoodAnalysisData $baseline, array $panel, array &$trace = [], array $verifiedMatches = []): FoodAnalysisData
+    public function handle(FoodAnalysisData $baseline, array $panel, array $verifiedMatches = [], array &$appliedColumns = []): FoodAnalysisData
     {
-        $trace = [];
+        $appliedColumns = [];
         $label = NutritionLabelData::from($panel);
         $columns = $label->columns;
         $productAliases = $label->productAliases;
         $matches = [];
         $items = $baseline->items->items();
-        $common = count($columns) === 1 && $columns[0]->flavor === null && count($columns[0]->sharedFlavors) >= 2
-            && in_array($columns[0]->basisKind, ['mass', 'piece', 'serving'], true)
+        $common = $label->hasOneReusableColumn() && count($columns[0]->sharedFlavors) >= 2
             && array_all($items, fn (FoodItemData $item): bool => LabelPortion::matches($item->name.' '.$item->matchName, $productAliases));
 
         foreach ($items as $index => $item) {
@@ -43,7 +42,7 @@ final class ApplyNutritionLabel
 
             foreach ($columns as $key => $column) {
                 $flavor = $column->flavor;
-                if ($flavor === null && count($columns) === 1 && (count($items) === 1 || $common)
+                if ($label->hasOneCommonColumn() && (count($items) === 1 || $common)
                     && ($column->sharedFlavors === [] || LabelPortion::matches($identity, $column->sharedFlavors))) {
                     $matches[$index][] = $key;
                 } elseif ($flavor !== null && LabelPortion::matches($identity, [$flavor, ...$column->flavorAliases])) {
@@ -56,7 +55,6 @@ final class ApplyNutritionLabel
         $changed = [];
         foreach ($items as $index => $item) {
             $keys = $matches[$index] ?? [];
-            $trace[$index] = ['status' => 'fallback', 'reason' => 'no_unique_product_flavor', 'applied_fields' => []];
             $verified = $verifiedMatches[$index] ?? null;
             if ($verified === null && (count($keys) !== 1 || (! $common && $used[$keys[0]] !== 1))) {
                 continue;
@@ -64,8 +62,7 @@ final class ApplyNutritionLabel
 
             $columnIndex = $verified['column'] ?? $keys[0];
             $column = $columns[$columnIndex];
-            [$factor, $reason] = $this->factor($item, $column, $productAliases, $verified['unit'] ?? null);
-            $trace[$index]['reason'] = $reason;
+            $factor = $this->factor($item, $column, $productAliases, $verified['unit'] ?? null);
             if ($factor === null) {
                 continue;
             }
@@ -84,7 +81,7 @@ final class ApplyNutritionLabel
             if ($fields !== []) {
                 $updated->labelNutrients = $fields;
                 $items[$index] = $updated;
-                $trace[$index] = ['status' => 'applied', 'reason' => $reason, 'column_index' => $columnIndex, 'factor' => $factor, 'applied_fields' => $fields];
+                $appliedColumns[$index] = $columnIndex;
             }
         }
 
@@ -105,15 +102,14 @@ final class ApplyNutritionLabel
 
     /**
      * @param  list<string>  $productAliases
-     * @return array{?float, string}
      */
-    private function factor(FoodItemData $item, NutritionLabelColumnData $column, array $productAliases, ?string $verifiedUnit): array
+    private function factor(FoodItemData $item, NutritionLabelColumnData $column, array $productAliases, ?string $verifiedUnit): ?float
     {
-        $kind = $column->basisKind;
-        if (mb_trim($column->basisText) === '' || in_array($kind, ['unknown', 'volume'], true)) {
-            return [null, 'unsupported_basis'];
+        if (! $column->hasSupportedBasis()) {
+            return null;
         }
 
+        $kind = $column->basisKind;
         $innerAliases = $column->innerUnitAliases;
         if ($kind === 'piece' && array_diff($innerAliases, ['piece', 'item', 'unit', 'each']) === []) {
             $innerAliases = [...$productAliases, 'piece', 'ширхэг'];
@@ -123,28 +119,27 @@ final class ApplyNutritionLabel
             $innerAliases[] = $verifiedUnit;
         }
 
-        $fragmentCount = false;
-        $pieces = LabelPortion::count($item->portion, $innerAliases, $fragmentCount);
+        $pieces = LabelPortion::count($item->portion, $innerAliases);
         if ($kind === 'package') {
             $packs = LabelPortion::count($item->portion, ['package', 'pack', 'савлагаа']);
             $perPackage = $column->packagePieces;
             if ($packs !== null) {
-                return [$packs, 'fixed_package_count'];
+                return $packs;
             }
 
             if ($pieces !== null && is_int($perPackage) && $perPackage > 0 && mb_trim((string) $column->packageCountText) !== '') {
-                return [$pieces / $perPackage, 'fixed_pieces_per_package'];
+                return $pieces / $perPackage;
             }
         }
 
         if (in_array($kind, ['piece', 'serving'], true) && $pieces !== null && ($column->basisPieces ?? 0) > 0) {
-            return [$pieces / $column->basisPieces, 'fixed_piece_count'];
+            return $pieces / $column->basisPieces;
         }
 
         if (($column->basisGrams ?? 0) > 0 && $item->grams > 0) {
-            return [$item->grams / $column->basisGrams, 'fixed_grams'];
+            return $item->grams / $column->basisGrams;
         }
 
-        return [null, $fragmentCount ? 'fragments_without_whole_unit_equivalence' : 'incompatible_fixed_portion'];
+        return null;
     }
 }

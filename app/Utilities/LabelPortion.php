@@ -52,9 +52,8 @@ final class LabelPortion
     }
 
     /** @param list<string> $aliases */
-    public static function count(string $portion, array $aliases, bool &$fragmentCount = false): ?float
+    public static function count(string $portion, array $aliases): ?float
     {
-        $fragmentCount = false;
         $text = mb_strtolower(strtr($portion, ['½' => ' 1/2', '¼' => ' 1/4', '¾' => ' 3/4']));
         $allowed = array_filter(array_map(self::normalize(...), $aliases));
         $counts = [];
@@ -74,10 +73,6 @@ final class LabelPortion
             $noun = preg_replace('/^(?:of (?:a|an|one|the) |a |an )/u', '', $noun) ?? $noun;
             $noun = preg_replace('/^ширхэг\s+(?=\p{L})/u', '', $noun) ?? $noun;
             $noun = self::normalize($noun);
-            if (preg_match('/\b(?:piece|slice|chunk|part|fragment|half|quarter) of\b/u', $noun)) {
-                $fragmentCount = true;
-            }
-
             if ($value === null) {
                 continue;
             }
@@ -93,10 +88,11 @@ final class LabelPortion
             foreach ($allowed as $alias) {
                 if ($noun === $alias || str_ends_with($noun, ' '.$alias)) {
                     $prefix = mb_trim(mb_substr($noun, 0, mb_strlen($noun) - mb_strlen($alias)));
-                    if ((in_array($alias, ['piece', 'item', 'unit', 'each'], true) && ! in_array($prefix, ['', 'whole', 'entire', 'бүтэн', 'бүхэл'], true))
-                        || preg_match('/\b(?:slice|chunk|wedge|part|fragment|half|quarter|хэсэг|хагас)\b/u', $prefix)) {
-                        $fragmentCount = true;
+                    if (in_array($alias, ['piece', 'item', 'unit', 'each'], true) && ! in_array($prefix, ['', 'whole', 'entire', 'бүтэн', 'бүхэл'], true)) {
+                        continue;
+                    }
 
+                    if (preg_match('/\b(?:slice|chunk|wedge|part|fragment|half|quarter|хэсэг|хагас)\b/u', $prefix)) {
                         continue;
                     }
 

@@ -207,9 +207,7 @@ final class ProcessChatStream implements ShouldQueue
     private function base64Images(array $attachments): array
     {
         return array_map(
-            fn (array $image): Base64Image => isset($image['role'])
-                ? new ChatPhotoAttachment($image['base64'] ?? '', $image['mime'] ?? null, $image['role'])
-                : new Base64Image($image['base64'] ?? '', $image['mime'] ?? null),
+            fn (array $image): Base64Image => ChatPhotoAttachment::make($image['base64'] ?? '', $image['mime'] ?? null, $image['role'] ?? null),
             $attachments,
         );
     }

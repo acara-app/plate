@@ -20,14 +20,14 @@ final readonly class MatchNutritionLabel
 
     /**
      * @param  array<string, mixed>  $panel
-     * @param  array<int, array<string, mixed>>  $trace
      */
-    public function handle(FoodAnalysisData $baseline, array $panel, string $foodBase64, string $foodMimeType, Base64Image $labelPhoto, ?PhotoModel $model = null, ?User $user = null, array &$trace = []): FoodAnalysisData
+    public function handle(FoodAnalysisData $baseline, array $panel, string $foodBase64, string $foodMimeType, Base64Image $labelPhoto, ?PhotoModel $model = null, ?User $user = null): FoodAnalysisData
     {
-        $first = $this->apply->handle($baseline, $panel, $trace);
-        $pending = array_filter($trace, fn (array $row): bool => $row['status'] === 'fallback');
+        $applied = [];
+        $first = $this->apply->handle($baseline, $panel, appliedColumns: $applied);
+        $pending = array_diff_key($baseline->items->items(), $applied);
         $label = NutritionLabelData::from($panel);
-        if ($pending === [] || $label->columns === [] || $label->productAliases === []) {
+        if ($pending === [] || $label->productAliases === [] || ! array_any($label->columns, fn (NutritionLabelColumnData $column): bool => $column->hasSupportedBasis())) {
             return $first;
         }
 
@@ -64,14 +64,7 @@ final readonly class MatchNutritionLabel
             }
 
             $matches = [];
-            $observations = [];
-            $used = [];
-            foreach ($trace as $row) {
-                if (is_int($selected = $row['column_index'] ?? null)) {
-                    $used[] = $selected;
-                }
-            }
-
+            $used = array_values($applied);
             foreach ($byItem as $index => $candidates) {
                 if (count($candidates) !== 1) {
                     continue;
@@ -94,7 +87,6 @@ final readonly class MatchNutritionLabel
                     continue;
                 }
 
-                $observations[$index] = ['decision' => $decision, 'food_evidence' => $foodEvidence, 'label_evidence' => $labelEvidence];
                 if (! is_int($column)) {
                     continue;
                 }
@@ -111,13 +103,11 @@ final readonly class MatchNutritionLabel
                     continue;
                 }
 
-                if (! $this->acceptsDeclaration($decision, $label->columns[$column], count($columns))) {
+                if (! $this->acceptsDeclaration($decision, $label->columns[$column], $label)) {
                     continue;
                 }
 
                 if ($decision === 'single_declaration' && count($items) > 1) {
-                    $observations[$index]['rejection'] = 'whole_product_scope_ambiguous';
-
                     continue;
                 }
 
@@ -128,22 +118,12 @@ final readonly class MatchNutritionLabel
 
             $reuse = array_count_values($used);
             foreach ($matches as $index => $match) {
-                $column = $label->columns[$match['column']];
-                if ($reuse[$match['column']] > 1 && (count($columns) !== 1 || $column->flavor !== null
-                    || ! in_array($column->basisKind, ['mass', 'piece', 'serving'], true))) {
+                if ($reuse[$match['column']] > 1 && ! $label->hasOneReusableColumn()) {
                     unset($matches[$index]);
                 }
             }
 
-            $result = $matches === [] ? $first : $this->apply->handle($baseline, $panel, $trace, $matches);
-            foreach ($observations as $index => $observation) {
-                $trace[$index]['visual_match'] = $observation;
-                if (isset($observation['rejection'])) {
-                    $trace[$index]['reason'] = $observation['rejection'];
-                }
-            }
-
-            return $result;
+            return $matches === [] ? $first : $this->apply->handle($baseline, $panel, $matches);
         } catch (Throwable $throwable) {
             report($throwable);
 
@@ -151,11 +131,11 @@ final readonly class MatchNutritionLabel
         }
     }
 
-    private function acceptsDeclaration(string $decision, NutritionLabelColumnData $column, int $count): bool
+    private function acceptsDeclaration(string $decision, NutritionLabelColumnData $column, NutritionLabelData $label): bool
     {
         return match ($decision) {
             'flavor_declaration' => $column->flavor !== null,
-            'shared_declaration', 'single_declaration' => $count === 1 && $column->flavor === null,
+            'shared_declaration', 'single_declaration' => $label->hasOneCommonColumn(),
             default => false,
         };
     }

@@ -67,14 +67,12 @@ it('retains each frozen component when a whole-product label is visually linked 
         'basis_grams' => 100, 'basis_pieces' => null]);
     $choice = ['food_evidence' => 'Individual baked shell.', 'label_evidence' => 'Whole custard tart.', 'same_inner_unit' => null] + $this->decision;
     NutritionLabelMatcherAgent::fake([['decisions' => [$choice, ['item_index' => 1, 'decision' => 'product_unverified', 'column_index' => null] + $choice]]])->preventStrayPrompts();
-    $trace = [];
 
-    $result = resolve(MatchNutritionLabel::class)->handle($baseline, $panel, $this->photo->base64(), $this->photo->mimeType, $this->label, trace: $trace);
+    $result = resolve(MatchNutritionLabel::class)->handle($baseline, $panel, $this->photo->base64(), $this->photo->mimeType, $this->label);
 
     expect($result->totalCarbs)->toBe(47.0)
         ->and($result->totalCalories)->toBe(282.0)
         ->and($result->items->toArray())->toBe($baseline->items->toArray())
-        ->and($trace[0]['reason'])->toBe('whole_product_scope_ambiguous')
         ->and($result->nutritionLabel)->toBe($panel);
 });
 
@@ -96,6 +94,21 @@ it('uses one common declaration at the frozen weight of each verified member of 
         ->and($result->items->last()->grams)->toBe(40.0)
         ->and($result->totalCalories)->toBe(105.3);
 });
+
+it('keeps the photo estimate without a visual comparison when no declaration has a usable basis', function (string $basisKind, string $basisText): void {
+    NutritionLabelMatcherAgent::fake([['decisions' => [['same_inner_unit' => 'twists'] + $this->decision]]]);
+    $panel = $this->panel;
+    $panel['columns'][0] = array_replace($panel['columns'][0], ['basis_kind' => $basisKind, 'basis_text' => $basisText]);
+
+    $result = resolve(MatchNutritionLabel::class)->handle(frozenTwists('2 large twists'), $panel, $this->photo->base64(), $this->photo->mimeType, $this->label);
+
+    expect($result->totalCarbs)->toBe(38.0)
+        ->and($result->nutritionLabel)->toBe($panel);
+    NutritionLabelMatcherAgent::assertNeverPrompted();
+})->with([
+    'per volume' => ['volume', 'per 100 ml'],
+    'unreadable basis' => ['unknown', ''],
+]);
 
 it('returns the transcription and the frozen nutrition when the visual comparison fails', function (): void {
     Exceptions::fake();
