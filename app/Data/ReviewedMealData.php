@@ -150,7 +150,7 @@ final class ReviewedMealData extends Data
         foreach ($normalized as $index => $item) {
             $samePortion = fn (array $candidate): bool => ($candidate['name'] ?? null) === $item['name']
                 && ($candidate['portion'] ?? null) === $item['portion']
-                && (is_numeric($candidate['grams'] ?? null) ? (float) $candidate['grams'] : null) === $item['grams'];
+                && (is_numeric($candidate['grams'] ?? null) ? round((float) $candidate['grams'], 1) : null) === $item['grams'];
             $matches = array_filter($storedItems, $samePortion);
             if (count($matches) !== 1) {
                 continue;

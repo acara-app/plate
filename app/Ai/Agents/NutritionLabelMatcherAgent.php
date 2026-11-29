@@ -4,27 +4,30 @@ declare(strict_types=1);
 
 namespace App\Ai\Agents;
 
+use App\Ai\Concerns\HasDeadline;
 use App\Ai\Concerns\HasUsageUser;
 use App\Ai\Concerns\ReasonsWithMediumEffort;
 use App\Contracts\Ai\BillsUsageToUser;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Laravel\Ai\Attributes\MaxTokens;
-use Laravel\Ai\Attributes\Strict;
-use Laravel\Ai\Attributes\Timeout;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\HasProviderOptions;
 use Laravel\Ai\Contracts\HasStructuredOutput;
 use Laravel\Ai\Promptable;
 
-#[Strict]
 #[MaxTokens(5000)]
-#[Timeout(30)]
 final class NutritionLabelMatcherAgent implements Agent, BillsUsageToUser, HasProviderOptions, HasStructuredOutput
 {
+    use HasDeadline;
     use HasUsageUser;
     use Promptable;
     use ReasonsWithMediumEffort;
+
+    public function timeout(): int
+    {
+        return $this->timeoutBeforeDeadline(30);
+    }
 
     public function instructions(): string
     {

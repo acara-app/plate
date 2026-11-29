@@ -15,6 +15,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Laravel\Ai\Prompts\AgentPrompt;
 use Laravel\Cashier\Subscription;
 
 covers(AnalyzeSnapToTrackPhotoController::class);
@@ -151,6 +152,52 @@ it('validates an attached label and returns the original estimate on a label rea
         ->assertJsonMissingPath('analysis.nutrition_label')
         ->assertJsonMissingPath('analysis.items.0.label_nutrients');
     Exceptions::assertReported(RuntimeException::class);
+});
+
+it('reads the label only while the scan has time left', function (int $mealSeconds, ?int $readerTimeout, int $totalCarbs): void {
+    $this->freezeTime();
+    FoodPhotoAnalyzerAgent::fake(function () use ($mealSeconds): array {
+        $this->travel($mealSeconds)->seconds();
+
+        return ['items' => [['name' => 'Avocado toast', 'calories' => 320, 'protein' => 9, 'carbs' => 30, 'fat' => 19, 'portion' => '1 slice']],
+            'total_calories' => 320, 'total_protein' => 9, 'total_carbs' => 30, 'total_fat' => 19, 'confidence' => 74];
+    });
+    NutritionLabelReaderAgent::fake([[
+        'product_aliases' => ['toast'], 'package' => ['pieces' => 2, 'count_text' => '2 slices', 'inner_unit_aliases' => ['slice']],
+        'columns' => [['flavor' => null, 'flavor_aliases' => [], 'basis_text' => 'per pack (2 slices)', 'basis_kind' => 'package',
+            'basis_grams' => null, 'basis_pieces' => null, 'package_pieces' => 2, 'package_count_text' => '2 slices',
+            'inner_unit_aliases' => ['slice'], 'nutrients' => ['calories' => 400, 'carbs' => 40]]],
+    ]]);
+
+    $this->withHeader('Authorization', 'Bearer '.$this->token)->postJson(route('api.v2.snap-to-track.analyze'), [
+        'photo' => apiSnapPhotoBase64(), 'label_photo' => apiSnapPhotoBase64(),
+    ])->assertOk()->assertJsonPath('analysis.total_carbs', $totalCarbs);
+
+    if ($readerTimeout === null) {
+        NutritionLabelReaderAgent::assertNeverPrompted();
+    } else {
+        NutritionLabelReaderAgent::assertPrompted(fn (AgentPrompt $prompt): bool => $prompt->timeout === $readerTimeout);
+    }
+})->with([
+    'meal analysis leaves time for the label' => [20, 25, 20],
+    'meal analysis uses up the label time' => [40, null, 30],
+]);
+
+it('applies the label values when the reader leaves out the package count', function (): void {
+    fakeApiSnapAnalysis();
+    NutritionLabelReaderAgent::fake([[
+        'product_aliases' => ['toast'],
+        'columns' => [['flavor' => null, 'flavor_aliases' => [], 'basis_text' => 'per slice', 'basis_kind' => 'piece',
+            'basis_grams' => null, 'basis_pieces' => 1, 'package_pieces' => null, 'package_count_text' => null,
+            'inner_unit_aliases' => ['slice'], 'nutrients' => ['calories' => 150, 'carbs' => 18]]],
+    ]]);
+
+    $this->withHeader('Authorization', 'Bearer '.$this->token)->postJson(route('api.v2.snap-to-track.analyze'), [
+        'photo' => apiSnapPhotoBase64(), 'label_photo' => apiSnapPhotoBase64(),
+    ])->assertOk()
+        ->assertJsonPath('analysis.total_carbs', 18)
+        ->assertJsonPath('analysis.items.0.label_nutrients', ['calories', 'carbs'])
+        ->assertJsonPath('analysis.nutrition_label.package.pieces', null);
 });
 
 it('accepts a bare base64 payload without a data url prefix', function (): void {

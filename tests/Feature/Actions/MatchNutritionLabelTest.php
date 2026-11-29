@@ -110,6 +110,16 @@ it('keeps the photo estimate without a visual comparison when no declaration has
     'unreadable basis' => ['unknown', ''],
 ]);
 
+it('keeps the first-pass result when too little time is left for a visual comparison', function (): void {
+    NutritionLabelMatcherAgent::fake([['decisions' => [['same_inner_unit' => 'twists'] + $this->decision]]]);
+
+    $result = resolve(MatchNutritionLabel::class)->handle(frozenTwists('2 large twists'), $this->panel, $this->photo->base64(), $this->photo->mimeType, $this->label, deadline: now()->addSeconds(5));
+
+    expect($result->totalCarbs)->toBe(38.0)
+        ->and($result->nutritionLabel)->toBe($this->panel);
+    NutritionLabelMatcherAgent::assertNeverPrompted();
+});
+
 it('returns the transcription and the frozen nutrition when the visual comparison fails', function (): void {
     Exceptions::fake();
     NutritionLabelMatcherAgent::fake(fn (): never => throw new RuntimeException('unavailable'));

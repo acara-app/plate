@@ -11,6 +11,7 @@ use App\Data\NutritionLabelColumnData;
 use App\Data\NutritionLabelData;
 use App\Models\User;
 use App\Utilities\Base64Image;
+use Carbon\CarbonInterface;
 use Laravel\Ai\Files\Base64Image as Attachment;
 use Throwable;
 
@@ -21,13 +22,14 @@ final readonly class MatchNutritionLabel
     /**
      * @param  array<string, mixed>  $panel
      */
-    public function handle(FoodAnalysisData $baseline, array $panel, string $foodBase64, string $foodMimeType, Base64Image $labelPhoto, ?PhotoModel $model = null, ?User $user = null): FoodAnalysisData
+    public function handle(FoodAnalysisData $baseline, array $panel, string $foodBase64, string $foodMimeType, Base64Image $labelPhoto, ?PhotoModel $model = null, ?User $user = null, ?CarbonInterface $deadline = null): FoodAnalysisData
     {
         $applied = [];
         $first = $this->apply->handle($baseline, $panel, appliedColumns: $applied);
         $pending = array_diff_key($baseline->items->items(), $applied);
         $label = NutritionLabelData::from($panel);
-        if ($pending === [] || $label->productAliases === [] || ! array_any($label->columns, fn (NutritionLabelColumnData $column): bool => $column->hasSupportedBasis())) {
+        $agent = $this->agent->forModelUser($user)->withDeadline($deadline);
+        if ($pending === [] || $label->productAliases === [] || ! array_any($label->columns, fn (NutritionLabelColumnData $column): bool => $column->hasSupportedBasis()) || ! $agent->hasTimeLeft()) {
             return $first;
         }
 
@@ -46,7 +48,7 @@ final readonly class MatchNutritionLabel
         try {
             $request = ['requested_item_indices' => array_keys($pending), 'fixed_items' => $items,
                 'product_aliases' => $label->productAliases, 'declarations' => $columns];
-            $response = $this->agent->forModelUser($user)->prompt(
+            $response = $agent->prompt(
                 'Match the requested indices in this JSON: '.json_encode($request, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
                 attachments: [new Attachment($foodBase64, $foodMimeType), new Attachment($labelPhoto->base64(), $labelPhoto->mimeType)],
                 provider: ($model ?? PhotoModel::standard())->providers(),

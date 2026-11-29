@@ -20,6 +20,8 @@ final readonly class AnalyzeFoodPhotoAction
 {
     private const int MODEL_MAX_SIDE = 1024;
 
+    private const int LABEL_DEADLINE_SECONDS = 45;
+
     public function __construct(
         private FoodPhotoAnalyzerAgent $agent,
         private ResizePhoto $resizePhoto,
@@ -43,6 +45,7 @@ final readonly class AnalyzeFoodPhotoAction
 
     public function analyzeUsingModel(string $imageBase64, string $mimeType, PhotoModel $model, ?string $language = null, ?string $languageCode = null, ?User $user = null, ?string $requestId = null, ?string $region = null, ?Base64Image $labelPhoto = null): FoodAnalysisData
     {
+        $labelDeadline = now()->addSeconds(self::LABEL_DEADLINE_SECONDS);
         $agent = $this->agent->usingModel($model, $user);
 
         if ($language !== null && $languageCode !== null) {
@@ -69,10 +72,15 @@ final readonly class AnalyzeFoodPhotoAction
                 return $analysis;
             }
 
-            try {
-                $panel = $this->labelReader->read($labelPhoto->base64(), $labelPhoto->mimeType, $model, $user);
+            $labelReader = $this->labelReader->withDeadline($labelDeadline);
+            if (! $labelReader->hasTimeLeft()) {
+                return $analysis;
+            }
 
-                return $this->matchNutritionLabel->handle($analysis, $panel, $imageBase64, $mimeType, $labelPhoto, $model, $user);
+            try {
+                $panel = $labelReader->read($labelPhoto->base64(), $labelPhoto->mimeType, $model, $user);
+
+                return $this->matchNutritionLabel->handle($analysis, $panel, $imageBase64, $mimeType, $labelPhoto, $model, $user, $labelDeadline);
             } catch (Throwable $exception) {
                 report($exception);
 

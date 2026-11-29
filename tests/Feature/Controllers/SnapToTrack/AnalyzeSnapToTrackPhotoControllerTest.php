@@ -79,7 +79,7 @@ it('saves nothing when no food is found in the photo', function (): void {
 it('logs the pictured portion using nutrition from the optional label photo', function (): void {
     FoodPhotoAnalyzerAgent::fake([[
         'items' => [[
-            'name' => 'Wafer stick', 'match_name' => 'wafer stick', 'portion' => '1 stick', 'grams' => 7,
+            'name' => 'Wafer stick', 'match_name' => 'wafer stick', 'portion' => '1 stick', 'grams' => 7.25,
             'calories' => 65, 'carbs' => 8, 'protein' => 1, 'fat' => 2, 'fiber' => 1,
         ]],
         'total_calories' => 65, 'total_carbs' => 8, 'total_protein' => 1,
@@ -105,7 +105,7 @@ it('logs the pictured portion using nutrition from the optional label photo', fu
 
     $meal = HealthSyncSample::query()->where('user_id', $this->user->id)->orderBy('id')->firstOrFail();
     $item = $meal->metadata['snap_to_track']['items'][0];
-    expect((float) $item['grams'])->toBe(7.0)
+    expect((float) $item['grams'])->toBe(7.3)
         ->and($item['portion'])->toBe('1 stick')
         ->and((float) $item['calories'])->toBe(42.8)
         ->and((float) $item['carbs'])->toBe(4.0)

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Ai\Agents;
 
+use App\Ai\Concerns\HasDeadline;
 use App\Ai\Concerns\HasUsageUser;
 use App\Ai\Concerns\ReasonsWithMediumEffort;
 use App\Contracts\Ai\BillsUsageToUser;
@@ -12,24 +13,26 @@ use App\Models\User;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Laravel\Ai\Attributes\MaxTokens;
-use Laravel\Ai\Attributes\Strict;
-use Laravel\Ai\Attributes\Timeout;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\HasProviderOptions;
 use Laravel\Ai\Contracts\HasStructuredOutput;
 use Laravel\Ai\Files\Base64Image;
 use Laravel\Ai\Promptable;
 
-#[Strict]
 #[MaxTokens(12000)]
-#[Timeout(30)]
 final class NutritionLabelReaderAgent implements Agent, BillsUsageToUser, HasProviderOptions, HasStructuredOutput
 {
+    use HasDeadline;
     use HasUsageUser;
     use Promptable;
     use ReasonsWithMediumEffort;
 
     public const string PROMPT = 'Read every nutrition column and its declared unit relationships on this package.';
+
+    public function timeout(): int
+    {
+        return $this->timeoutBeforeDeadline(30);
+    }
 
     public function instructions(): string
     {
@@ -89,7 +92,7 @@ final class NutritionLabelReaderAgent implements Agent, BillsUsageToUser, HasPro
 
         return [
             'product_aliases' => $response['product_aliases'],
-            'package' => $response['package'],
+            'package' => $response['package'] ?? ['pieces' => null, 'count_text' => null, 'inner_unit_aliases' => []],
             'columns' => $response['columns'],
         ];
     }
