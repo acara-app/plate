@@ -45,7 +45,7 @@ const PRESSABLE =
     'cursor-pointer touch-manipulation outline-none select-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-white/80 disabled:pointer-events-none disabled:opacity-50';
 
 const DOCK_PILL = cn(
-    'inline-flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-full bg-white/10 px-3 text-sm font-medium text-white transition-[scale,background-color] duration-150 ease-out hover:bg-white/[0.16] active:scale-[0.97] motion-reduce:transition-none',
+    'inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-full bg-white/10 px-2 py-1 text-sm leading-tight font-medium text-white transition-[scale,background-color] duration-150 ease-out hover:bg-white/[0.16] active:scale-[0.97] motion-reduce:transition-none',
     PRESSABLE,
 );
 
@@ -319,7 +319,13 @@ export function MealScanner({
 
             <div className="relative">
                 {showsPhoto ? (
-                    <div data-test="snap-photo-preview" className={FRAME}>
+                    <div
+                        data-test="snap-photo-preview"
+                        className={cn(
+                            FRAME,
+                            'aspect-auto h-[clamp(6rem,24dvh,12rem)] sm:h-[clamp(10rem,34dvh,20rem)]',
+                        )}
+                    >
                         {previewFailed ? (
                             <p className="flex max-w-64 flex-col items-center gap-3 px-6 text-center text-sm leading-snug text-white/70">
                                 <ImageOff
@@ -350,18 +356,8 @@ export function MealScanner({
                                 <ScanBeam />
                             </>
                         )}
-                        {!processing && onLabelChange && (
-                            <NutritionLabelPicker
-                                photo={labelPhoto}
-                                onTakePhoto={(trigger) =>
-                                    openCamera(trigger, 'label')
-                                }
-                                onChoosePhoto={() => choosePhoto('label')}
-                                onRemove={() => onLabelChange(null)}
-                            />
-                        )}
                         {!processing && !showsError && !previewFailed && (
-                            <p className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-center">
+                            <p className="pointer-events-none absolute inset-x-3 bottom-3 hidden justify-center sm:flex">
                                 <span className="rounded-full bg-black/55 px-3.5 py-1.5 text-center text-xs font-medium text-white/90 backdrop-blur-md">
                                     {t('snap_to_track.index.preview_hint')}
                                 </span>
@@ -433,12 +429,17 @@ export function MealScanner({
                 )}
             </div>
 
-            <div className="@container/dock h-32">
+            <div
+                className={cn(
+                    '@container/dock',
+                    (!showsPhoto || processing) && 'h-32',
+                )}
+            >
                 {processing ? (
                     <AnalysisStatus uploadPercentage={uploadPercentage} />
                 ) : showsPhoto ? (
-                    <div className="flex h-full flex-col justify-end gap-2 pt-3">
-                        <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-2">
+                    <div className="flex flex-col gap-2 pt-2">
+                        <div className="grid grid-cols-2 gap-2">
                             <button
                                 type="button"
                                 aria-haspopup="dialog"
@@ -451,8 +452,8 @@ export function MealScanner({
                                     className="size-4 shrink-0 @max-[19rem]/dock:hidden"
                                     aria-hidden="true"
                                 />
-                                <span className="truncate">
-                                    {t('snap_to_track.index.retake')}
+                                <span>
+                                    {t('snap_to_track.index.retake_meal_photo')}
                                 </span>
                             </button>
                             <button
@@ -464,11 +465,19 @@ export function MealScanner({
                                     className="size-4 shrink-0 @max-[19rem]/dock:hidden"
                                     aria-hidden="true"
                                 />
-                                <span className="truncate">
-                                    {t('snap_to_track.index.replace')}
-                                </span>
+                                <span>{t('snap_to_track.index.replace')}</span>
                             </button>
                         </div>
+                        {onLabelChange && (
+                            <NutritionLabelPicker
+                                photo={labelPhoto}
+                                onTakePhoto={(trigger) =>
+                                    openCamera(trigger, 'label')
+                                }
+                                onChoosePhoto={() => choosePhoto('label')}
+                                onRemove={() => onLabelChange(null)}
+                            />
+                        )}
                         <button
                             ref={analyzeRef}
                             type="submit"

@@ -14,6 +14,7 @@ import {
     ArrowUp,
     Camera,
     ImagePlus,
+    LoaderCircle,
     RotateCcw,
     Square,
     X,
@@ -55,9 +56,11 @@ const FOCUS_RING =
 const PRESSABLE =
     'touch-manipulation select-none [-webkit-tap-highlight-color:transparent] transition-[scale,background-color,color] duration-150 ease-out active:scale-90';
 
-function readFileAsDataURL(file: File): Promise<FileUIPart> {
+function readFileAsDataURL(
+    file: File,
+    reader = new FileReader(),
+): Promise<FileUIPart> {
     return new Promise((resolve, reject) => {
-        const reader = new FileReader();
         reader.onload = () => {
             resolve({
                 type: 'file',
@@ -66,6 +69,7 @@ function readFileAsDataURL(file: File): Promise<FileUIPart> {
                 filename: file.name,
             });
         };
+        reader.onabort = reject;
         reader.onerror = reject;
         reader.readAsDataURL(file);
     });
@@ -86,13 +90,27 @@ function PhotoPreview({
     const name = file.filename ?? t('chat.attachment.photo');
 
     return (
-        <li className="flex flex-col items-start gap-1 duration-200 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95">
-            <span className="relative">
-                <img
-                    src={file.url}
-                    alt={name}
-                    className="size-16 rounded-2xl bg-muted object-cover"
-                />
+        <li
+            className={cn(
+                'relative flex min-w-0 items-center gap-2 duration-200 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95',
+                caption && 'flex-1',
+            )}
+        >
+            <img
+                src={file.url}
+                alt={name}
+                className="size-11 shrink-0 rounded-xl bg-muted object-cover"
+            />
+            <div
+                className={
+                    caption ? 'flex min-w-0 flex-col items-start' : 'contents'
+                }
+            >
+                {caption && (
+                    <span className="text-xs leading-tight font-medium text-foreground">
+                        {caption}
+                    </span>
+                )}
                 <button
                     type="button"
                     disabled={disabled}
@@ -101,23 +119,21 @@ function PhotoPreview({
                         name: caption ?? name,
                     })}
                     className={cn(
-                        'absolute -top-1.5 -right-1.5 flex size-6 cursor-pointer items-center justify-center rounded-full bg-foreground text-background shadow-xs after:absolute after:-inset-2.5 hover:scale-105 disabled:pointer-events-none disabled:opacity-50',
+                        'cursor-pointer disabled:pointer-events-none disabled:opacity-50',
+                        caption
+                            ? 'min-h-11 rounded-md text-xs font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground'
+                            : 'absolute -top-1.5 -right-1.5 flex size-6 items-center justify-center rounded-full bg-foreground text-background shadow-xs after:absolute after:-inset-2.5',
                         PRESSABLE,
                         FOCUS_RING,
                     )}
                 >
-                    <X
-                        className="size-3.5"
-                        strokeWidth={2.25}
-                        aria-hidden="true"
-                    />
+                    {caption ? (
+                        t('remove')
+                    ) : (
+                        <X className="size-3.5" aria-hidden="true" />
+                    )}
                 </button>
-            </span>
-            {caption && (
-                <span className="text-xs font-medium whitespace-nowrap text-foreground">
-                    {caption}
-                </span>
-            )}
+            </div>
         </li>
     );
 }
@@ -126,7 +142,7 @@ function LabelSourceButton({
     ref,
     label,
     icon: Icon,
-    showLabel = false,
+    text = label,
     opensDialog = false,
     disabled,
     onClick,
@@ -134,12 +150,12 @@ function LabelSourceButton({
     ref?: Ref<HTMLButtonElement>;
     label: string;
     icon: LucideIcon;
-    showLabel?: boolean;
+    text?: string;
     opensDialog?: boolean;
     disabled: boolean;
     onClick: () => void;
 }) {
-    const button = (
+    return (
         <button
             ref={ref}
             type="button"
@@ -148,8 +164,7 @@ function LabelSourceButton({
             disabled={disabled}
             onClick={onClick}
             className={cn(
-                'inline-flex h-11 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-foreground/[0.06] text-sm font-medium text-foreground hover:bg-foreground/10 disabled:pointer-events-none disabled:opacity-50',
-                showLabel ? 'px-3.5' : 'w-11 shrink-0',
+                'inline-flex min-h-11 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-foreground/[0.06] px-2 py-1.5 text-sm leading-tight font-medium text-foreground hover:bg-foreground/10 disabled:pointer-events-none disabled:opacity-50',
                 PRESSABLE,
                 'active:scale-[0.97]',
                 FOCUS_RING,
@@ -159,19 +174,8 @@ function LabelSourceButton({
                 className="size-4 shrink-0 text-emerald-700 dark:text-emerald-400"
                 aria-hidden="true"
             />
-            {showLabel && <span className="truncate">{label}</span>}
+            <span>{text}</span>
         </button>
-    );
-
-    if (showLabel) {
-        return button;
-    }
-
-    return (
-        <Tooltip>
-            <TooltipTrigger asChild>{button}</TooltipTrigger>
-            <TooltipContent side="top">{label}</TooltipContent>
-        </Tooltip>
     );
 }
 
@@ -197,12 +201,13 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
     >([]);
     const [labelPhoto, setLabelPhoto] = useState<FileUIPart | null>(null);
     const [readingPhotos, setReadingPhotos] = useState(false);
+    const [readingLabel, setReadingLabel] = useState(false);
     const [photoError, setPhotoError] = useState<string | null>(null);
     const [labelCameraOpen, setLabelCameraOpen] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const labelInputRef = useRef<HTMLInputElement>(null);
     const labelCameraRef = useRef<HTMLButtonElement>(null);
-    const labelReadRef = useRef(0);
+    const labelReaderRef = useRef<FileReader | null>(null);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
     useImperativeHandle(
@@ -215,7 +220,7 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
     );
 
     const hasContent = message.trim() !== '' || selectedFiles.length > 0;
-    const busy = disabled || readingPhotos;
+    const busy = disabled || readingPhotos || readingLabel;
     const canSend = hasContent && !busy && !isLoading;
     const showStop = isLoading && onStop !== undefined;
 
@@ -310,24 +315,34 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
             return;
         }
 
-        const read = ++labelReadRef.current;
+        const reader = new FileReader();
+        labelReaderRef.current = reader;
         setPhotoError(null);
-        setReadingPhotos(true);
+        setReadingLabel(true);
         try {
-            const part = await readFileAsDataURL(file);
-            if (read === labelReadRef.current) {
+            const part = await readFileAsDataURL(file, reader);
+            if (reader === labelReaderRef.current) {
                 setLabelPhoto(part);
                 textareaRef.current?.focus();
             }
         } catch {
-            if (read === labelReadRef.current) {
+            if (reader === labelReaderRef.current) {
                 setPhotoError(t('chat.composer.photo_read_failed'));
             }
         } finally {
-            if (read === labelReadRef.current) {
-                setReadingPhotos(false);
+            if (reader === labelReaderRef.current) {
+                labelReaderRef.current = null;
+                setReadingLabel(false);
             }
         }
+    };
+
+    const cancelLabelRead = () => {
+        const reader = labelReaderRef.current;
+        labelReaderRef.current = null;
+        reader?.abort();
+        setReadingLabel(false);
+        textareaRef.current?.focus();
     };
 
     const requestLabel = (open: () => void) => {
@@ -393,50 +408,76 @@ const ChatInput = forwardRef<ChatInputHandle, Props>(function ChatInput(
                                 }}
                             />
                         )}
-                        {selectedFiles.length === 1 && (
-                            <li className="flex h-16 min-w-0 items-center">
-                                <div
-                                    role="group"
-                                    aria-label={t(
-                                        'chat.attachment.nutrition_label',
-                                    )}
-                                    className="flex min-w-0 items-center gap-1.5"
-                                >
-                                    <LabelSourceButton
-                                        ref={labelCameraRef}
-                                        label={t(
-                                            labelPhoto
-                                                ? 'snap_to_track.index.retake_label_photo'
-                                                : 'snap_to_track.index.take_label_photo',
-                                        )}
-                                        icon={labelPhoto ? RotateCcw : Camera}
-                                        showLabel={!labelPhoto}
-                                        opensDialog
-                                        disabled={busy}
-                                        onClick={() =>
-                                            requestLabel(() =>
-                                                setLabelCameraOpen(true),
-                                            )
-                                        }
-                                    />
-                                    <LabelSourceButton
-                                        label={t(
-                                            labelPhoto
-                                                ? 'snap_to_track.index.replace_label_photo'
-                                                : 'snap_to_track.index.choose_label_photo',
-                                        )}
-                                        icon={ImagePlus}
-                                        disabled={busy}
-                                        onClick={() =>
-                                            requestLabel(() =>
-                                                labelInputRef.current?.click(),
-                                            )
-                                        }
-                                    />
-                                </div>
-                            </li>
-                        )}
                     </ul>
+                )}
+                {selectedFiles.length === 1 && (
+                    <div
+                        role="group"
+                        aria-label={t('chat.attachment.nutrition_label')}
+                        className="flex items-stretch gap-2 px-2 pb-2"
+                    >
+                        {readingLabel ? (
+                            <>
+                                <span
+                                    role="status"
+                                    className="flex min-w-0 flex-1 items-center gap-2 text-sm leading-tight font-medium"
+                                >
+                                    <LoaderCircle
+                                        className="size-4 shrink-0 motion-safe:animate-spin"
+                                        aria-hidden="true"
+                                    />
+                                    {t('chat.composer.preparing_label')}
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={cancelLabelRead}
+                                    className={cn(
+                                        'min-h-11 shrink-0 cursor-pointer rounded-full border px-3 text-sm font-medium hover:bg-foreground/5',
+                                        PRESSABLE,
+                                        FOCUS_RING,
+                                    )}
+                                >
+                                    {t('cancel')}
+                                </button>
+                            </>
+                        ) : (
+                            <>
+                                <LabelSourceButton
+                                    ref={labelCameraRef}
+                                    label={t(
+                                        labelPhoto
+                                            ? 'snap_to_track.index.retake_label_photo'
+                                            : 'snap_to_track.index.take_label_photo',
+                                    )}
+                                    icon={labelPhoto ? RotateCcw : Camera}
+                                    opensDialog
+                                    disabled={busy}
+                                    onClick={() =>
+                                        requestLabel(() =>
+                                            setLabelCameraOpen(true),
+                                        )
+                                    }
+                                />
+                                <LabelSourceButton
+                                    label={t(
+                                        labelPhoto
+                                            ? 'snap_to_track.index.replace_label_photo'
+                                            : 'snap_to_track.index.choose_label_photo',
+                                    )}
+                                    text={t(
+                                        'snap_to_track.index.label_gallery',
+                                    )}
+                                    icon={ImagePlus}
+                                    disabled={busy}
+                                    onClick={() =>
+                                        requestLabel(() =>
+                                            labelInputRef.current?.click(),
+                                        )
+                                    }
+                                />
+                            </>
+                        )}
+                    </div>
                 )}
                 {photoError && (
                     <p
