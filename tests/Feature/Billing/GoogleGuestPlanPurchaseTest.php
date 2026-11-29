@@ -154,7 +154,7 @@ it('keeps the original email link usable when Google cannot prove ownership', fu
     startPurchaseGoogleOAuth($googleEmail, $verified, $hostedDomain);
 
     $this->followingRedirects()->get(route('auth.google.callback'))
-        ->assertOk()->assertSee('Resend the link')->assertSeeHtml(route('snap-to-track.purchase.google'))->assertSee($reason);
+        ->assertOk()->assertSee('Resend the link')->assertSee($reason);
 
     $this->assertGuest();
     expectGooglePurchaseUnclaimed($this->purchase);
@@ -241,6 +241,12 @@ it('offers Google only for an eligible purchase', function (string $changedColum
     $this->get(route('snap-to-track.purchase'))->assertDontSee('Continue with Google');
     $this->get(route('snap-to-track.purchase.google'))->assertRedirectToRoute('snap-to-track.purchase');
 })->with(['not paid yet' => 'paid_at', 'claimed' => 'claimed_at', 'cancelled' => 'cancelled_at']);
+
+it('leads with the email link when Google cannot vouch for the checkout email', function (string $email): void {
+    $this->purchase->update(['email' => $email]);
+
+    $this->get(route('snap-to-track.purchase'))->assertDontSee('Continue with Google')->assertSee('Resend the link');
+})->with(['another mail provider' => 'buyer@outlook.com', 'a custom domain' => 'buyer@workspace.example']);
 
 it('requires the same browser proof when a previously opened consent form is submitted', function (): void {
     startPurchaseGoogleOAuth();

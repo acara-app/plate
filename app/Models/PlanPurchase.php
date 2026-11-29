@@ -150,6 +150,11 @@ final class PlanPurchase extends Model
         return Str::substr($name, 0, 1).'•••@'.Str::after($this->email, '@');
     }
 
+    public function hasGmailAddress(): bool
+    {
+        return Str::lower(Str::afterLast((string) $this->email, '@')) === 'gmail.com';
+    }
+
     public function reference(): string
     {
         return Str::upper(Str::substr($this->id, -8));
