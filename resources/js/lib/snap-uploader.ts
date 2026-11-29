@@ -38,7 +38,6 @@ interface UploaderWire {
         progress: (event: UploadProgressEvent) => void,
         cancel: () => void,
     ): void;
-    $cancelUpload(name: string): void;
     cancelLabelUpload(): void;
 }
 
@@ -85,6 +84,7 @@ export function snapUploader(
     let slowTimer: number | undefined;
     let active = true;
     let revealed = false;
+    let labelAttempt = 0;
 
     return {
         uploading: false,
@@ -270,27 +270,41 @@ export function snapUploader(
             if (!picked || this.uploading || this.labelUploading) {
                 return;
             }
+            const attempt = ++labelAttempt;
+            const settle = (failed: boolean) => {
+                if (attempt === labelAttempt) {
+                    this.settleLabel(failed);
+                }
+            };
             this.labelFailed = false;
             this.labelProgress = 0;
             this.labelUploading = true;
+            const prepared = await prepareSnapPhoto(picked);
+
+            if (attempt !== labelAttempt) {
+                return;
+            }
             this.$wire.$upload(
                 'labelUpload',
-                await prepareSnapPhoto(picked),
-                () => this.settleLabel(false),
-                () => this.settleLabel(true),
+                prepared,
+                () => settle(false),
+                () => settle(true),
                 (event) => {
-                    this.labelProgress = event.detail.progress;
+                    if (attempt === labelAttempt) {
+                        this.labelProgress = event.detail.progress;
+                    }
                 },
-                () => this.settleLabel(false),
+                () => settle(false),
             );
         },
 
         cancelLabel() {
-            if (!this.labelUploading || this.labelProgress >= 100) {
+            if (!this.labelUploading) {
                 return;
             }
-            this.$wire.$cancelUpload('labelUpload');
+            labelAttempt++;
             this.$wire.cancelLabelUpload();
+            this.settleLabel(false);
         },
 
         settleLabel(failed) {

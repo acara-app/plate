@@ -40,6 +40,7 @@ class extends Component
 
     public ?TemporaryUploadedFile $photo = null;
 
+    #[\Livewire\Attributes\Locked]
     public ?TemporaryUploadedFile $labelPhoto = null;
 
     public ?TemporaryUploadedFile $labelUpload = null;
@@ -1085,7 +1086,6 @@ class extends Component
                                             x-show="labelUploading"
                                             wire:key="label-cancel"
                                             x-on:click="cancelLabel()"
-                                            x-bind:disabled="labelProgress >= 100"
                                             style="display: none;"
                                             aria-label="{{ __('common.snap_to_track.index.cancel_label_upload') }}"
                                             title="{{ __('common.snap_to_track.index.cancel_label_upload') }}"
