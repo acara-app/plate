@@ -97,3 +97,51 @@ it('keeps the draft while a label is retaken and sends the meal with only the ne
         ->and(array_column($message->attachments, 'role'))->toBe(['meal_photo', 'nutrition_label'])
         ->and(array_column($message->attachments, 'mime'))->toBe(['image/jpeg', 'image/jpeg']);
 });
+
+it('keeps the original photos and draft after cancelling a label replacement that finishes late', function (): void {
+    $user = User::factory()->create();
+    $conversation = Conversation::factory()->forUser($user)->create();
+    $this->actingAs($user);
+
+    $meal = UploadedFile::fake()->image('meal.jpg');
+    $label = UploadedFile::fake()->image('label.png');
+    $replacement = UploadedFile::fake()->image('replacement.jpg');
+    $draft = 'I had half of this meal.';
+    $labelInput = 'input[type=file]:not([multiple])';
+    $photos = 'Array.from(document.querySelectorAll("[aria-label=\"Message Acara\"] ul img"), image => image.src)';
+
+    $page = visit(route('chat.create', $conversation->id, absolute: false))
+        ->fill('textarea[aria-label="Message Acara"]', $draft)
+        ->attach('input[type=file][multiple]', (string) $meal->getRealPath())
+        ->attach($labelInput, (string) $label->getRealPath())
+        ->assertPresent('button[aria-label="Retake label photo"]');
+
+    $originals = $page->script($photos);
+    expect($originals)->toHaveCount(2);
+
+    $page->script(<<<'JS'
+        (() => {
+            const read = FileReader.prototype.readAsDataURL;
+            FileReader.prototype.readAsDataURL = function (file) {
+                FileReader.prototype.readAsDataURL = read;
+                const complete = this.onload;
+                this.onload = (event) => {
+                    window.finishReplacement = () => complete.call(this, event);
+                };
+                read.call(this, file);
+            };
+        })()
+        JS);
+
+    $page->attach($labelInput, (string) $replacement->getRealPath())
+        ->assertSee('Preparing label…')
+        ->assertDisabled('[aria-label="Send message"]')
+        ->assertScript('typeof window.finishReplacement', 'function')
+        ->click('Cancel')
+        ->assertEnabled('[aria-label="Send message"]');
+
+    $page->script('window.finishReplacement()');
+    $page->assertScript($photos, $originals)
+        ->assertValue('textarea[aria-label="Message Acara"]', $draft)
+        ->assertNoJavaScriptErrors();
+});

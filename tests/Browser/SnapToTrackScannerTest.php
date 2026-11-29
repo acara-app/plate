@@ -55,7 +55,7 @@ it('retakes only the nutrition label and analyzes it with the original meal phot
     $requestId = $page->value('input[name="analysis_request_id"]');
 
     $page->click('button[aria-label="Retake label photo"]')
-        ->click('button[aria-label="Close camera"]')
+        ->press('Cancel')
         ->assertMissing('[role="dialog"]')
         ->assertValue('input[name="analysis_request_id"]', $requestId);
     $page->script('window.cameraFrame = [480, 640]');

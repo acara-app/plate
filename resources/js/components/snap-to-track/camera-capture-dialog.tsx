@@ -123,11 +123,18 @@ function CameraView({
                     <Button
                         type="button"
                         variant="ghost"
-                        size="icon-touch"
-                        className={ROUND_CONTROL}
-                        aria-label={t('snap_to_track.camera.close')}
+                        size={subject === 'label' ? 'default' : 'icon-touch'}
+                        className={cn(
+                            ROUND_CONTROL,
+                            subject === 'label' && 'min-h-11 px-4',
+                        )}
+                        aria-label={
+                            subject === 'meal'
+                                ? t('snap_to_track.camera.close')
+                                : undefined
+                        }
                     >
-                        <X />
+                        {subject === 'label' ? t('cancel') : <X />}
                     </Button>
                 </DialogClose>
                 <DialogTitle className="sr-only">{t(copy.title)}</DialogTitle>
