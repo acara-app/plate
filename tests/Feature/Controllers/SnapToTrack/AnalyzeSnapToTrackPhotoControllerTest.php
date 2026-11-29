@@ -80,7 +80,7 @@ it('logs the pictured portion using nutrition from the optional label photo', fu
     FoodPhotoAnalyzerAgent::fake([[
         'items' => [[
             'name' => 'Wafer stick', 'match_name' => 'wafer stick', 'portion' => '1 stick', 'grams' => 7.25,
-            'calories' => 65, 'carbs' => 8, 'protein' => 1, 'fat' => 2, 'fiber' => 1,
+            'count' => 1, 'count_unit' => 'stick', 'count_kind' => 'whole', 'calories' => 65, 'carbs' => 8, 'protein' => 1, 'fat' => 2, 'fiber' => 1,
         ]],
         'total_calories' => 65, 'total_carbs' => 8, 'total_protein' => 1,
         'total_fat' => 2, 'total_fiber' => 1, 'confidence' => 80,

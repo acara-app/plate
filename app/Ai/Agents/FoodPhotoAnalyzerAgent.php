@@ -34,7 +34,7 @@ final class FoodPhotoAnalyzerAgent implements AcceptsImages, Agent, BillsUsageTo
     use Promptable;
     use ReasonsWithMediumEffort;
 
-    public const string PROMPT_VERSION = '11';
+    public const string PROMPT_VERSION = '12';
 
     public ?User $user = null;
 
@@ -89,6 +89,10 @@ final class FoodPhotoAnalyzerAgent implements AcceptsImages, Agent, BillsUsageTo
     {
         $output = [
             'Give each item a display `name` and a short canonical English `match_name` (e.g., "rice, white, cooked").',
+            'For food in countable units, set `count` to the number of units pictured and `count_unit` to a short singular English noun for one unit (e.g., "bar", "bun", "slice"). '
+                .'Set `count_kind` to "whole" when each unit is a complete item, "part" when it is a slice, wedge or broken piece of a larger item, or "package" when it is an entire retail package with its contents. '
+                .'Count a cut item with all of its parts pictured as one whole item, and give a clearly visible fraction of one complete item as a decimal count of whole items (0.5 for half a bun). Count only what is visible. '
+                .'Otherwise use null for `count` and `count_unit` and "unknown" for `count_kind`.',
             "Round each item's nutrient values to one decimal place, then sum the rounded item values for each matching `total_*` field.",
             'Give one whole-number `confidence` score from 0 to 100 for the meal estimate. Lower it when the image is unclear, foods are ambiguous, or portion sizes are hard to judge.',
             'If no food is recognizable, return an empty `items` array, 0 for every total, and 0 for `confidence`.',
@@ -144,6 +148,9 @@ final class FoodPhotoAnalyzerAgent implements AcceptsImages, Agent, BillsUsageTo
             'portion' => $schema->string()->required(),
             'grams' => $schema->number()->required(),
             'match_name' => $schema->string()->required(),
+            'count' => $schema->number()->nullable()->required(),
+            'count_unit' => $schema->string()->nullable()->required(),
+            'count_kind' => $schema->string()->enum(['whole', 'part', 'package', 'unknown'])->required(),
         ])->withoutAdditionalProperties();
 
         return [

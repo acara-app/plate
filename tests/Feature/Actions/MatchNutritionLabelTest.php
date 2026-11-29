@@ -25,17 +25,17 @@ beforeEach(function (): void {
         'food_evidence' => 'Whole braided bread sticks with chocolate chips.', 'label_evidence' => 'Chocolate chip braided bread sticks.'];
 });
 
-function frozenTwists(string $portion): FoodAnalysisData
+function frozenTwists(string $portion, array $quantity = []): FoodAnalysisData
 {
-    return FoodAnalysisData::from(['items' => [[
+    return FoodAnalysisData::from(['items' => [$quantity + ['count' => 2, 'count_unit' => 'twist', 'count_kind' => 'whole',
         'name' => 'Chocolate bread twists', 'match_name' => 'bread with chocolate bits', 'grams' => 81,
         'portion' => $portion, 'carbs' => 38, 'calories' => 212, 'protein' => 5, 'fat' => 6, 'fiber' => 2,
     ]], 'total_calories' => 212, 'total_carbs' => 38, 'total_protein' => 5, 'total_fat' => 6, 'total_fiber' => 2, 'confidence' => 78]);
 }
 
-it('only converts an established whole unit counted in the original portion', function (string $portion, ?string $noun, array $override, float $expectedCarbs, float $expectedCalories): void {
-    $fixed = frozenTwists($portion);
-    $choice = $override + $this->decision + ['same_inner_unit' => $noun];
+it('only converts a confirmed whole unit from the pictured quantity', function (string $portion, array $quantity, array $override, float $expectedCarbs, float $expectedCalories): void {
+    $fixed = frozenTwists($portion, $quantity);
+    $choice = $override + $this->decision + ['same_unit' => true];
     NutritionLabelMatcherAgent::fake([['decisions' => [$choice]]])->preventStrayPrompts();
 
     $result = resolve(MatchNutritionLabel::class)->handle($fixed, $this->panel, $this->photo->base64(), $this->photo->mimeType, $this->label);
@@ -47,13 +47,13 @@ it('only converts an established whole unit counted in the original portion', fu
         ->and($result->items->first()->fiber)->toBe(2.0);
     NutritionLabelMatcherAgent::assertPrompted(fn (AgentPrompt $prompt): bool => count($prompt->attachments) === 2);
 })->with([
-    'two twists, each a whole labeled bread stick' => ['2 large twists', 'twists', [], 28.4, 174.0],
-    'quoted noun does not appear in portion' => ['2 large twists', 'sticks', [], 38.0, 212.0],
-    'two slices do not establish two whole sticks' => ['2 slices', 'slices', [], 38.0, 212.0],
-    'a gram count does not establish a piece count' => ['81 grams', 'grams', [], 38.0, 212.0],
-    'unresolved flavor with an erroneously returned column' => ['2 twists', 'twists', ['decision' => 'flavor_unresolved'], 38.0, 212.0],
-    'out of range column' => ['2 twists', 'twists', ['column_index' => 1], 38.0, 212.0],
-    'no printed product evidence' => ['2 twists', 'twists', ['label_evidence' => ''], 38.0, 212.0],
+    'two twists, each a whole labeled bread stick' => ['2 large twists', [], [], 28.4, 174.0],
+    'a verified product whose unit is not confirmed' => ['2 large twists', [], ['same_unit' => false], 38.0, 212.0],
+    'two slices do not establish two whole sticks' => ['2 slices', ['count_unit' => 'slice', 'count_kind' => 'part'], [], 38.0, 212.0],
+    'an unknown count does not establish a piece count' => ['81 grams', ['count' => null, 'count_unit' => null, 'count_kind' => 'unknown'], [], 38.0, 212.0],
+    'unresolved flavor with an erroneously returned column' => ['2 twists', [], ['decision' => 'flavor_unresolved'], 38.0, 212.0],
+    'out of range column' => ['2 twists', [], ['column_index' => 1], 38.0, 212.0],
+    'no printed product evidence' => ['2 twists', [], ['label_evidence' => ''], 38.0, 212.0],
 ]);
 
 it('retains each frozen component when a whole-product label is visually linked to only the baked base', function (): void {
@@ -65,7 +65,7 @@ it('retains each frozen component when a whole-product label is visually linked 
     $panel['product_aliases'] = ['custard tart'];
     $panel['columns'][0] = array_replace($panel['columns'][0], ['basis_kind' => 'mass', 'basis_text' => 'per 100 g of custard tart',
         'basis_grams' => 100, 'basis_pieces' => null]);
-    $choice = ['food_evidence' => 'Individual baked shell.', 'label_evidence' => 'Whole custard tart.', 'same_inner_unit' => null] + $this->decision;
+    $choice = ['food_evidence' => 'Individual baked shell.', 'label_evidence' => 'Whole custard tart.', 'same_unit' => false] + $this->decision;
     NutritionLabelMatcherAgent::fake([['decisions' => [$choice, ['item_index' => 1, 'decision' => 'product_unverified', 'column_index' => null] + $choice]]])->preventStrayPrompts();
 
     $result = resolve(MatchNutritionLabel::class)->handle($baseline, $panel, $this->photo->base64(), $this->photo->mimeType, $this->label);
@@ -84,7 +84,7 @@ it('uses one common declaration at the frozen weight of each verified member of 
     $panel = $this->panel;
     $panel['columns'][0] = array_replace($panel['columns'][0], ['basis_kind' => 'mass', 'basis_text' => 'per 100 g',
         'basis_pieces' => null, 'basis_grams' => 100, 'shared_flavors' => ['ココア', 'バニラ']]);
-    $choice = ['decision' => 'shared_declaration', 'same_inner_unit' => null] + $this->decision;
+    $choice = ['decision' => 'shared_declaration', 'same_unit' => false] + $this->decision;
     NutritionLabelMatcherAgent::fake([['decisions' => [$choice, ['item_index' => 1] + $choice]]])->preventStrayPrompts();
 
     $result = resolve(MatchNutritionLabel::class)->handle($baseline, $panel, $this->photo->base64(), $this->photo->mimeType, $this->label);
@@ -96,7 +96,7 @@ it('uses one common declaration at the frozen weight of each verified member of 
 });
 
 it('keeps the photo estimate without a visual comparison when no declaration has a usable basis', function (string $basisKind, string $basisText): void {
-    NutritionLabelMatcherAgent::fake([['decisions' => [['same_inner_unit' => 'twists'] + $this->decision]]]);
+    NutritionLabelMatcherAgent::fake([['decisions' => [['same_unit' => true] + $this->decision]]]);
     $panel = $this->panel;
     $panel['columns'][0] = array_replace($panel['columns'][0], ['basis_kind' => $basisKind, 'basis_text' => $basisText]);
 
@@ -111,7 +111,7 @@ it('keeps the photo estimate without a visual comparison when no declaration has
 ]);
 
 it('keeps the first-pass result when too little time is left for a visual comparison', function (): void {
-    NutritionLabelMatcherAgent::fake([['decisions' => [['same_inner_unit' => 'twists'] + $this->decision]]]);
+    NutritionLabelMatcherAgent::fake([['decisions' => [['same_unit' => true] + $this->decision]]]);
 
     $result = resolve(MatchNutritionLabel::class)->handle(frozenTwists('2 large twists'), $this->panel, $this->photo->base64(), $this->photo->mimeType, $this->label, deadline: now()->addSeconds(5));
 
