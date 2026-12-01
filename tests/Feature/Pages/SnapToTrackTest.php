@@ -736,6 +736,25 @@ it('requires verification for label uploads and lets a verified meal proceed whe
     expect(PhotoAnalysisRequest::query()->sole()->label_image_base64)->toBeNull();
 });
 
+it('keeps a verified meal usable for its label and analysis after the verification token refreshes', function (): void {
+    fakeTurnstileForSnapToTrack();
+    Queue::fake([ProcessPhotoAnalysis::class]);
+    $fileInfo = [['name' => 'photo.jpg', 'size' => 1024, 'type' => 'image/jpeg']];
+
+    Livewire::test('pages::snap-to-track')
+        ->set('turnstileToken', Turnstile::dummy())
+        ->call('_startUpload', 'photo', $fileInfo, false)
+        ->set('photo', UploadedFile::fake()->image('meal.jpg'))
+        ->set('turnstileToken', 'refreshed-token')
+        ->call('_startUpload', 'labelUpload', $fileInfo, false)
+        ->assertHasNoErrors()
+        ->assertDispatched('upload:generatedSignedUrl')
+        ->call('analyze')
+        ->assertHasNoErrors();
+
+    Queue::assertPushed(ProcessPhotoAnalysis::class, 1);
+});
+
 it('configures Livewire temporary uploads for photo-only hourly throttling', function (): void {
     expect(config('livewire.temporary_file_upload.rules'))
         ->toBe(['required', 'mimes:jpg,jpeg,png,webp', 'max:10240'])

@@ -50,6 +50,9 @@ class extends Component
 
     public ?string $turnstileToken = null;
 
+    #[\Livewire\Attributes\Locked]
+    public ?string $verifiedTurnstileToken = null;
+
     public bool $keepPhoto = false;
 
     public bool $loading = false;
@@ -570,6 +573,8 @@ class extends Component
 
     private function rememberVerifiedUploadChallenge(): void
     {
+        $this->verifiedTurnstileToken = $this->turnstileToken;
+
         Cache::put($this->verifiedUploadChallengeKey(), true, now()->addMinutes(10));
     }
 
@@ -585,7 +590,7 @@ class extends Component
 
     private function verifiedUploadChallengeKey(): string
     {
-        return 'snap-to-track-turnstile:'.sha1((string) $this->turnstileToken).':'.request()->ip();
+        return 'snap-to-track-turnstile:'.sha1((string) ($this->verifiedTurnstileToken ?? $this->turnstileToken)).':'.request()->ip();
     }
 
     private function deleteTemporaryPhoto(bool $resetUploadChallenge = false): void
@@ -604,11 +609,12 @@ class extends Component
 
     private function resetUploadChallenge(): void
     {
-        if ($this->turnstileToken !== null) {
+        if (($this->verifiedTurnstileToken ?? $this->turnstileToken) !== null) {
             Cache::forget($this->verifiedUploadChallengeKey());
         }
 
         $this->turnstileToken = null;
+        $this->verifiedTurnstileToken = null;
     }
 };
 ?>
