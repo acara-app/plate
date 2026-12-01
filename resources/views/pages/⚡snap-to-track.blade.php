@@ -1331,6 +1331,9 @@ class extends Component
                             </tbody>
                         </table>
                     </div>
+                    <p class="mt-4 text-base text-neutral-600">
+                        Compare prices, platforms and features in <a href="{{ route('snap-to-track-vs-cal-ai') }}" class="font-semibold text-foreground underline underline-offset-4">Snap to Track vs Cal AI</a>, or see more <a href="{{ route('cal-ai-alternatives') }}" class="font-semibold text-foreground underline underline-offset-4">Cal AI alternatives</a>.
+                    </p>
                 </section>
 
                 <section class="rounded-[2rem] bg-neutral-100 p-7 sm:p-12">

@@ -36,6 +36,11 @@ enum PhotoPlan: string
         };
     }
 
+    public function formattedMonthlyPrice(): string
+    {
+        return 'US$'.number_format($this->monthlyPriceCents() / 100, 2);
+    }
+
     public function lookupKey(): string
     {
         return match ($this) {
