@@ -100,6 +100,12 @@
             <path d="m8.5 6.5 2-2" />
             <path d="m17.5 15.5 2-2" />
             @break
+        @case('nutrition-label')
+            <rect x="5" y="3" width="14" height="18" rx="2.5" />
+            <path d="M9 8h6" />
+            <path d="M9 12h6" />
+            <path d="M9 16h3" />
+            @break
         @case('camera')
             <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
             <circle cx="12" cy="13" r="3" />
