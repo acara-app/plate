@@ -7,7 +7,6 @@ namespace App\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 
-/** @codeCoverageIgnore */
 final class CreateUserPasswordRequest extends FormRequest
 {
     /**
@@ -16,9 +15,18 @@ final class CreateUserPasswordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'token' => ['required'],
-            'email' => ['required', 'email'],
+            'token' => ['required', 'string', 'max:255', 'alpha_dash:ascii'],
+            'email' => ['bail', 'required', 'string', 'max:255', 'email'],
             'password' => ['required', 'confirmed', Password::defaults()],
         ];
+    }
+
+    public function getRedirectUrl(): string
+    {
+        if ($this->validator->errors()->hasAny(['token', 'email'])) {
+            return route('password.request');
+        }
+
+        return route('password.reset', $this->only('token', 'email'));
     }
 }

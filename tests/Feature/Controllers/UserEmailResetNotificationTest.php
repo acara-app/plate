@@ -6,6 +6,7 @@ use App\Http\Controllers\UserEmailResetNotification;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 
 covers(UserEmailResetNotification::class);
 
@@ -19,23 +20,29 @@ it('renders forgot password page', function (): void {
             ->has('status'));
 });
 
-it('may send password reset notification', function (): void {
+it('may send password reset notification', function (string $email): void {
     Notification::fake();
 
     $user = User::factory()->create([
-        'email' => 'test@example.com',
+        'email' => $email,
     ]);
 
-    $response = $this->fromRoute('password.request')
-        ->post(route('password.email'), [
-            'email' => 'test@example.com',
-        ]);
+    $this->get(route('password.request'));
+    $this->get(route('login'));
+
+    $response = $this->post(route('password.email'), [
+        'email' => $email,
+    ]);
 
     $response->assertRedirectToRoute('password.request')
+        ->assertHeader('Referrer-Policy', 'no-referrer')
         ->assertSessionHas('status', 'A reset link will be sent if the account exists.');
 
     Notification::assertSentTo($user, ResetPassword::class);
-});
+})->with([
+    'typical address' => 'test@example.com',
+    '255-character address' => 'reader@'.implode('.', array_fill(0, 4, str_repeat('a', 60))).'.test',
+]);
 
 it('returns generic message for non-existent email', function (): void {
     Notification::fake();
@@ -52,8 +59,8 @@ it('returns generic message for non-existent email', function (): void {
 });
 
 it('requires email', function (): void {
-    $response = $this->fromRoute('password.request')
-        ->post(route('password.email'), []);
+    $this->get(route('login'));
+    $response = $this->post(route('password.email'), []);
 
     $response->assertRedirectToRoute('password.request')
         ->assertSessionHasErrors('email');
@@ -67,6 +74,16 @@ it('requires valid email format', function (): void {
 
     $response->assertRedirectToRoute('password.request')
         ->assertSessionHasErrors('email');
+});
+
+it('rejects an oversized email before requesting a reset link', function (): void {
+    Password::shouldReceive('sendResetLink')->never();
+    $domain = implode('.', array_fill(0, 4, str_repeat('a', 60)));
+    $email = "reader1@{$domain}.test";
+
+    $this->post(route('password.email'), ['email' => $email])
+        ->assertRedirectToRoute('password.request')
+        ->assertSessionHasErrors(['email' => __('validation.max.string', ['attribute' => 'email', 'max' => 255])]);
 });
 
 it('redirects authenticated users away from forgot password', function (): void {

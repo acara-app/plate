@@ -26,6 +26,6 @@ final readonly class UserEmailResetNotification
     ): RedirectResponse {
         $action->handle(['email' => $request->string('email')->value()]);
 
-        return back()->with('status', __('A reset link will be sent if the account exists.'));
+        return to_route('password.request')->with('status', __('A reset link will be sent if the account exists.'));
     }
 }
