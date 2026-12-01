@@ -55,6 +55,12 @@
                         <a href="{{ route('snap-to-track') }}" @guest data-umami-event="snap_to_track_cta_click" data-umami-event-location="footer" @endguest class="text-sm leading-6 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white" title="Estimate calories and macros from a food photo">Photo Calorie Counter</a>
                     </li>
                     <li>
+                        <a href="{{ route('snap-to-track-vs-cal-ai') }}" class="text-sm leading-6 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">Snap to Track vs Cal AI</a>
+                    </li>
+                    <li>
+                        <a href="{{ route('cal-ai-alternatives') }}" class="text-sm leading-6 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">Cal AI Alternatives</a>
+                    </li>
+                    <li>
                         <a href="{{ route('usda-servings-calculator') }}" class="text-sm leading-6 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white" title="USDA 2025-2030 daily serving calculator">Daily Servings Calculator</a>
                     </li>
                     <li>
@@ -78,6 +84,11 @@
             <div class="mt-16 xl:mt-0">
                 <h3 class="text-sm font-semibold leading-6 text-slate-900 dark:text-white">Support</h3>
                 <ul role="list" class="mt-6 space-y-4">
+                    @if (app(App\Services\Billing\PhotoPlanCatalog::class)->isSelling())
+                        <li>
+                            <a href="{{ route('pricing') }}" class="text-sm leading-6 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">Pricing</a>
+                        </li>
+                    @endif
                     <li>
                         <a href="{{ route('support') }}" class="text-sm leading-6 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">Help & Support</a>
                     </li>

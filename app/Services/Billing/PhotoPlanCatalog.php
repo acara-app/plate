@@ -22,6 +22,19 @@ final class PhotoPlanCatalog
         return $this->selling ??= $this->stripe->isConfigured() && $this->product() instanceof SubscriptionProduct;
     }
 
+    /** @return list<PhotoPlan> */
+    public function plansOnSale(): array
+    {
+        if (! $this->isSelling()) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            PhotoPlan::cases(),
+            fn (PhotoPlan $plan): bool => $this->product($plan->productName()) instanceof SubscriptionProduct,
+        ));
+    }
+
     public function product(?string $name = null): ?SubscriptionProduct
     {
         $key = $name ?? '';

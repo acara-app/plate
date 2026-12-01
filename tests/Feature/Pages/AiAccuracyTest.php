@@ -20,4 +20,6 @@ it('keeps unbacked quantitative accuracy claims off public pages', function (str
     'snap to track' => '/tools/snap-to-track',
     'ai accuracy' => '/ai-accuracy',
     'support' => '/support',
+    'snap to track vs cal ai' => '/snap-to-track-vs-cal-ai',
+    'cal ai alternatives' => '/cal-ai-alternatives',
 ]);

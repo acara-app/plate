@@ -8,6 +8,9 @@ Disallow: /food?search=
 Disallow: /food?assessment=
 Disallow: /food?category=
 
+User-agent: Google-Extended
+Allow: /
+
 Sitemap: https://plate.acara.app/sitemap.xml
 Sitemap: https://plate.acara.app/food_sitemap.xml
 Sitemap: https://plate.acara.app/post_sitemap.xml

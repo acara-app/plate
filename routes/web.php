@@ -23,6 +23,9 @@ Route::get('/{locale}/terms-of-service', Web\ShowLegalPageController::class)
 Route::view('/about', 'about')->name('about');
 Route::view('/support', 'support')->name('support');
 Route::view('/ai-accuracy', 'ai-accuracy')->name('ai-accuracy');
+Route::get('/pricing', Web\ShowPricingController::class)->name('pricing');
+Route::view('/snap-to-track-vs-cal-ai', 'snap-to-track-vs-cal-ai')->name('snap-to-track-vs-cal-ai');
+Route::view('/cal-ai-alternatives', 'cal-ai-alternatives')->name('cal-ai-alternatives');
 Route::view('/install-app', 'install-app')->name('install-app');
 Route::view('/diabetes-log-book', 'diabetes-log-book')->name('diabetes-log-book');
 Route::view('/diabetes-log-book-info', 'diabetes-log-book-info')->name('diabetes-log-book-info');
