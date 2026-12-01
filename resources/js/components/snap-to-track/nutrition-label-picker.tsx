@@ -1,34 +1,48 @@
-import { Camera, ImagePlus, RotateCcw } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { cn } from '@/lib/utils';
+import { RotateCcw, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-const CONTROL =
-    'flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-full bg-white/10 px-2 py-1 text-sm leading-tight font-medium text-white hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/80';
+const PRESSABLE =
+    'cursor-pointer touch-manipulation outline-none select-none [-webkit-tap-highlight-color:transparent] disabled:pointer-events-none disabled:opacity-50';
+
+function LabelIcon({ className }: { className?: string }) {
+    return (
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className={className}
+        >
+            <rect x="5" y="3" width="14" height="18" rx="2.5" />
+            <path d="M9 8h6" />
+            <path d="M9 12h6" />
+            <path d="M9 16h3" />
+        </svg>
+    );
+}
 
 export function NutritionLabelPicker({
     photo,
+    disabled = false,
     onTakePhoto,
-    onChoosePhoto,
     onRemove,
+    className,
 }: {
     photo: File | null;
+    disabled?: boolean;
     onTakePhoto: (trigger: HTMLButtonElement) => void;
-    onChoosePhoto: () => void;
     onRemove: () => void;
+    className?: string;
 }) {
     const { t } = useTranslation('common');
+    const cameraRef = useRef<HTMLButtonElement>(null);
     const [preview, setPreview] = useState<string | null>(null);
     const attached = photo !== null;
-    const cameraLabel = t(
-        attached
-            ? 'snap_to_track.index.retake_label_photo'
-            : 'snap_to_track.index.take_label_photo',
-    );
-    const galleryLabel = t(
-        attached
-            ? 'snap_to_track.index.replace_label_photo'
-            : 'snap_to_track.index.choose_label_photo',
-    );
 
     useEffect(() => {
         if (!photo) {
@@ -46,68 +60,86 @@ export function NutritionLabelPicker({
             role="group"
             aria-labelledby="snap-label-title"
             aria-describedby="snap-label-description"
-            className="flex flex-col gap-1 border-t border-white/15 pt-2"
+            className={cn(
+                '@container relative overflow-hidden rounded-[1.25rem] bg-white/10',
+                className,
+            )}
         >
-            <div className="flex min-w-0 items-center gap-2">
-                {preview && (
-                    <img
-                        data-test="snap-label-preview"
-                        src={preview}
-                        alt=""
-                        className="size-9 shrink-0 rounded-lg object-cover"
-                    />
-                )}
-                <span
-                    id="snap-label-title"
-                    className="min-w-0 flex-1 text-sm leading-tight font-medium text-white/80"
-                >
-                    {t('snap_to_track.index.label_photo')}
-                </span>
-                {attached && (
-                    <button
-                        type="button"
-                        aria-label={t('snap_to_track.index.remove_label_photo')}
-                        onClick={onRemove}
-                        className="min-h-11 shrink-0 rounded-lg px-2 text-sm text-white/80 underline underline-offset-4 hover:text-white focus-visible:ring-2 focus-visible:ring-white/80"
-                    >
-                        {t('remove')}
-                    </button>
-                )}
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-                <button
-                    type="button"
-                    aria-haspopup="dialog"
-                    aria-label={cameraLabel}
-                    onClick={(event) => onTakePhoto(event.currentTarget)}
-                    className={CONTROL}
-                >
-                    {attached ? (
-                        <RotateCcw
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                    ) : (
-                        <Camera
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                    )}
-                    {attached ? t('snap_to_track.index.retake') : cameraLabel}
-                </button>
-                <button
-                    type="button"
-                    aria-label={galleryLabel}
-                    onClick={onChoosePhoto}
-                    className={CONTROL}
-                >
-                    <ImagePlus className="size-4 shrink-0" aria-hidden="true" />
-                    {t('snap_to_track.index.label_gallery')}
-                </button>
-            </div>
+            <span id="snap-label-title" className="sr-only">
+                {t('snap_to_track.index.label_photo')}
+            </span>
             <span id="snap-label-description" className="sr-only">
                 {t('snap_to_track.index.label_photo_hint')}
             </span>
+            <button
+                ref={cameraRef}
+                type="button"
+                aria-haspopup="dialog"
+                aria-label={t(
+                    attached
+                        ? 'snap_to_track.index.retake_label_photo'
+                        : 'snap_to_track.index.take_label_photo',
+                )}
+                disabled={disabled}
+                onClick={(event) => onTakePhoto(event.currentTarget)}
+                className={cn(
+                    'flex size-full flex-col items-center justify-center gap-2 rounded-[1.25rem] px-2 text-center transition-[scale,background-color] duration-150 ease-out after:pointer-events-none after:absolute after:inset-0 after:rounded-[1.25rem] hover:bg-white/5 focus-visible:after:ring-2 focus-visible:after:ring-white/80 focus-visible:after:ring-inset active:scale-[0.97] motion-reduce:transition-none @max-[6rem]:gap-1.5 @max-[6rem]:px-1.5',
+                    PRESSABLE,
+                )}
+            >
+                {attached ? (
+                    <>
+                        {preview && (
+                            <img
+                                data-test="snap-label-preview"
+                                src={preview}
+                                alt=""
+                                className="absolute inset-0 size-full object-cover duration-300 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-105"
+                            />
+                        )}
+                        {!disabled && (
+                            <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-linear-to-t from-black/90 via-black/70 to-transparent px-1 pt-10 pb-3 text-[13px] leading-tight font-semibold">
+                                <RotateCcw
+                                    className="size-3.5 shrink-0 @max-[6rem]:hidden"
+                                    aria-hidden="true"
+                                />
+                                {t('snap_to_track.index.retake')}
+                            </span>
+                        )}
+                    </>
+                ) : (
+                    <>
+                        <span className="relative">
+                            <LabelIcon className="size-6" />
+                            <span
+                                aria-hidden="true"
+                                className="absolute -top-1.5 -right-2.5 flex size-4 items-center justify-center rounded-full bg-primary text-[11px] leading-none font-bold text-emerald-950"
+                            >
+                                +
+                            </span>
+                        </span>
+                        <span className="text-xs leading-tight font-medium text-balance text-white/75 @max-[6rem]:text-[11px]">
+                            {t('snap_to_track.index.label_photo')}
+                        </span>
+                    </>
+                )}
+            </button>
+            {attached && !disabled && (
+                <button
+                    type="button"
+                    aria-label={t('snap_to_track.index.remove_label_photo')}
+                    onClick={() => {
+                        onRemove();
+                        cameraRef.current?.focus();
+                    }}
+                    className={cn(
+                        'absolute top-2 right-2 flex size-8 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-md transition-[scale,background-color] duration-150 ease-out after:absolute after:-inset-1.5 hover:bg-black/75 focus-visible:ring-2 focus-visible:ring-white/80 active:scale-90 motion-reduce:transition-none',
+                        PRESSABLE,
+                    )}
+                >
+                    <X className="size-4" aria-hidden="true" />
+                </button>
+            )}
         </div>
     );
 }
