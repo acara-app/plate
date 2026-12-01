@@ -53,15 +53,19 @@ it('fails with invalid token', function (): void {
         'email' => 'test@example.com',
     ]);
 
-    $response = $this->fromRoute('password.reset', ['token' => 'invalid-token'])
-        ->post(route('password.store'), [
-            'email' => 'test@example.com',
-            'password' => 'new-password',
-            'password_confirmation' => 'new-password',
-            'token' => 'invalid-token',
-        ]);
+    $resetUrl = route('password.reset', ['token' => 'invalid-token', 'email' => $user->email]);
+    $this->get($resetUrl);
+    $this->get(route('login'));
 
-    $response->assertRedirect(route('password.reset', ['token' => 'invalid-token']))
+    $response = $this->post(route('password.store'), [
+        'email' => $user->email,
+        'password' => 'new-password',
+        'password_confirmation' => 'new-password',
+        'token' => 'invalid-token',
+    ]);
+
+    $response->assertRedirect($resetUrl)
+        ->assertHeader('Referrer-Policy', 'no-referrer')
         ->assertSessionHasErrors('email');
 });
 
@@ -74,7 +78,7 @@ it('fails with non-existent email', function (): void {
             'token' => 'fake-token',
         ]);
 
-    $response->assertRedirect(route('password.reset', ['token' => 'fake-token']))
+    $response->assertRedirectToRoute('password.reset', ['token' => 'fake-token', 'email' => 'nonexistent@example.com'])
         ->assertSessionHasErrors('email');
 });
 
@@ -86,18 +90,18 @@ it('requires email', function (): void {
             'token' => 'fake-token',
         ]);
 
-    $response->assertRedirect(route('password.reset', ['token' => 'fake-token']))
+    $response->assertRedirectToRoute('password.request')
         ->assertSessionHasErrors('email');
 });
 
 it('requires password', function (): void {
-    $response = $this->fromRoute('password.reset', ['token' => 'fake-token'])
-        ->post(route('password.store'), [
-            'email' => 'test@example.com',
-            'token' => 'fake-token',
-        ]);
+    $this->get(route('login'));
+    $response = $this->post(route('password.store'), [
+        'email' => 'test@example.com',
+        'token' => 'fake-token',
+    ]);
 
-    $response->assertRedirect(route('password.reset', ['token' => 'fake-token']))
+    $response->assertRedirectToRoute('password.reset', ['token' => 'fake-token', 'email' => 'test@example.com'])
         ->assertSessionHasErrors('password');
 });
 
@@ -109,7 +113,7 @@ it('requires password confirmation', function (): void {
             'token' => 'fake-token',
         ]);
 
-    $response->assertRedirect(route('password.reset', ['token' => 'fake-token']))
+    $response->assertRedirectToRoute('password.reset', ['token' => 'fake-token', 'email' => 'test@example.com'])
         ->assertSessionHasErrors('password');
 });
 
@@ -122,7 +126,7 @@ it('requires matching password confirmation', function (): void {
             'token' => 'fake-token',
         ]);
 
-    $response->assertRedirect(route('password.reset', ['token' => 'fake-token']))
+    $response->assertRedirectToRoute('password.reset', ['token' => 'fake-token', 'email' => 'test@example.com'])
         ->assertSessionHasErrors('password');
 });
 

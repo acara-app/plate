@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use Illuminate\Foundation\Http\Attributes\RedirectToRoute;
 use Illuminate\Foundation\Http\FormRequest;
 
 /** @codeCoverageIgnore */
+#[RedirectToRoute('password.request')]
 final class CreateUserEmailResetNotificationRequest extends FormRequest
 {
     /**
@@ -15,7 +17,7 @@ final class CreateUserEmailResetNotificationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'email'],
+            'email' => ['bail', 'required', 'string', 'max:255', 'email'],
         ];
     }
 }

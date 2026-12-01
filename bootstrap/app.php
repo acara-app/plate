@@ -6,6 +6,7 @@ use App\Http\Middleware\EnsureEmailIsVerifiedOrSubscribed;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\IdentifyPhotoGuest;
+use App\Http\Middleware\ProtectPasswordRecovery;
 use App\Http\Middleware\RememberAcquisition;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Application;
@@ -44,7 +45,8 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
-        ]);
+        ],
+            prepend: [ProtectPasswordRecovery::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontReportDuplicates();
