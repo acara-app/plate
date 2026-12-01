@@ -99,6 +99,7 @@ return [
         'reset_page_title' => 'Шинэ нууц үг үүсгэх | Acara Plate',
         'request_title' => 'Нууц үгээ мартсан',
         'request_description' => 'Имэйлээ оруулж нууц үг сэргээх холбоос хүлээн авна уу',
+        'invalid_link' => 'Нууц үг сэргээх холбоос хүчингүй байна. Шинэ холбоос авахын тулд имэйл хаягаа оруулна уу.',
         'email' => 'Имэйл хаяг',
         'email_placeholder' => 'email@example.com',
         'submit' => 'Баталгаажуулах холбоос илгээх',
