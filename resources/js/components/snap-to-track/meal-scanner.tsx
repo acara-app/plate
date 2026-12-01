@@ -262,6 +262,24 @@ export function MealScanner({
 
     const showsPhoto = photo !== null && previewUrl !== null;
     const showsError = !!error && !processing;
+    const errorAlert = showsError && (
+        <p
+            id="snap-photo-error"
+            role="alert"
+            className={cn(
+                'flex items-start gap-2.5 rounded-2xl bg-red-950/85 px-3.5 py-3 text-sm leading-snug text-red-50 ring-1 ring-red-400/30 duration-300 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2',
+                showsPhoto
+                    ? 'mt-2'
+                    : 'absolute inset-x-3 bottom-3 backdrop-blur-md',
+            )}
+        >
+            <TriangleAlert
+                className="mt-0.5 size-4 shrink-0 text-red-300"
+                aria-hidden="true"
+            />
+            {error}
+        </p>
+    );
 
     return (
         <div
@@ -317,54 +335,74 @@ export function MealScanner({
                 />
             )}
 
-            <div className="relative">
-                {showsPhoto ? (
-                    <div
-                        data-test="snap-photo-preview"
-                        className={cn(
-                            FRAME,
-                            'aspect-auto h-[clamp(6rem,24dvh,12rem)] sm:h-[clamp(10rem,34dvh,20rem)]',
-                        )}
-                    >
-                        {previewFailed ? (
-                            <p className="flex max-w-64 flex-col items-center gap-3 px-6 text-center text-sm leading-snug text-white/70">
-                                <ImageOff
-                                    className="size-7"
-                                    aria-hidden="true"
-                                />
-                                {t('snap_to_track.index.preview_unavailable')}
-                            </p>
-                        ) : (
-                            <>
-                                <img
-                                    src={previewUrl}
-                                    alt=""
-                                    aria-hidden="true"
-                                    className="absolute inset-0 -z-10 size-full scale-125 object-cover opacity-45 blur-2xl"
-                                />
-                                <img
-                                    src={previewUrl}
-                                    alt={t('snap_to_track.index.preview_alt')}
-                                    className="size-full object-contain duration-300 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95"
-                                    onError={() => setPreviewFailed(true)}
-                                />
-                            </>
-                        )}
-                        {processing && (
-                            <>
-                                <Brackets className="duration-500 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-110" />
-                                <ScanBeam />
-                            </>
-                        )}
-                        {!processing && !showsError && !previewFailed && (
-                            <p className="pointer-events-none absolute inset-x-3 bottom-3 hidden justify-center sm:flex">
-                                <span className="rounded-full bg-black/55 px-3.5 py-1.5 text-center text-xs font-medium text-white/90 backdrop-blur-md">
-                                    {t('snap_to_track.index.preview_hint')}
-                                </span>
-                            </p>
+            {showsPhoto ? (
+                <>
+                    <div className="flex h-[clamp(6rem,24dvh,12rem)] gap-2 sm:h-[clamp(10rem,34dvh,20rem)]">
+                        <div
+                            data-test="snap-photo-preview"
+                            className={cn(
+                                FRAME,
+                                'aspect-auto h-full min-w-0 flex-1',
+                            )}
+                        >
+                            {previewFailed ? (
+                                <p className="flex max-w-64 flex-col items-center gap-2 px-3 text-center text-xs leading-snug text-white/70 sm:gap-3 sm:px-6 sm:text-sm">
+                                    <ImageOff
+                                        className="size-6 shrink-0 sm:size-7"
+                                        aria-hidden="true"
+                                    />
+                                    {t(
+                                        'snap_to_track.index.preview_unavailable',
+                                    )}
+                                </p>
+                            ) : (
+                                <>
+                                    <img
+                                        src={previewUrl}
+                                        alt=""
+                                        aria-hidden="true"
+                                        className="absolute inset-0 -z-10 size-full scale-125 object-cover opacity-45 blur-2xl"
+                                    />
+                                    <img
+                                        src={previewUrl}
+                                        alt={t(
+                                            'snap_to_track.index.preview_alt',
+                                        )}
+                                        className="size-full object-contain duration-300 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95"
+                                        onError={() => setPreviewFailed(true)}
+                                    />
+                                </>
+                            )}
+                            {processing && (
+                                <>
+                                    <Brackets className="duration-500 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-110" />
+                                    <ScanBeam />
+                                </>
+                            )}
+                            {!processing && !showsError && !previewFailed && (
+                                <p className="pointer-events-none absolute inset-x-3 bottom-3 hidden justify-center sm:flex">
+                                    <span className="rounded-2xl bg-black/55 px-3.5 py-1.5 text-center text-xs font-medium text-balance text-white/90 backdrop-blur-md">
+                                        {t('snap_to_track.index.preview_hint')}
+                                    </span>
+                                </p>
+                            )}
+                        </div>
+                        {onLabelChange && (
+                            <NutritionLabelPicker
+                                photo={labelPhoto}
+                                disabled={processing}
+                                onTakePhoto={(trigger) =>
+                                    openCamera(trigger, 'label')
+                                }
+                                onRemove={() => onLabelChange(null)}
+                                className="w-[31%] shrink-0"
+                            />
                         )}
                     </div>
-                ) : (
+                    {errorAlert}
+                </>
+            ) : (
+                <div className="relative">
                     <button
                         type="button"
                         aria-label={t('snap_to_track.camera.title')}
@@ -412,22 +450,9 @@ export function MealScanner({
                             </span>
                         )}
                     </button>
-                )}
-
-                {showsError && (
-                    <p
-                        id="snap-photo-error"
-                        role="alert"
-                        className="absolute inset-x-3 bottom-3 flex items-start gap-2.5 rounded-2xl bg-red-950/85 px-3.5 py-3 text-sm leading-snug text-red-50 ring-1 ring-red-400/30 backdrop-blur-md duration-300 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2"
-                    >
-                        <TriangleAlert
-                            className="mt-0.5 size-4 shrink-0 text-red-300"
-                            aria-hidden="true"
-                        />
-                        {error}
-                    </p>
-                )}
-            </div>
+                    {errorAlert}
+                </div>
+            )}
 
             <div
                 className={cn(
@@ -468,16 +493,6 @@ export function MealScanner({
                                 <span>{t('snap_to_track.index.replace')}</span>
                             </button>
                         </div>
-                        {onLabelChange && (
-                            <NutritionLabelPicker
-                                photo={labelPhoto}
-                                onTakePhoto={(trigger) =>
-                                    openCamera(trigger, 'label')
-                                }
-                                onChoosePhoto={() => choosePhoto('label')}
-                                onRemove={() => onLabelChange(null)}
-                            />
-                        )}
                         <button
                             ref={analyzeRef}
                             type="submit"
