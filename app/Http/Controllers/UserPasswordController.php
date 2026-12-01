@@ -38,9 +38,11 @@ final readonly class UserPasswordController
             $request->string('password')->value()
         );
 
-        throw_if($status !== Password::PASSWORD_RESET, ValidationException::withMessages([
-            'email' => [__(is_string($status) ? $status : '')],
-        ]));
+        if ($status !== Password::PASSWORD_RESET) {
+            throw ValidationException::withMessages([
+                'email' => [__(is_string($status) ? $status : '')],
+            ])->redirectTo($request->getRedirectUrl());
+        }
 
         return to_route('login')->with('status', __('passwords.reset'));
     }
