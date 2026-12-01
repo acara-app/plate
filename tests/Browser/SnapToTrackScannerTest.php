@@ -8,10 +8,41 @@ use App\Models\User;
 use App\Models\UserProfile;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Component;
+use Livewire\Features\SupportFileUploads\FileUploadConfiguration;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\Livewire;
 use Tests\Helpers\FakeCamera;
 use Tests\TestCase;
 
 uses(TestCase::class, LazilyRefreshDatabase::class);
+
+it('keeps the public label camera out of reach while its upload is pending', function (bool $retaking): void {
+    Storage::fake(FileUploadConfiguration::disk());
+    Livewire::listen('mount', function (Component $component) use ($retaking): void {
+        if ($component->getName() === 'pages::snap-to-track') {
+            $path = FileUploadConfiguration::storeTemporaryFile(UploadedFile::fake()->image('meal.jpg'), FileUploadConfiguration::disk());
+            $component->photo = TemporaryUploadedFile::createFromLivewire(basename($path));
+            $component->labelPhoto = $retaking ? $component->photo : null;
+        }
+    });
+
+    $camera = $retaking ? 'button[aria-label="Retake label photo"]' : 'button[aria-label="Take label photo"]';
+    $cancel = 'button[aria-label="Cancel label upload"]';
+    $page = visit(route('snap-to-track', absolute: false))->assertVisible($camera);
+    $page->script(<<<'JS'
+        window.labelCamera = document.querySelector('[x-ref="labelCamera"]');
+        Alpine.$data(window.labelCamera).labelUploadState = 'uploading';
+        JS);
+
+    $page->assertVisible($cancel);
+    $page->script('window.labelCamera.focus()');
+    $page->assertScript('document.activeElement === window.labelCamera', false)
+        ->click($cancel)
+        ->assertVisible($camera)
+        ->assertNoJavaScriptErrors();
+})->with(['first capture' => false, 'retake' => true]);
 
 it('gives every photo chosen in the scanner its own analysis request ID', function (): void {
     $user = User::factory()->create(['privacy_version' => config()->string('acara.privacy_policy_version')]);

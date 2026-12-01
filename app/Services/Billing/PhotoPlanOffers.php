@@ -26,6 +26,7 @@ final readonly class PhotoPlanOffers implements OffersSubscriptions
         $offer = clone $product;
 
         if ($plan instanceof PhotoPlan) {
+            $offer->setAttribute('plan', $plan->value);
             $offer->setAttribute('description', __('common.photo_plans.'.$plan->value.'.description'));
             $offer->setAttribute('features', __('common.photo_plans.'.$plan->value.'.features'));
 

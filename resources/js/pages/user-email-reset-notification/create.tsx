@@ -1,7 +1,7 @@
 // Components
 import UserEmailResetNotification from '@/actions/App/Http/Controllers/UserEmailResetNotification';
 import { login } from '@/routes';
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
 
 import InputError from '@/components/input-error';
@@ -14,11 +14,16 @@ import { useTranslation } from 'react-i18next';
 
 export default function ForgotPassword({ status }: { status?: string }) {
     const { t } = useTranslation('auth');
+    const { errors } = usePage().props;
 
     return (
         <AuthLayout
             title={t('password_reset.request_title')}
-            description={t('password_reset.request_description')}
+            description={
+                errors.token
+                    ? t('password_reset.invalid_link')
+                    : t('password_reset.request_description')
+            }
         >
             <Head title={t('password_reset.request_page_title')} />
 

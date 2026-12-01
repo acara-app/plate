@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Contracts\Services\StripeServiceContract;
+use App\Enums\PhotoPlan;
 use App\Http\Controllers\Checkout\CashierShowSubscriptionController;
 use App\Models\AnalysisDraft;
 use App\Models\SubscriptionProduct;
@@ -361,6 +362,37 @@ it('shows guests the paid plans without contacting Stripe', function (): void {
             ->has('products', 1)->where('products.0.id', $starter->id)
             ->where('currentSubscription', null)->where('isGuest', true));
 });
+
+it('uses the explicit pricing plan over an earlier selection', function (PhotoPlan $plan, bool $member): void {
+    $starter = sellPhotoPlans();
+    $pro = sellPhotoPlans(PhotoPlan::SnapPro);
+    [$selected, $previous] = $plan === PhotoPlan::Starter ? [$starter, $pro] : [$pro, $starter];
+    if ($member) {
+        $this->actingAs(User::factory()->create(['stripe_id' => null]));
+    }
+
+    $this->withSession(['checkout.selected_product' => $previous->id])
+        ->get(route('checkout.subscription', ['plan' => $plan->value]))
+        ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+            ->where('selectedProductId', $selected->id)
+            ->where('isGuest', ! $member));
+
+    $this->get(route('checkout.subscription'))
+        ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+            ->where('selectedProductId', $selected->id));
+})->with(PhotoPlan::cases())->with([false, true]);
+
+it('rejects an explicit plan that cannot be purchased even with a saved selection', function (string|array $plan): void {
+    $starter = sellPhotoPlans();
+
+    $this->withSession(['checkout.selected_product' => $starter->id])
+        ->get(route('checkout.subscription', ['plan' => $plan]))
+        ->assertNotFound();
+})->with([
+    'off sale' => ['snap-pro'],
+    'unknown' => ['unknown'],
+    'malformed' => [['starter']],
+]);
 
 it('renders subscription when no subscription items exist', function (): void {
     $user = User::factory()->create(['stripe_id' => 'cus_test123']);

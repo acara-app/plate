@@ -18,7 +18,7 @@ $offers = [
     ...array_map(fn (App\Enums\PhotoPlan $plan): array => [
         'name' => $plan->productName(),
         'price' => number_format($plan->monthlyPriceCents() / 100, 2, '.', ''),
-        'url' => route('checkout.subscription'),
+        'url' => route('checkout.subscription', ['plan' => $plan->value]),
     ], $plans),
 ];
 @endphp
@@ -74,7 +74,7 @@ $offers = [
                         @endforeach
                     </ul>
                     <a
-                        href="{{ route('checkout.subscription') }}"
+                        href="{{ route('checkout.subscription', ['plan' => $plan->value]) }}"
                         data-umami-event="pricing_plan_click"
                         data-umami-event-plan="{{ $plan->value }}"
                         class="mt-8 rounded-full bg-slate-900 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"

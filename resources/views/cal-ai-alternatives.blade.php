@@ -1,18 +1,13 @@
-@use(App\Enums\PhotoPlan)
-
 @php
-$freeScans = config()->integer('acara.snap.free_trial_scans', 2);
-$starter = PhotoPlan::Starter->formattedMonthlyPrice();
-$snapPro = PhotoPlan::SnapPro->formattedMonthlyPrice();
 $faqs = [
-    ['question' => 'What is the best free alternative to Cal AI?', 'answer' => "To try photo calorie counting without paying, Snap to Track gives you {$freeScans} free scans in your browser with no signup, and SnapCalorie's free plan includes 3 AI logs a day in its app."],
+    ['question' => 'What is the best free alternative to Cal AI?', 'answer' => "Try Snap to Track in your browser. {$freeScanOffer} SnapCalorie's free plan includes 3 AI logs a day in its app."],
     ['question' => 'Is MyFitnessPal an alternative to Cal AI?', 'answer' => 'MyFitnessPal bought Cal AI in March 2026, so switching to MyFitnessPal keeps you with the same company. Its photo feature, Meal Scan, is part of Premium.'],
     ['question' => 'Which Cal AI alternative works without downloading an app?', 'answer' => 'Snap to Track runs in your phone or computer browser, so you can scan a meal without installing anything.'],
 ];
 @endphp
 
 @section('title', 'Cal AI Alternatives: 6 Photo Calorie Counters Compared (2026) | Acara Plate')
-@section('meta_description', "Six Cal AI alternatives compared: free photo scans, prices and who each app suits. Snap to Track gives {$freeScans} free scans in your browser, then {$starter} a month.")
+@section('meta_description', "Compare six Cal AI alternatives on free photo scans, prices and who each app suits. Try Snap to Track in your browser. {$monthlyPricing}")
 
 <x-default-layout>
     <x-json-ld.web-page
@@ -26,7 +21,7 @@ $faqs = [
             <h1>Cal AI alternatives</h1>
 
             <p class="lead">
-                The best Cal AI alternative depends on what you want to change. To try photo calorie counting with no app and no card, use <x-snap-link location="cal_ai_alternatives_intro">Snap to Track</x-snap-link>: {{ $freeScans }} free scans in your browser, then {{ $starter }} a month. For a free daily allowance in a native app, SnapCalorie's free plan includes 3 AI logs a day. For careful nutrient data, Cronometer adds photo logging on its paid Gold plan.
+                The best Cal AI alternative depends on what you want to change. To try photo calorie counting in your browser, use <x-snap-link location="cal_ai_alternatives_intro">Snap to Track</x-snap-link>. {{ $freeScanOffer }} {{ $monthlyPricing }} For a free daily allowance in a native app, SnapCalorie's free plan includes 3 AI logs a day. For careful nutrient data, Cronometer adds photo logging on its paid Gold plan.
             </p>
 
             <p>
@@ -52,8 +47,8 @@ $faqs = [
                         <tr>
                             <th scope="row">Snap to Track</th>
                             <td>In your browser and in Acara Health Sync for iPhone and iPad</td>
-                            <td>{{ $freeScans }} free scans in total, no signup or card</td>
-                            <td>Starter {{ $starter }} a month, Snap Pro {{ $snapPro }} a month</td>
+                            <td>{{ $freeScanOffer }}</td>
+                            <td>{{ $monthlyPricing }}</td>
                         </tr>
                         <tr>
                             <th scope="row">SnapCalorie</th>
@@ -91,7 +86,10 @@ $faqs = [
 
             <h2>1. Snap to Track: try it before you install anything</h2>
             <p>
-                Snap to Track estimates calories, protein, carbs, fat and fiber for each food in a meal photo, right in your phone's browser. You get {{ $freeScans }} free scans with no account and no card, and you can save meals to a free food log that also holds water, sleep, activity, weight, blood pressure and glucose. <a href="{{ route('health-sync') }}">Acara Health Sync</a> for iPhone and iPad scans meals into the same log and brings in Apple Health data. Starter costs {{ $starter }} a month and Snap Pro {{ $snapPro }} a month. <a href="{{ route('pricing') }}">See pricing</a>.
+                Snap to Track estimates calories, protein, carbs, fat and fiber for each food in a meal photo, right in your phone's browser. You can save meals to a free food log that also holds water, sleep, activity, weight, blood pressure and glucose. <a href="{{ route('health-sync') }}">Acara Health Sync</a> for iPhone and iPad scans meals into the same log and brings in Apple Health data.
+                @if ($pricingUrl)
+                    {{ $monthlyPricing }} <a href="{{ $pricingUrl }}">See pricing</a>.
+                @endif
             </p>
             <p><strong>Skip it if</strong> you want barcode scanning for packaged food or a native Android app.</p>
 

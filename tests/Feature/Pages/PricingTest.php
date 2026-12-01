@@ -2,26 +2,60 @@
 
 declare(strict_types=1);
 
-use App\Models\SubscriptionProduct;
+use App\Enums\PhotoPlan;
+use Dom\Element;
+use Dom\HTMLDocument;
 
 it('lists the free scans and every plan on sale with its monthly price', function (): void {
     sellPhotoPlans();
-    SubscriptionProduct::factory()->create([
-        'name' => 'Snap Pro',
-        'price' => 9.00,
-        'stripe_price_id' => 'price_snap_pro',
-        'stripe_lookup_key' => 'acara-plate-snap-pro-monthly-v1',
-        'yearly_stripe_lookup_key' => null,
-        'product_group' => 'subscription',
-        'purchasable' => true,
-        'coming_soon' => false,
-    ]);
+    sellPhotoPlans(PhotoPlan::SnapPro);
+
+    $response = $this->get(route('pricing'))
+        ->assertSuccessful()
+        ->assertSee('2 free scans in total')
+        ->assertSeeInOrder(['Starter', 'US$2.99', 'Snap Pro', 'US$9.00']);
+
+    $page = HTMLDocument::createFromString((string) $response->getContent(), LIBXML_NOERROR);
+    $schema = collect($page->querySelectorAll('script[type="application/ld+json"]'))
+        ->map(fn (Element $script): array => json_decode($script->textContent, true, flags: JSON_THROW_ON_ERROR))
+        ->firstWhere('@type', 'SoftwareApplication');
+    $offers = collect($schema['offers'])->pluck('url', 'name');
+
+    expect($offers->get('Free scans'))->toBe(route('snap-to-track'));
+
+    foreach (['starter' => 'Starter', 'snap-pro' => 'Snap Pro'] as $slug => $name) {
+        $url = route('checkout.subscription', ['plan' => $slug]);
+        $link = $page->querySelector("section[aria-labelledby='plan-{$slug}'] a");
+
+        expect($link->textContent)->toBe("Get {$name}");
+        expect($link->getAttribute('href'))->toBe($url);
+        expect($link->getAttribute('data-umami-event-plan'))->toBe($slug);
+        expect($offers->get($name))->toBe($url);
+    }
+});
+
+it('omits an unavailable plan from its checkout links and structured offers', function (array $attributes): void {
+    sellPhotoPlans();
+    sellPhotoPlans(PhotoPlan::SnapPro)->update($attributes);
 
     $this->get(route('pricing'))
         ->assertSuccessful()
-        ->assertSee('2 free scans in total')
-        ->assertSeeInOrder(['Starter', 'US$2.99', 'Snap Pro', 'US$9.00'])
-        ->assertSee(route('checkout.subscription'));
+        ->assertSeeText('Get Starter')
+        ->assertDontSeeText('Get Snap Pro')
+        ->assertDontSee('"name":"Snap Pro"', false);
+})->with([
+    'coming soon' => [['coming_soon' => true]],
+    'off sale' => [['purchasable' => false]],
+    'missing Stripe price' => [['stripe_price_id' => null]],
+    'blank Stripe price' => [['stripe_price_id' => " \t "]],
+    'incorrect monthly price' => [['price' => 7.99]],
+    'incorrect lookup key' => [['stripe_lookup_key' => 'legacy-snap-pro']],
+]);
+
+it('is not found when all configured plans are coming soon', function (): void {
+    sellPhotoPlans()->update(['coming_soon' => true]);
+
+    $this->get(route('pricing'))->assertNotFound();
 });
 
 it('is not found when no plan is on sale', function (): void {
