@@ -3,7 +3,7 @@ import { PaymentConfirmation } from '@/components/billing/payment-confirmation';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
-import { support, login, snapToTrack } from '@/routes';
+import { support, login, pricing, snapToTrack } from '@/routes';
 import billing from '@/routes/billing';
 import checkout from '@/routes/checkout';
 import { BreadcrumbItem } from '@/types';
@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 
 interface BillingProduct {
     id: number;
+    plan: string;
     name: string;
     description: string;
     features: string[];
@@ -49,6 +50,7 @@ interface PendingMeal {
 
 interface Props {
     isGuest: boolean;
+    fromPricing: boolean;
     paymentPending: boolean;
     checkoutCancelled: boolean;
     emailVerified: boolean;
@@ -79,6 +81,7 @@ const getBreadcrumbs = (t: (key: string) => string): BreadcrumbItem[] => [
 export default function CashierSubscription({
     products,
     isGuest,
+    fromPricing,
     paymentPending,
     checkoutCancelled,
     emailVerified,
@@ -100,9 +103,13 @@ export default function CashierSubscription({
 
     const Layout = isGuest ? GuestPricingLayout : AppLayout;
     const selectedPlan =
-        isGuest || paymentPending || planActive || currentSubscription
+        (isGuest && !fromPricing) ||
+        paymentPending ||
+        planActive ||
+        currentSubscription
             ? undefined
             : products.find((product) => product.id === selectedProductId);
+    const comparisonProducts = fromPricing && selectedPlan ? [] : products;
 
     useEffect(() => {
         if (continueToMeal && meal?.save_url) {
@@ -110,36 +117,35 @@ export default function CashierSubscription({
         }
     }, [continueToMeal, meal?.save_url]);
 
-    function handleSubscribe(productId: number) {
+    function handleSubscribe(product: BillingProduct) {
         if (isSubscribing) {
             return;
         }
 
         setCheckoutError(null);
+        const selection = {
+            product_id: product.id,
+            ...(fromPricing && { placement: 'pricing' }),
+        };
         window.umami?.track('pricing_checkout_click', {
+            ...selection,
             audience: isGuest ? 'guest' : 'member',
-            product_id: productId,
+            plan: product.plan,
             interval: 'monthly',
         });
         setIsSubscribing(true);
-        router.post(
-            checkout.subscription.store(),
-            {
-                product_id: productId,
+        router.post(checkout.subscription.store(), selection, {
+            preserveScroll: 'errors',
+            onError(errors) {
+                setCheckoutError({
+                    productId: product.id,
+                    message: errors.checkout ?? Object.values(errors)[0],
+                });
             },
-            {
-                preserveScroll: 'errors',
-                onError(errors) {
-                    setCheckoutError({
-                        productId,
-                        message: errors.checkout ?? Object.values(errors)[0],
-                    });
-                },
-                onFinish() {
-                    setIsSubscribing(false);
-                },
+            onFinish() {
+                setIsSubscribing(false);
             },
-        );
+        });
     }
 
     return (
@@ -216,7 +222,7 @@ export default function CashierSubscription({
                                 })}
                             </p>
                             <Button
-                                onClick={() => handleSubscribe(selectedPlan.id)}
+                                onClick={() => handleSubscribe(selectedPlan)}
                                 disabled={isSubscribing}
                                 className={`${planButton} sm:w-auto`}
                             >
@@ -224,6 +230,22 @@ export default function CashierSubscription({
                                     ? t('checkout_subscription.processing')
                                     : t('photo_plans.checkout.pay')}
                             </Button>
+                            {fromPricing && (
+                                <a
+                                    href={pricing.url()}
+                                    className="block text-sm underline"
+                                >
+                                    {t('user_menu.pricing')}
+                                </a>
+                            )}
+                            {fromPricing &&
+                                checkoutError?.productId ===
+                                    selectedPlan.id && (
+                                    <InputError
+                                        role="alert"
+                                        message={checkoutError.message}
+                                    />
+                                )}
                             {meal?.save_url &&
                                 (emailVerified ? (
                                     <Link
@@ -409,7 +431,7 @@ export default function CashierSubscription({
                             products.length > 2 && 'md:grid-cols-3',
                         )}
                     >
-                        {products.map((product) => (
+                        {comparisonProducts.map((product) => (
                             <div
                                 key={product.id}
                                 className={clsx(
@@ -503,9 +525,7 @@ export default function CashierSubscription({
                                             <>
                                                 <Button
                                                     onClick={() =>
-                                                        handleSubscribe(
-                                                            product.id,
-                                                        )
+                                                        handleSubscribe(product)
                                                     }
                                                     disabled={
                                                         isSubscribing ||

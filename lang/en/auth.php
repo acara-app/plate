@@ -99,6 +99,7 @@ return [
         'reset_page_title' => 'Create New Password | Acara Plate',
         'request_title' => 'Forgot password',
         'request_description' => 'Enter your email to receive a password reset link',
+        'invalid_link' => 'This password reset link is invalid. Enter your email to request a new link.',
         'email' => 'Email address',
         'email_placeholder' => 'email@example.com',
         'submit' => 'Email password reset link',

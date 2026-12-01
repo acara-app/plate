@@ -41,6 +41,7 @@ final class PhotoPlanCatalog
 
         if (! array_key_exists($key, $this->products)) {
             $this->products[$key] = SubscriptionProduct::query()->where('purchasable', true)
+                ->where('coming_soon', false)
                 ->where(function (Builder $catalog): void {
                     foreach (PhotoPlan::cases() as $plan) {
                         $catalog->orWhere(fn (Builder $query): Builder => $query->where('name', $plan->productName())
@@ -48,7 +49,9 @@ final class PhotoPlanCatalog
                     }
                 })
                 ->when($name !== null, fn (Builder $query): Builder => $query->where('name', $name))
-                ->whereNotNull('stripe_price_id')->where('stripe_price_id', '!=', '')->orderBy('price')->first();
+                ->whereNotNull('stripe_price_id')
+                ->orderBy('price')->orderBy('id')
+                ->cursor()->first(fn (SubscriptionProduct $product): bool => filled($product->stripe_price_id));
         }
 
         return $this->products[$key];

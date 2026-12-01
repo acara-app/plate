@@ -26,30 +26,30 @@ final readonly class CashierSubscriptionController
 
     public function __invoke(CreateSubscriptionRequest $request): RedirectResponse|Response
     {
-        $product = SubscriptionProduct::query()->findOrFail($request->integer('product_id'));
+        $product = SubscriptionProduct::query()->find($request->integer('product_id'));
         $user = $request->user();
-        $available = $product->price > 0 && resolve(OffersSubscriptions::class)->available($product);
+        $available = $product instanceof SubscriptionProduct && $product->price > 0 && resolve(OffersSubscriptions::class)->available($product);
 
-        if ($user === null && (! $available || ! $product->purchasable || $product->coming_soon || blank($product->stripe_price_id))) {
-            throw ValidationException::withMessages(['product_id' => __('common.checkout_subscription.photo_plan.unavailable')]);
+        if (! $available || ($user === null && (! $product->purchasable || $product->coming_soon || blank($product->stripe_price_id)))) {
+            throw ValidationException::withMessages(['product_id' => __('common.checkout_subscription.photo_plan.unavailable')])
+                ->redirectTo(route('checkout.subscription'));
         }
 
-        abort_unless($available, 422, 'This plan is no longer offered.');
-
+        $request->session()->put('checkout.selected_product', $product->id);
         $attempt = (string) Str::uuid();
         $checkout = ['plan' => SnapFunnel::plan($product->name), 'interval' => 'monthly'];
-        $this->funnel->record(SnapFunnelStage::CheckoutClicked, $attempt, $checkout);
 
         try {
-            if ($user === null) {
-                $guestId = PhotoAnalysisContext::guestId($request) ?? $request->session()->get('snap_to_track.analysis_guest_id');
-                if (! is_string($guestId)) {
-                    $guestId = (string) Str::uuid();
-                    $request->session()->put('snap_to_track.analysis_guest_id', $guestId);
-                }
+            $guestId = $user === null ? $this->guestId($request) : null;
+            $freeScansUsed = $guestId === null ? null : resolve(ManagesPhotoAnalyses::class)->entitlement(null, $guestId)->freeScansUsed();
 
-                $freeScansUsed = resolve(ManagesPhotoAnalyses::class)->entitlement(null, $guestId)->freeScansUsed();
+            if ($request->input('placement') === 'pricing') {
+                $checkout['placement'] = 'pricing';
+                $this->funnel->recordOffer("pricing:{$product->id}", 'pricing', $product->name, $freeScansUsed, clicked: true);
+            }
+            $this->funnel->record(SnapFunnelStage::CheckoutClicked, $attempt, $checkout);
 
+            if ($guestId !== null) {
                 return Inertia::location($this->guestCheckout->handle($guestId, 'pricing', $freeScansUsed, $product));
             }
 
@@ -112,8 +112,9 @@ final readonly class CashierSubscriptionController
         } catch (Exception $exception) {
             report($exception);
             $this->funnel->record(SnapFunnelStage::CheckoutFailed, $attempt, ['reason' => 'error']);
+            $parameters = isset($checkout['placement']) ? ['plan' => $checkout['plan']] : [];
             if ($user === null) {
-                return to_route('checkout.subscription')->withErrors(['checkout' => __('common.checkout_subscription.photo_plan.checkout_error')]);
+                return to_route('checkout.subscription', $parameters)->withErrors(['checkout' => __('common.checkout_subscription.photo_plan.checkout_error')]);
             }
 
             Inertia::flash('toast', [
@@ -121,7 +122,18 @@ final readonly class CashierSubscriptionController
                 'message' => 'Failed to initiate subscription. Please try again.',
             ]);
 
-            return to_route('checkout.subscription');
+            return to_route('checkout.subscription', $parameters);
         }
+    }
+
+    private function guestId(CreateSubscriptionRequest $request): string
+    {
+        $guestId = PhotoAnalysisContext::guestId($request) ?? $request->session()->get('snap_to_track.analysis_guest_id');
+        if (! is_string($guestId)) {
+            $guestId = (string) Str::uuid();
+            $request->session()->put('snap_to_track.analysis_guest_id', $guestId);
+        }
+
+        return $guestId;
     }
 }

@@ -10,6 +10,7 @@ use App\Data\Billing\PhotoEntitlement;
 use App\Data\Billing\PhotoModel;
 use App\Data\Billing\PhotoOffer;
 use App\Data\FoodAnalysisData;
+use App\Enums\PhotoPlan;
 use App\Enums\SnapFunnelStage;
 use App\Jobs\ProcessPhotoAnalysis;
 use App\Models\AnalysisDraft;
@@ -244,6 +245,37 @@ it('lets a guest buy Starter from the result and activate it from the emailed li
         ])
         ->and($report['payments'])->toMatchArray(['live' => 1, 'attributed' => 1])
         ->and(SnapAnalyticsEvent::query()->whereIn('name', [SnapFunnelStage::UpgradeClicked->value, SnapFunnelStage::CheckoutStarted->value])->pluck('properties')->pluck('free_scans_used')->all())->toBe([2, 2]);
+});
+
+it('attributes a guest payment to the pricing offer only after Stripe confirms the invoice', function (): void {
+    Notification::fake();
+    $pro = sellPhotoPlans(PhotoPlan::SnapPro);
+    $checkout = FakeGuestCheckout::install();
+    $pricing = $this->get(route('pricing', ['utm_source' => 'newsletter']))->assertOk();
+    $this->withCookie('photo_guest', $pricing->getCookie('photo_guest')->getValue());
+
+    $this->get(route('checkout.subscription', ['plan' => 'snap-pro']))->assertOk();
+    $this->post(route('checkout.subscription.store'), ['product_id' => $pro->id, 'placement' => 'pricing'])
+        ->assertRedirect('https://checkout.stripe.com/c/pay/cs_test_guest_1');
+    $session = $checkout->sessions[0];
+    $this->get($session['success_url'])->assertOk();
+
+    $journey = SnapJourney::query()->sole();
+    expect($journey->acquisition_source)->toBe('newsletter')
+        ->and($session['price'])->toBe($pro->stripe_price_id)
+        ->and($session['metadata'])->toMatchArray(['product_name' => 'Snap Pro', 'snap_journey' => $journey->id]);
+    $this->assertDatabaseMissing('snap_analytics_events', ['name' => SnapFunnelStage::FirstPayment->value]);
+    foreach ([SnapFunnelStage::OfferViewed, SnapFunnelStage::UpgradeClicked, SnapFunnelStage::CheckoutClicked, SnapFunnelStage::CheckoutStarted] as $stage) {
+        expect($journey->events()->where('name', $stage->value)->sole()->properties)
+            ->toMatchArray(['plan' => 'snap-pro', 'placement' => 'pricing']);
+    }
+
+    $invoice = paidGuestPurchaseWebhook($session['metadata']);
+    $invoice['data']['object']['amount_paid'] = 900;
+    sendSignedStripeWebhook($invoice)->assertSuccessful();
+
+    expect($journey->events()->where('name', SnapFunnelStage::FirstPayment->value)->sole()->properties)
+        ->toMatchArray(['plan' => 'snap-pro', 'amount' => 900]);
 });
 
 it('shows an abandoned guest checkout from the limit wall without inventing a payment', function (): void {

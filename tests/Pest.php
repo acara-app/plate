@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Contracts\Billing\OffersSubscriptions;
+use App\Enums\PhotoPlan;
 use App\Models\SubscriptionProduct;
 use App\Services\Billing\PhotoPlanCatalog;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -64,15 +65,15 @@ function enableBilling(): void
     app()->forgetInstance(PhotoPlanCatalog::class);
 }
 
-function sellPhotoPlans(): SubscriptionProduct
+function sellPhotoPlans(PhotoPlan $plan = PhotoPlan::Starter): SubscriptionProduct
 {
     enableBilling();
 
     return SubscriptionProduct::factory()->create([
-        'name' => 'Starter',
-        'price' => 2.99,
-        'stripe_price_id' => 'price_starter',
-        'stripe_lookup_key' => 'acara-plate-starter-monthly-v1',
+        'name' => $plan->productName(),
+        'price' => $plan->monthlyPriceCents() / 100,
+        'stripe_price_id' => 'price_'.str_replace('-', '_', $plan->value),
+        'stripe_lookup_key' => $plan->lookupKey(),
         'yearly_stripe_lookup_key' => null,
         'product_group' => 'subscription',
         'purchasable' => true,

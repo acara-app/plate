@@ -99,6 +99,7 @@ return [
         'reset_page_title' => 'Créez un nouveau mot de passe | Acara Plate',
         'request_title' => 'Réinitialiser le mot de passe',
         'request_description' => 'Entrez votre adresse e-mail pour recevoir un lien de réinitialisation',
+        'invalid_link' => 'Ce lien de réinitialisation est invalide. Saisissez votre adresse e-mail pour recevoir un nouveau lien.',
         'email' => 'Adresse e-mail',
         'email_placeholder' => 'email@example.com',
         'submit' => 'Envoyer le lien de réinitialisation',
