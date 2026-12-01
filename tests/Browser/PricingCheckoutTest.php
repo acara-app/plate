@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\PhotoPlan;
+use App\Services\Billing\PhotoPlanCatalog;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\Helpers\FakeGuestCheckout;
 use Tests\TestCase;
@@ -42,3 +43,28 @@ it('submits the plan a guest chose on the public pricing page', function (PhotoP
         ->and($checkout->sessions[0]['price'])->toBe($selected->stripe_price_id)
         ->and($checkout->sessions[0]['metadata']['product_name'])->toBe($selected->name);
 })->with(PhotoPlan::cases());
+
+it('lets a guest choose another plan if their pricing offer is withdrawn before payment', function (bool $deleted): void {
+    sellPhotoPlans();
+    $pro = sellPhotoPlans(PhotoPlan::SnapPro);
+    $checkout = FakeGuestCheckout::install();
+    $page = visit(route('pricing', absolute: false))
+        ->click('Get Snap Pro')
+        ->assertSeeIn('#selected-plan-heading', 'Continue with Snap Pro');
+
+    if ($deleted) {
+        $pro->delete();
+    } else {
+        $pro->update(['purchasable' => false]);
+    }
+    app()->forgetInstance(PhotoPlanCatalog::class);
+
+    $page->click('[aria-labelledby="selected-plan-heading"] button')
+        ->assertSee(__('common.checkout_subscription.photo_plan.unavailable'))
+        ->assertQueryStringMissing('plan')
+        ->assertSee('Starter')
+        ->assertDontSee('Snap Pro')
+        ->assertNoJavaScriptErrors();
+
+    expect($checkout->sessions)->toBeEmpty();
+})->with(['off sale' => false, 'removed from the catalog' => true]);

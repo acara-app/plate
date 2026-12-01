@@ -15,7 +15,7 @@ final class CreateSubscriptionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'product_id' => ['bail', 'required', 'integer', 'exists:subscription_products,id'],
+            'product_id' => ['bail', 'required', 'integer'],
             'billing_interval' => ['sometimes', 'in:monthly'],
         ];
     }

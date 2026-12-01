@@ -26,15 +26,14 @@ final readonly class CashierSubscriptionController
 
     public function __invoke(CreateSubscriptionRequest $request): RedirectResponse|Response
     {
-        $product = SubscriptionProduct::query()->findOrFail($request->integer('product_id'));
+        $product = SubscriptionProduct::query()->find($request->integer('product_id'));
         $user = $request->user();
-        $available = $product->price > 0 && resolve(OffersSubscriptions::class)->available($product);
+        $available = $product instanceof SubscriptionProduct && $product->price > 0 && resolve(OffersSubscriptions::class)->available($product);
 
-        if ($user === null && (! $available || ! $product->purchasable || $product->coming_soon || blank($product->stripe_price_id))) {
-            throw ValidationException::withMessages(['product_id' => __('common.checkout_subscription.photo_plan.unavailable')]);
+        if (! $available || ($user === null && (! $product->purchasable || $product->coming_soon || blank($product->stripe_price_id)))) {
+            throw ValidationException::withMessages(['product_id' => __('common.checkout_subscription.photo_plan.unavailable')])
+                ->redirectTo(route('checkout.subscription'));
         }
-
-        abort_unless($available, 422, 'This plan is no longer offered.');
 
         $request->session()->put('checkout.selected_product', $product->id);
         $attempt = (string) Str::uuid();
