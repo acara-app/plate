@@ -1,11 +1,6 @@
-@use(App\Enums\PhotoPlan)
-
 @php
-$freeScans = config()->integer('acara.snap.free_trial_scans', 2);
-$starter = PhotoPlan::Starter->formattedMonthlyPrice();
-$snapPro = PhotoPlan::SnapPro->formattedMonthlyPrice();
 $faqs = [
-    ['question' => 'Is Snap to Track free?', 'answer' => "You get {$freeScans} free scans in total, with no signup and no card. After that, Starter costs {$starter} a month and Snap Pro costs {$snapPro} a month."],
+    ['question' => 'Is Snap to Track free?', 'answer' => "{$freeScanOffer} {$monthlyPricing}"],
     ['question' => 'Does Cal AI have a free version?', 'answer' => 'Cal AI is free to download, but its App Store listing says food scanning analysis results require a subscription. Cal AI offers a free trial when you subscribe.'],
     ['question' => 'Can I use Snap to Track on Android?', 'answer' => 'Yes. Snap to Track runs in Chrome or any modern phone browser, and you can add it to your home screen like an app.'],
     ['question' => 'Is there a Snap to Track app for iPhone?', 'answer' => 'Yes. Acara Health Sync for iPhone and iPad scans meals into the same food log as the web app and brings in your Apple Health data.'],
@@ -14,7 +9,7 @@ $faqs = [
 @endphp
 
 @section('title', 'Snap to Track vs Cal AI: Price, Free Scans and Features | Acara Plate')
-@section('meta_description', "Snap to Track vs Cal AI compared: free scans without signup, {$starter} a month vs a subscription for scan results, where each app runs, and which one fits you.")
+@section('meta_description', "Compare Snap to Track and Cal AI on meal photo scans, prices and platforms. With Snap to Track, you can try a scan without signing up. {$monthlyPricing}")
 
 <x-default-layout>
     <x-json-ld.web-page
@@ -28,7 +23,7 @@ $faqs = [
             <h1>Snap to Track vs Cal AI</h1>
 
             <p class="lead">
-                Pick <x-snap-link location="vs_cal_ai_intro">Snap to Track</x-snap-link> if you want to see a photo calorie estimate before you pay: it runs in your phone's browser with {{ $freeScans }} free scans, no signup and no card, and paid plans start at {{ $starter }} a month. Pick Cal AI if you want a native iPhone or Android app with barcode scanning, and you're happy to subscribe, because Cal AI's food scan results require a subscription.
+                Pick <x-snap-link location="vs_cal_ai_intro">Snap to Track</x-snap-link> if you want a photo calorie estimate in your phone's browser. {{ $freeScanOffer }} {{ $monthlyPricing }} Pick Cal AI if you want a native iPhone or Android app with barcode scanning, and you're happy to subscribe, because Cal AI's food scan results require a subscription.
             </p>
 
             <p class="text-sm">
@@ -47,12 +42,17 @@ $faqs = [
                 <tbody>
                     <tr>
                         <th scope="row">Try it free</th>
-                        <td>{{ $freeScans }} free scans in total, with no account and no card</td>
+                        <td>{{ $freeScanOffer }}</td>
                         <td>Free download. Food scan results require a subscription, with a free trial when you subscribe</td>
                     </tr>
                     <tr>
                         <th scope="row">Price</th>
-                        <td>Starter {{ $starter }}/month, Snap Pro {{ $snapPro }}/month, billed monthly. <a href="{{ route('pricing') }}">See pricing</a></td>
+                        <td>
+                            {{ $monthlyPricing }}
+                            @if ($pricingUrl)
+                                <a href="{{ $pricingUrl }}">See pricing</a>
+                            @endif
+                        </td>
                         <td>"Unlimited" plans sold in the app. The US App Store listed them from $2.99 to $29.99 without billing periods; the app shows your price</td>
                     </tr>
                     <tr>
@@ -105,7 +105,9 @@ $faqs = [
             <ul>
                 <li>You want to try photo calorie counting right now, in your browser, without downloading anything or creating an account.</li>
                 <li>You want to see your result before you pay anything.</li>
-                <li>You want a simple monthly price you can see before you sign up: {{ $starter }} a month, with no overage charges.</li>
+                @if ($pricingUrl)
+                    <li>You want monthly billing with no overage charges.</li>
+                @endif
                 <li>You want meals in the same log as your sleep, water, weight and glucose, with Apple Health data from <a href="{{ route('health-sync') }}">Acara Health Sync</a>.</li>
                 <li>You want open-source software you could run yourself.</li>
             </ul>
