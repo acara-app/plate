@@ -71,8 +71,6 @@ interface SnapUploader {
     sendPhoto(input: HTMLInputElement): void;
     sendFile(picked: File | undefined): Promise<void>;
     receivePhoto(picked: { photo?: File; target?: SnapPhotoTarget }): void;
-    pickLabel(): void;
-    sendLabel(input: HTMLInputElement): void;
     sendLabelFile(picked: File | undefined): Promise<void>;
     cancelLabel(): void;
     settleLabel(failed: boolean): void;
@@ -260,16 +258,6 @@ export function snapUploader(
             } else {
                 void this.sendFile(picked.photo);
             }
-        },
-
-        pickLabel() {
-            this.$refs.labelUpload?.click();
-        },
-
-        sendLabel(input) {
-            const picked = input.files?.[0];
-            input.value = '';
-            void this.sendLabelFile(picked);
         },
 
         async sendLabelFile(picked) {
