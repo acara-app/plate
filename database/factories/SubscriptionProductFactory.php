@@ -44,7 +44,7 @@ final class SubscriptionProductFactory extends Factory
                 fake()->sentence(3),
                 fake()->sentence(3),
             ]),
-            'coming_soon' => fake()->boolean(10),
+            'coming_soon' => false,
         ];
     }
 

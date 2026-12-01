@@ -69,8 +69,18 @@ final readonly class CashierShowSubscriptionController
 
         $offers = resolve(OffersSubscriptions::class);
         $availableProducts = $products->where('price', '>', 0)->filter($offers->available(...))->map($offers->present(...))->values();
-
+        $fromPricing = $request->routeIs('checkout.subscription') && $request->query->has('plan');
         $allowance = resolve(ManagesPhotoAnalyses::class)->entitlement($user, PhotoAnalysisContext::guestId($request));
+
+        if ($fromPricing) {
+            $slug = $request->query('plan');
+            $product = is_string($slug) && $slug !== '' ? $availableProducts->firstWhere('plan', $slug) : null;
+            abort_unless($product instanceof SubscriptionProduct, 404);
+
+            $request->session()->put('checkout.selected_product', $product->id);
+            $this->funnel->recordOffer("pricing:{$product->id}", 'pricing', $product->name, $allowance->freeScansUsed());
+        }
+
         $returningFromCheckout = $request->routeIs('checkout.success');
         $checkoutAttempt = $request->session()->get('checkout.started');
         $checkoutAttempt = is_string($checkoutAttempt) ? $checkoutAttempt : 'unknown';
@@ -101,6 +111,7 @@ final readonly class CashierShowSubscriptionController
 
         return Inertia::render('checkout/show-subscription-product', [
             'products' => $availableProducts,
+            'fromPricing' => $fromPricing,
             'isGuest' => $user === null,
             'paymentPending' => $paymentPending,
             'checkoutCancelled' => $checkoutCancelled,
