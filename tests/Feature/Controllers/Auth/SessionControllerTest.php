@@ -88,10 +88,10 @@ it('redirects to two-factor challenge when enabled', function (): void {
     $this->assertGuest();
 });
 
-it('fails with invalid credentials', function (): void {
+it('fails with invalid credentials', function (?string $storedPassword): void {
     User::factory()->create([
         'email' => 'test@example.com',
-        'password' => Hash::make('password'),
+        'password' => $storedPassword,
     ]);
 
     $response = $this->fromRoute('login')
@@ -104,7 +104,10 @@ it('fails with invalid credentials', function (): void {
         ->assertSessionHasErrors('email');
 
     $this->assertGuest();
-});
+})->with([
+    'account with a password' => ['password'],
+    'passwordless account' => [null],
+]);
 
 it('requires email', function (): void {
     $response = $this->fromRoute('login')

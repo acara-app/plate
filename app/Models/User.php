@@ -84,6 +84,11 @@ final class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     protected $guarded = [];
 
+    public function getAuthPassword(): string
+    {
+        return $this->password ?? '';
+    }
+
     /**
      * @return Builder<self>
      */

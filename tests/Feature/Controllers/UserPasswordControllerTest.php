@@ -23,18 +23,18 @@ it('renders reset password page', function (): void {
             ->has('token'));
 });
 
-it('may reset password', function (): void {
+it('may reset password', function (string $email): void {
     Event::fake([PasswordReset::class]);
 
     $user = User::factory()->create([
-        'email' => 'test@example.com',
+        'email' => $email,
     ]);
 
     $token = Password::createToken($user);
 
     $response = $this->fromRoute('password.reset', ['token' => $token])
         ->post(route('password.store'), [
-            'email' => 'test@example.com',
+            'email' => $email,
             'password' => 'new-password',
             'password_confirmation' => 'new-password',
             'token' => $token,
@@ -46,7 +46,10 @@ it('may reset password', function (): void {
     expect(Hash::check('new-password', $user->refresh()->password))->toBeTrue();
 
     Event::assertDispatched(PasswordReset::class);
-});
+})->with([
+    'typical address' => 'test@example.com',
+    'legacy 255-byte address' => 'reader@'.implode('.', array_fill(0, 4, str_repeat('a', 60))).'.test',
+]);
 
 it('fails with invalid token', function (): void {
     $user = User::factory()->create([
