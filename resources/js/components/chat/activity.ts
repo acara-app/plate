@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import type {
     ApprovalCardData,
     ProviderToolData,
@@ -9,10 +10,7 @@ import { providerToolData, reasoningData, toolCallData } from './stream-parts';
 
 type Part = UIMessage['parts'][number];
 
-export type Translate = (
-    key: string,
-    options?: Record<string, unknown>,
-) => string;
+export type Translate = TFunction;
 
 export type StepStatus =
     'running' | 'done' | 'failed' | 'stopped' | 'awaiting' | 'declined';

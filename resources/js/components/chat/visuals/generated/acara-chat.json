@@ -58,43 +58,27 @@
                 "type": "object",
                 "properties": {
                     "title": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     },
                     "subtitle": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     },
                     "icon": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     },
                     "tint": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     }
                 },
@@ -352,13 +336,9 @@
                 "type": "object",
                 "properties": {
                     "title": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     },
                     "message": {
@@ -406,33 +386,21 @@
                         "pattern": "\\S"
                     },
                     "value": {
-                        "anyOf": [
-                            {
-                                "type": "number"
-                            },
-                            {
-                                "type": "string"
-                            }
+                        "type": [
+                            "number",
+                            "string"
                         ]
                     },
                     "unit": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     },
                     "detail": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     },
                     "trend": {
@@ -451,23 +419,15 @@
                         ]
                     },
                     "icon": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     },
                     "tint": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     },
                     "data": {
@@ -476,13 +436,9 @@
                                 "maxItems": 366,
                                 "type": "array",
                                 "items": {
-                                    "anyOf": [
-                                        {
-                                            "type": "number"
-                                        },
-                                        {
-                                            "type": "null"
-                                        }
+                                    "type": [
+                                        "number",
+                                        "null"
                                     ]
                                 }
                             },
@@ -534,13 +490,9 @@
                         "exclusiveMinimum": 0
                     },
                     "unit": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     },
                     "style": {
@@ -582,13 +534,9 @@
                 "type": "object",
                 "properties": {
                     "title": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     }
                 },
@@ -611,43 +559,27 @@
                         "pattern": "\\S"
                     },
                     "subtitle": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     },
                     "icon": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     },
                     "tint": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     },
                     "trailing": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     }
                 },
@@ -683,23 +615,15 @@
                                     "pattern": "\\S"
                                 },
                                 "detail": {
-                                    "anyOf": [
-                                        {
-                                            "type": "string"
-                                        },
-                                        {
-                                            "type": "null"
-                                        }
+                                    "type": [
+                                        "string",
+                                        "null"
                                     ]
                                 },
                                 "duration": {
-                                    "anyOf": [
-                                        {
-                                            "type": "string"
-                                        },
-                                        {
-                                            "type": "null"
-                                        }
+                                    "type": [
+                                        "string",
+                                        "null"
                                     ]
                                 }
                             },
@@ -761,13 +685,9 @@
                                     "maxItems": 3,
                                     "type": "array",
                                     "items": {
-                                        "anyOf": [
-                                            {
-                                                "type": "number"
-                                            },
-                                            {
-                                                "type": "string"
-                                            }
+                                        "type": [
+                                            "number",
+                                            "string"
                                         ]
                                     }
                                 }
@@ -843,16 +763,10 @@
                                 "type": "string"
                             },
                             "additionalProperties": {
-                                "anyOf": [
-                                    {
-                                        "type": "string"
-                                    },
-                                    {
-                                        "type": "number"
-                                    },
-                                    {
-                                        "type": "null"
-                                    }
+                                "type": [
+                                    "string",
+                                    "number",
+                                    "null"
                                 ]
                             }
                         }
@@ -870,13 +784,9 @@
                         "pattern": "\\S"
                     },
                     "goal": {
-                        "anyOf": [
-                            {
-                                "type": "number"
-                            },
-                            {
-                                "type": "null"
-                            }
+                        "type": [
+                            "number",
+                            "null"
                         ]
                     },
                     "range": {
@@ -903,23 +813,15 @@
                         ]
                     },
                     "dayBoundary": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     },
                     "tint": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     }
                 },
@@ -985,16 +887,10 @@
                                 "type": "string"
                             },
                             "additionalProperties": {
-                                "anyOf": [
-                                    {
-                                        "type": "string"
-                                    },
-                                    {
-                                        "type": "number"
-                                    },
-                                    {
-                                        "type": "null"
-                                    }
+                                "type": [
+                                    "string",
+                                    "number",
+                                    "null"
                                 ]
                             }
                         }
@@ -1012,13 +908,9 @@
                         "pattern": "\\S"
                     },
                     "goal": {
-                        "anyOf": [
-                            {
-                                "type": "number"
-                            },
-                            {
-                                "type": "null"
-                            }
+                        "type": [
+                            "number",
+                            "null"
                         ]
                     },
                     "range": {
@@ -1045,23 +937,15 @@
                         ]
                     },
                     "dayBoundary": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     },
                     "tint": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     }
                 },
@@ -1181,13 +1065,9 @@
                         "pattern": "\\S"
                     },
                     "detail": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     }
                 },
@@ -1451,6 +1331,7 @@
                                                     "properties": {
                                                         "url": {
                                                             "type": "string",
+                                                            "format": "starts_with",
                                                             "pattern": "^https:\\/\\/.*"
                                                         }
                                                     },
@@ -1559,6 +1440,7 @@
                 "properties": {
                     "url": {
                         "type": "string",
+                        "format": "starts_with",
                         "pattern": "^https:\\/\\/.*"
                     }
                 },
@@ -1578,6 +1460,7 @@
                 "properties": {
                     "statePath": {
                         "type": "string",
+                        "format": "starts_with",
                         "pattern": "^\\/ui\\/.*"
                     },
                     "value": {}
@@ -1599,6 +1482,7 @@
                 "properties": {
                     "statePath": {
                         "type": "string",
+                        "format": "starts_with",
                         "pattern": "^\\/ui\\/.*"
                     },
                     "value": {},
@@ -1606,6 +1490,7 @@
                         "anyOf": [
                             {
                                 "type": "string",
+                                "format": "starts_with",
                                 "pattern": "^\\/ui\\/.*"
                             },
                             {
@@ -1631,6 +1516,7 @@
                 "properties": {
                     "statePath": {
                         "type": "string",
+                        "format": "starts_with",
                         "pattern": "^\\/ui\\/.*"
                     },
                     "index": {

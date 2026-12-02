@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import AppLogoIcon from '@/components/app-logo-icon';
 import CaffeineIntakeCalculator from '@/components/caffeine-intake-calculator';
 import useSharedProps from '@/hooks/use-shared-props';
@@ -250,7 +251,7 @@ interface FaqItem {
     answer: string;
 }
 
-type Translate = (key: string, options?: Record<string, unknown>) => string;
+type Translate = TFunction;
 
 function createStructuredDataSchema(
     seo: CaffeineCalculatorPageProps['seo'],
