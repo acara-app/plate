@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { convertGlucoseValue } from '@/lib/utils';
 import {
     FoodBreakdownItem,
@@ -16,7 +17,7 @@ import {
     type LucideIcon,
 } from 'lucide-react';
 
-type TranslateFn = (key: string, options?: Record<string, unknown>) => string;
+type TranslateFn = TFunction;
 
 export interface HealthEntryTypeConfig {
     key: LogTypeValue;

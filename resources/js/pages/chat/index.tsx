@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import AdminPageWrap from '@/components/sections/admin-page-wrap';
 import {
     AlertDialog,
@@ -66,10 +67,7 @@ const getBreadcrumbs = (t: (key: string) => string): BreadcrumbItem[] => [
     },
 ];
 
-function formatRelativeTime(
-    dateString: string,
-    t: (key: string, options?: Record<string, unknown>) => string,
-): string {
+function formatRelativeTime(dateString: string, t: TFunction): string {
     const date = new Date(dateString);
     const now = new Date();
     const diffMs = now.getTime() - date.getTime();
