@@ -20,26 +20,43 @@ use Tests\Helpers\TestJsonSchema;
 
 covers(AgentRunner::class, MealPlanSpecialist::class, NutritionSpecialist::class);
 
+$analysisReports = [
+    ['ai-analyzer', '# Combined Health Review'],
+    ['emergency-card', '# Emergency Wallet Card'],
+    ['family-health-analyzer', '# Family History for a Primary Care Visit'],
+    ['fitness-analyzer', '# Running Progress Review'],
+    ['goal-analyzer', '# Walking Goal Check-In'],
+    ['health-trend-analyzer', '# Blood Pressure Trend Review'],
+    ['mental-health-analyzer', '# Mood and Screening Review'],
+    ['nutrition-analyzer', '# Nutrition Intake Trend Review'],
+    ['occupational-health-analyzer', '# Shift and Workstation Review'],
+    ['rehabilitation-analyzer', '# Knee Rehabilitation Review'],
+    ['sleep-analyzer', '# Sleep Diary Review'],
+    ['tcm-constitution-analyzer', '# Constitution Questionnaire Review'],
+    ['travel-health-analyzer', '# Pre-Travel Review'],
+    ['weightloss-analyzer', '# Weight Management Phase Review'],
+];
+
 it('offers only the skills assigned to each agent', function (string $agent, array $names): void {
     $loader = collect(LoadSkill::mergeInto([], resolve($agent)))->sole();
 
     expect($loader->schema(new TestJsonSchema)['name']->toArray()['enum'])->toEqualCanonicalizing($names);
-})->with(function (): array {
+})->with(function () use ($analysisReports): array {
     $diets = array_map(fn (DietType $diet): string => $diet->skillName(), DietType::cases());
 
     return [
-        'main chat' => [AgentRunner::class, ['nutrition-analyzer', 'weightloss-analyzer']],
+        'main chat' => [AgentRunner::class, array_column($analysisReports, 0)],
         'meal planning' => [MealPlanSpecialist::class, $diets],
         'nutrition' => [NutritionSpecialist::class, [...$diets, 'usda-nutrition']],
     ];
 });
 
-it('loads report examples separately from the skill instructions', function (string $skill, string $reportHeading): void {
+it('loads analysis references separately from the skill instructions', function (string $skill, string $heading, string $path = 'report-examples.md'): void {
     $user = User::factory()->create();
     $conversation = Conversation::factory()->forUser($user)->create();
     AgentRunner::fake([
         new ToolCall('read-skill', 'LoadSkill', ['name' => $skill]),
-        new ToolCall('read-reports', 'LoadSkill', ['name' => $skill, 'path' => 'report-examples.md']),
+        new ToolCall('read-reference', 'LoadSkill', ['name' => $skill, 'path' => $path]),
         'Report ready.',
     ])->preventStrayPrompts();
 
@@ -49,11 +66,12 @@ it('loads report examples separately from the skill instructions', function (str
     ), $user);
     $results = $response->toolResults->pluck('result', 'id');
 
-    expect($results->get('read-skill'))->toContain('## Safety Guardrails', 'report-examples.md')->not->toContain($reportHeading);
-    expect($results->get('read-reports'))->toContain($reportHeading);
+    expect($results->get('read-skill'))->toContain('## Safety Guardrails', $path)->not->toContain($heading);
+    expect($results->get('read-reference'))->toContain($heading);
 })->with([
-    ['nutrition-analyzer', '# Nutrition Intake Trend Review'],
-    ['weightloss-analyzer', '# Weight Management Phase Review'],
+    ...$analysisReports,
+    ['emergency-card', '# Emergency card formats', 'formats.md'],
+    ['health-trend-analyzer', '# Choosing a trend method', 'algorithms.md'],
 ]);
 
 it('reads the requested USDA reference through the nutrition specialist', function (string $file, string $heading): void {
