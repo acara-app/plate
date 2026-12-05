@@ -142,7 +142,6 @@ Nous indiquons les <strong>sous-traitants</strong>, et non les modèles individu
     <li>Nous ne communiquons pas vos données aux fournisseurs d'IA à des fins de publicité, de profilage entre services ni à toute autre fin que la génération de la réponse que vous avez demandée ou l'amélioration de la reconnaissance des aliments avec votre permission (voir la section 2).</li>
     <li>Nous n'utilisons pas vos photos de repas, vos repas ni vos modifications pour entraîner des modèles d'IA, et nous ne les communiquons pas à d'autres organisations à des fins de recherche ou d'évaluation, sauf si vous nous en donnez l'autorisation distincte.</li>
     <li>Nous n'insérons pas par défaut vos notes personnelles en texte libre (comme « Objectifs supplémentaires » ou « Contexte du ménage ») dans les requêtes envoyées à l'IA.</li>
-    <li>Nous ne permettons pas à l'IA d'effectuer des recherches sur le Web lorsque votre demande en cours porte sur vos renseignements personnels ou médicaux; dans ce mode, l'IA ne peut pas lancer de recherches sur le Web en votre nom.</li>
 </ul>
 </p>
 <p>

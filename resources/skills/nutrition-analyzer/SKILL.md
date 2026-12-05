@@ -51,6 +51,7 @@ Common trend dimensions:
 - sodium, potassium, and the potassium-to-sodium ratio
 - added sugars
 - selected vitamins and minerals
+- shifts in the distribution of calorie sources
 - meal timing and eating-window patterns
 - food-category distribution
 
@@ -58,8 +59,10 @@ Each trend should report:
 
 - direction of change (improving / stable / worsening)
 - magnitude and percentage change
+- trend significance
 - adherence over time
 - whether the change is likely helpful, neutral, or concerning
+- improvement suggestions
 
 Use rolling averages whenever possible. Single-day readings are usually too noisy to interpret confidently.
 
@@ -76,9 +79,9 @@ Always interpret reference values in context: age, sex, pregnancy or lactation, 
 Reference intake standards vary by region. When the user specifies a region, use the applicable reference and name it. Otherwise use the US Dietary Guidelines / WHO fallback and name the standard used.
 
 **Macronutrients**
-- total protein intake and its distribution across meals
+- total protein intake, protein quality, and its distribution across meals
 - carbohydrate quality (refined vs. complex) and fiber content
-- fat quality, with attention to saturated and trans fat
+- fat quality and type distribution (saturated, monounsaturated, polyunsaturated, and trans fat), with attention to saturated and trans fat
 - calorie density and satiety profile
 
 **Micronutrients often worth screening**
@@ -94,12 +97,26 @@ Reference intake standards vary by region. When the user specifies a region, use
 - omega-3 (EPA, DHA, ALA)
 - choline
 
+**Full panel when the data supports it**
+- vitamins A, C, D, E, and K
+- B vitamins: B1, B2, B3, B6, B12, folate, pantothenic acid, and biotin
+- macrominerals: calcium, phosphorus, magnesium, sodium, potassium, chloride, and sulfur
+- trace minerals: iron, zinc, copper, manganese, iodine, selenium, chromium, and molybdenum
+- special nutrients: omega-3 (EPA, DHA, ALA), choline, coenzyme Q10, and phytochemicals such as flavonoids and carotenoids
+
 **Interpretation guardrails**
 - Intake below target does not prove deficiency.
 - Intake at or above target does not guarantee optimal status.
 - Labs, symptoms, and clinical context can change the meaning of the data.
 
 Prefer wording such as `likely low` or `borderline` over diagnosing deficiency from intake data alone.
+
+Each nutrient review should report:
+
+- achievement rate (intake as a percentage of the reference value)
+- adequacy grade (see Step 4 for the cutoffs)
+- deficiency or excess risk
+- priority improvements
 
 ### 3. Diet Quality Assessment
 
@@ -129,10 +146,17 @@ Useful reference-pattern signals:
 - added sugars kept below `10%` of calories
 - saturated fat kept below `10%` of calories
 - sodium generally below `2300 mg/day` (ideal closer to `1500 mg/day`)
-- a potassium-to-sodium ratio trending above `1` (ideally `> 2`)
+- a potassium-to-sodium ratio above `2`
 - alignment with Mediterranean-style, DASH-style, or other plant-forward whole-food patterns when appropriate
 
 These are broad public-health targets, not individualized prescriptions for every user.
+
+Report the overall diet quality as:
+
+- three scores: nutrient density, food diversity, and balanced diet
+- the dietary pattern type (Mediterranean, DASH, vegetarian, or other), the eating-frequency and eating-window pattern, and snack and extra-meal patterns
+- nutrition risks: deficiency risk (such as vitamin D or iron), excess risk (such as vitamin A or sodium), and unhealthy habits (high sugar, high fat, or high sodium)
+- a nutrition status grade (excellent / good / fair / poor), the main nutrition problems, the risk factors, and improvement priorities
 
 ### 4. Meal Pattern and Behavioral Review
 
@@ -168,12 +192,15 @@ Nutrition does not operate in isolation. Compare diet patterns with other tracke
 
 **Nutrition ↔ Weight**
 - calorie intake versus weight trend
+- macronutrient ratios and weight management
+- meal timing and metabolism
 - fiber and protein versus hunger and adherence
 - alcohol or weekend intake versus weight stalls
 
 **Nutrition ↔ Exercise**
 - protein sufficiency for recovery
 - carbohydrate availability for training performance
+- training-day versus rest-day nutrition needs
 - under-fueling risk in active users
 
 **Nutrition ↔ Sleep**
@@ -191,7 +218,16 @@ Nutrition does not operate in isolation. Compare diet patterns with other tracke
 - carbohydrate quality and load
 - mixed-meal structure
 - fiber effects on the glucose curve
+- meal timing and the glucose curve
 - sugary-beverage and dessert frequency
+
+Each correlation should report:
+
+- correlation coefficient (-1 to 1)
+- strength (weak / moderate / strong)
+- statistical significance
+- causal-inference caution
+- a practical recommendation
 
 Correlation outputs must always state that observational, self-logged data cannot establish causation. Where helpful, note that lagged effects (e.g., evening caffeine on that night's sleep) are still associations, not proof.
 
@@ -207,12 +243,17 @@ Recommendation types:
 - improve protein distribution across the day
 - increase vegetables, fruit, legumes, and whole grains
 - improve unsaturated-fat sources and omega-3 intake
+- reduce nutrients taken in excess and optimize nutrient ratios
+- suggest healthier food substitutions and pairings that aid absorption
+- adjust meal timing and meal frequency
+- suggest cooking methods
 - simplify the eating pattern so it is easier to sustain
 
 Supplement suggestions, if offered at all, should be:
 
 - secondary to food-based guidance
 - framed as general educational guidance, not a prescription
+- limited to general information on dose and timing, with any personal dose decision left to a clinician or pharmacist
 - screened for obvious interaction or safety concerns
 - escalated when the user has relevant conditions or takes interacting medications
 
@@ -264,6 +305,7 @@ Summarize:
 
 - average daily intake (calories and macros)
 - weekly and monthly trends with rolling averages
+- trend slope and statistical significance for key nutrients
 - adherence to calorie or macro goals when present
 - food-category frequency
 - meal-timing patterns
@@ -280,15 +322,21 @@ def evaluate_nutrient_intake(actual, target, ul=None):
     ratio = actual / target if target else None
 
     if ul is not None and actual > ul:
-        return "above_ul"
+        return "exceeds_ul"
     if ratio is None:
         return "unknown"
-    if ratio < 0.7:
-        return "likely_low"
+    if ratio < 0.5:
+        return "severe_deficiency"
+    if ratio < 0.75:
+        return "insufficient"
     if ratio < 1.0:
-        return "borderline"
-    return "meets_or_exceeds_target"
+        return "approaching_target"
+    if ratio <= 1.5:
+        return "adequate"
+    return "high_intake"
 ```
+
+Achievement rate is intake divided by the reference value, times 100. Below 50% is severe deficiency, 50 to 75% is insufficient, 75 to 100% is approaching target, 100 to 150% is adequate (the ideal range), and above 150% is high intake, so check the UL. Intake above the UL is excess regardless of the rate. These labels grade intake against a reference value, not clinical status, so word low results as `likely low` or `borderline` rather than diagnosing deficiency.
 
 ### Step 5: Score Diet Quality Carefully
 
@@ -300,9 +348,11 @@ Quality scores are useful summaries, but they are heuristics, not clinical asses
 - food variety
 - reliance on minimally processed foods
 
+Name the method used, and label the nutrient-density, food-diversity, and balanced-diet scores as model-estimated.
+
 ### Step 6: Cross-Reference Related Health Data
 
-If related data exists, compare nutrition patterns against body weight, activity volume, blood pressure, glucose, and sleep quality. State clearly when a result is only a descriptive association.
+If related data exists, compare nutrition patterns against body weight, activity volume, blood pressure, glucose, and sleep quality. Quantify each comparison with the correlation methods under Algorithms. State clearly when a result is only a descriptive association.
 
 ### Step 7: Generate the Report
 
@@ -319,7 +369,7 @@ When you need a report format for nutrition trends, nutrient adequacy, correlati
 
 ## Data Structure
 
-In Plate, `get_health_summary` returns **daily per-nutrient aggregates** (one row per nutrient type, with totals) and `get_health_data` returns individual entries. The per-meal JSON below illustrates a fully detailed log — use it as the shape to reason about when the user supplies a detailed food log or a photo analysed by `analyze_photo`, not as a literal Plate response.
+In Plate, `get_health_summary` returns **daily per-nutrient aggregates** (one row per nutrient type, with totals) and `get_health_data` returns individual entries. The per-meal JSON below illustrates a fully detailed log — use it as the shape to reason about when the user supplies a detailed food log or a photo analyzed by `analyze_photo`, not as a literal Plate response.
 
 ### Example Nutrition Log
 
@@ -393,6 +443,22 @@ In Plate, `get_health_summary` returns **daily per-nutrient aggregates** (one ro
 
 Use these methods to interpret the values the tools return. For a rolling average, ask `health_specialist` to calculate it from the daily aggregates returned by `get_health_summary` and report how many days had data.
 
+### Trend and Correlation Methods
+
+Trend analysis:
+
+- estimate the trend slope with linear regression
+- smooth fluctuations with a moving average
+- test whether the trend is statistically significant
+
+Correlation analysis:
+
+- Pearson correlation coefficient
+- lagged correlation, to account for time-delay effects
+- multivariable regression
+
+Ask `health_specialist` to calculate these from the returned daily values, label each calculation, and state the window and days with data. The results are model-estimated approximations, not tool-computed statistics.
+
 ### Nutrient Adequacy Classification
 
 ```python
@@ -400,20 +466,31 @@ def classify_nutrient(actual_intake, target_value, ul_value=None):
     if target_value is None:
         return {"status": "unknown"}
 
-    ratio = actual_intake / target_value
+    achievement_rate = (actual_intake / target_value) * 100
 
     if ul_value is not None and actual_intake > ul_value:
-        status = "above_ul"
-    elif ratio < 0.7:
-        status = "likely_low"
-    elif ratio < 1.0:
-        status = "borderline"
+        status = "exceeds_ul"
+        category = "excess (dangerous)"
+    elif achievement_rate < 50:
+        status = "severe_deficiency"
+        category = "severe deficiency"
+    elif achievement_rate < 75:
+        status = "insufficient"
+        category = "insufficient"
+    elif achievement_rate < 100:
+        status = "approaching_target"
+        category = "approaching target"
+    elif achievement_rate <= 150:
+        status = "adequate"
+        category = "adequate"
     else:
-        status = "meets_or_exceeds_target"
+        status = "high_intake"
+        category = "high"
 
     return {
-        "achievement_rate": round(ratio * 100, 1),
+        "achievement_rate": round(achievement_rate, 1),
         "status": status,
+        "category": category,
     }
 ```
 
@@ -473,14 +550,16 @@ This score is a model-estimated heuristic — a rough planning signal, not a val
 ### This Skill Must Not Do
 
 - diagnose nutrient-deficiency disorders
+- prescribe supplements
 - prescribe therapeutic diets for complex disease without escalation
 - replace a registered dietitian or physician
+- manage severe malnutrition
 - recommend medication changes
-- infer food allergy or intolerance from weak pattern data alone
+- assess food allergy or intolerance
 
 ### Red-Flag Detection
 
-Surface and escalate when the data suggests any of the following. Excess thresholds use established Tolerable Upper Intake Levels; the deficiency and energy figures are screening prompts, not diagnoses.
+Surface and escalate when the data suggests any of the following. Excess thresholds follow established upper intake limits (for sodium, the Chronic Disease Risk Reduction level); the deficiency and energy figures are screening prompts, not diagnoses.
 
 **Sustained nutrient excess**
 - Vitamin A `> 3000 µg RAE/day`
@@ -497,7 +576,7 @@ Surface and escalate when the data suggests any of the following. Excess thresho
 
 **Abnormal energy intake**
 - Sustained `< 1200 kcal/day` (possible under-fueling or undernutrition)
-- Sustained `> 3500 kcal/day`
+- Sustained `> 3500 kcal/day` (possible overweight)
 
 **Concerning dietary pattern**
 - Fiber `< 10 g/day`
@@ -517,7 +596,7 @@ Surface and escalate when the data suggests any of the following. Excess thresho
 ### Recommendation Tiers
 
 - **General guidance** — based on DRIs/RDA and suitable for the general population without medical supervision.
-- **Contextual guidance** — based on the user's data and conditions; should be combined with personal context and, where relevant, a dietitian's input.
+- **Contextual guidance** — based on the user's data and conditions; should be combined with personal context, and the user should be encouraged to consult a dietitian.
 - **Medical guidance** — anything touching disease management, therapeutic diets, or supplementation; requires clinician confirmation. Never advise adjusting prescribed medication.
 
 ### Supplement Safety Rules
@@ -535,7 +614,7 @@ This skill provides educational nutrition guidance only. It does not diagnose, t
 
 - [NIDDK: Eating & Physical Activity to Lose or Maintain Weight](https://www.niddk.nih.gov/health-information/weight-management/adult-overweight-obesity/eating-physical-activity)
 - [Dietary Guidelines for Americans](https://www.dietaryguidelines.gov/)
-- [USDA FoodData Central](https://fooddatacentral.usda.gov/)
+- [USDA FoodData Central](https://fdc.nal.usda.gov/)
 - [WHO Nutrition](https://www.who.int/health-topics/nutrition)
 - [NIH Office of Dietary Supplements — Fact Sheets](https://ods.od.nih.gov/factsheets/list-all/)
 

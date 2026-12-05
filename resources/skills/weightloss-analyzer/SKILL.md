@@ -57,12 +57,13 @@ Assess body size and risk markers using weight, height, waist circumference, and
 - Overweight: `24 to < 28`
 - Obesity: `>= 28`
 
-Use the default adult BMI categories unless the user specifies a different applicable standard. Name the standard you use.
+Use the default adult BMI categories and waist cutoffs unless the user specifies a different applicable standard. Name the standard you use.
 
 **Waist circumference**
 - Increased cardiometabolic risk is commonly flagged above:
   - Women: `> 88 cm / 35 in`
   - Men: `> 102 cm / 40 in`
+- Optional Asian-specific cutoffs for abdominal obesity: women `>= 85 cm`, men `>= 90 cm`
 
 **Waist-to-hip ratio**
 - Men: `>= 0.90` suggests central adiposity risk
@@ -71,6 +72,7 @@ Use the default adult BMI categories unless the user specifies a different appli
 **Body-fat interpretation**
 - Use body-fat percentage mainly for trend tracking and lean-mass preservation.
 - Consumer smart-scale body-fat readings are noisy. Prioritize multi-week trends over single readings.
+- Adult reference ranges: men `15% to 20%` normal, `20% to 25%` high, `> 25%` obese; women `20% to 25%` normal, `25% to 30%` high, `> 30%` obese
 
 **Reference weight**
 - BMI method: `target_weight_kg = height_m^2 * 22`
@@ -119,21 +121,24 @@ Track whether the current plan is likely to drive fat loss, maintenance, or rega
 **If activity is tracked separately from baseline expenditure**
 - `daily_deficit = baseline_expenditure + exercise_kcal + NEAT_kcal - intake`
 
-Never add exercise calories on top of a TDEE that already includes them.
+Never add exercise calories on top of a TDEE that already includes them. Compare the actual daily deficit with the target deficit and count the days on target.
 
 **Weight-loss estimate**
 - `1 kg body weight ~= 7700 kcal`
 - `expected_weekly_change_kg = (average_daily_deficit x 7) / 7700`
 
 **Reasonable working targets**
-- Mild deficit: `250 to 500 kcal/day`
+- Mild deficit: up to `500 kcal/day`
 - Moderate deficit: `500 to 750 kcal/day`
-- Aggressive deficit: `750 to 1000 kcal/day` only when context supports it
+- Aggressive deficit: `750 to 1000 kcal/day`, short-term only and only when context supports it
 
 **Expected pace**
-- A common practical target is roughly `0.25 to 1.0 kg/week`
+- Safe range: `0.5 to 1 kg/week` (a deficit of roughly `500 to 1000 kcal/day`), with a long-term average of `0.5 to 0.8 kg/week`
+- Never plan for more than `1.5 kg/week`
 - Larger users may lose faster early on
 - Smaller, leaner, older, or highly active users may lose more slowly
+
+Do not plan intake below `1500 kcal/day` for men or `1200 kcal/day` for women.
 
 ### 4. Nutrition Quality Review
 
@@ -169,7 +174,7 @@ When appropriate, use simple meal-structure coaching:
 Identify whether progress has truly stalled.
 
 **Plateau rule**
-- A practical plateau is `2 to 4 weeks` of flat weight trend despite reasonably good adherence.
+- A practical plateau is `2 weeks or more` with no meaningful change in weight (fluctuation under `0.5 kg`) despite reasonably good adherence.
 
 Before recommending a bigger deficit, check:
 
@@ -181,6 +186,7 @@ Before recommending a bigger deficit, check:
 - new strength training or muscle soreness
 - medication effects
 - sleep disruption and stress
+- metabolic adaptation
 
 Only after those checks should the skill suggest a plan adjustment such as:
 
@@ -188,6 +194,7 @@ Only after those checks should the skill suggest a plan adjustment such as:
 - increasing daily movement
 - adding one or two more strength sessions
 - modestly reducing calories
+- trying intermittent fasting, if it suits the user and no escalation condition below applies
 - inserting a short maintenance phase if fatigue and adherence are poor
 
 ### 6. Phase Management
@@ -195,7 +202,7 @@ Only after those checks should the skill suggest a plan adjustment such as:
 Support three common phases:
 
 **Fat-loss phase**
-- track trend weight, average intake, step count, training, waist, and adherence
+- track trend weight, progress toward goal weight, average intake, step count, training, waist, and adherence
 - compare actual pace with expected pace
 
 **Maintenance phase**
@@ -345,16 +352,18 @@ When you need a report format for body metrics, energy needs, calorie balance, o
 
 ### Escalate to a Clinician or Registered Dietitian When
 
-- BMI is very high or very low
+- BMI is above `35` or very low
 - the user is pregnant, postpartum, or breastfeeding
-- the user has diabetes, cardiovascular disease, kidney disease, liver disease, or an eating-disorder history
-- the user is taking prescription medication that may affect weight, appetite, or glucose
+- the user has diabetes, hypertension, cardiovascular disease, kidney disease, liver disease, or an eating-disorder history
+- the user is taking prescription medication, especially medication that may affect weight, appetite, or glucose
 - weight loss is unintentional
 - fatigue, dizziness, fainting, hair loss, amenorrhea, or other red flags appear
+- the user's health status is uncertain in any other way
 
 ### Nutrition Safety Rules
 
 - Avoid very-low-calorie plans unless medically supervised.
+- Do not recommend intake below `1500 kcal/day` for men or `1200 kcal/day` for women, or a loss rate above `1.5 kg/week`.
 - Do not recommend weight-loss supplements as a first-line strategy.
 - If calorie intake appears extremely low, flag likely under-fueling before praising adherence.
 - If the user is physically active, preserve muscle by prioritizing resistance training and adequate dietary protein.

@@ -34,22 +34,140 @@
 - Current average: 22 g/day (target 30 g/day)
 - Interpretation: Better than baseline, but still low for appetite control and overall diet quality.
 
+### Fat
+- Trend: Down
+- Starting average: 75 g/day
+- Current average: 68 g/day
+- Change: -7 g/day (-9.3%)
+- Target: <= 65 g/day
+- Interpretation: Fat intake is falling and is close to the target.
+
 ### Fat Quality
 | Fat type | Start | Current | Target | Trend |
 |---|---:|---:|---|---|
 | Saturated | 25 g | 20 g | < 20 g | Improving |
 | Monounsaturated | 30 g | 32 g | > 35 g | Slightly up |
 | Polyunsaturated | 15 g | 12 g | 15–20 g | Needs increase |
+| Trans (user-supplied) | 2 g | 0.5 g | 0 g | Improving |
+
+## Vitamin Trends
+
+### Vitamin D
+- Trend: Up (supplement started)
+- Starting average: 2 µg/day (food only)
+- Current average: 52 µg/day (food plus supplement)
+- RDA: 15 µg/day
+- Serum level (user-reported): 18 ng/mL at baseline, 22 ng/mL now
+- Interpretation: The supplement appears to be working. Keep monitoring the serum level with a clinician.
+
+### B Vitamins
+- Vitamin B12: Adequate (average 2.5 µg, RDA 2.4 µg)
+- Folate: Insufficient (average 320 µg, RDA 400 µg)
+- Vitamin B6: Adequate (average 1.5 mg, RDA 1.3 mg)
+
+## Mineral Trends
+
+### Calcium
+- Trend: Stable
+- Average: 850 mg/day
+- RDA: 1000 mg/day
+- On target: 85%
+- Main sources: dairy 40%, tofu 25%, leafy greens 20%
+
+### Iron
+- Trend: Adequate
+- Average: 12 mg/day
+- RDA: 8 mg/day (men)
+- On target: 150%
+- Main sources: meat, eggs, legumes, leafy greens
+
+### Sodium
+- Trend: Improving
+- Starting average: 2800 mg/day
+- Current average: 2100 mg/day
+- Target: < 2300 mg/day (ideal < 1500 mg/day)
+- Interpretation: The general target is met, but the ideal target still needs work.
+
+### Potassium
+- Trend: Improving
+- Starting average: 2800 mg/day
+- Current average: 3200 mg/day
+- Potassium-to-sodium ratio: from 1.0 to 1.5 (target > 2)
+- Suggestion: Keep adding fruit and vegetables, and individualize this if kidney disease or related medication use is present.
+
+## Special Nutrient Trends
+These values need user-supplied entries. Health Sync and meal photo analysis do not provide them.
+
+### Omega-3
+- Trend: Up (fish oil supplement)
+- Starting average: 150 mg/day
+- Current average: 850 mg/day (including the supplement)
+- Recommended: 500 to 1000 mg/day
+- Status: On target
+
+### Choline
+- Trend: Stable
+- Average: 350 mg/day
+- AI: 425 mg/day
+- On target: 82%
+- Main sources: eggs 60%, meat 25%, legumes 15%
 
 ## Food Pattern Notes
 - More whole grains and produce than baseline
 - Less refined grain intake
 - Better meal regularity on weekdays than weekends
 
+### Food Category Distribution
+| Food category | Share | Change | Assessment |
+|---|---:|---:|---|
+| Vegetables and fruit | 35% | +8% | Increased |
+| Whole grains | 20% | +5% | Improved |
+| Refined grains | 15% | -7% | Reduced |
+| Protein sources | 20% | Stable | Adequate |
+| Added fats | 8% | -3% | Reduced |
+| Added sugars | 2% | -2% | Reduced |
+
+### Meal Timing Pattern
+- Average eating window: 12.5 hours (07:30 to 20:00)
+- Meal frequency: 4.2 per day
+- Typical times: breakfast 07:30 (90% of days), lunch 12:15 (95%), dinner 18:45 (98%), snack 15:30 (60%)
+
+### Diet Quality Scores (model-estimated)
+- Nutrient density: 7.2/10 (up from 6.5)
+- Food diversity: 6.8/10
+- Balanced diet: 7.5/10
+- Overall: 7.2/10 (Good)
+
 ## Top Priorities
 1. Raise fiber toward 30 g/day with legumes, fruit, vegetables, oats, and higher-fiber starches.
 2. Improve unsaturated-fat sources: nuts, seeds, olive oil, and fatty fish.
 3. Protect the sodium gains by limiting convenience foods and restaurant meals.
+
+## Priority Action Plan
+
+### Fiber to 30 g/day (about 2 weeks)
+- Aim for at least 5 g of fiber at every meal.
+- Breakfast: whole grains (oats or whole-wheat bread) plus fruit (9 g)
+- Lunch: brown rice or whole-wheat noodles plus 2 servings of vegetables (8 g)
+- Dinner: sweet potato or mixed grains plus 2 servings of vegetables (8 g)
+- Snack: fruit plus nuts (5 g)
+- Total: 30 g
+
+### Potassium-to-sodium ratio to 2.0 (about 4 weeks)
+- Cut back on processed foods, the main sodium source.
+- Add 2 to 3 servings of potassium-rich fruit daily, such as bananas, oranges, and kiwi.
+- Choose vegetables such as spinach, potatoes, mushrooms, and tomatoes.
+- Season with spices instead of salt.
+- Individualize this step if kidney disease or related medication use is present.
+
+## Goal Progress
+| Goal | Start | Current | Target | Progress | Status |
+|---|---:|---:|---:|---:|---|
+| Calories | 2100 | 1950 | 1800 to 2000 | 100% | On target |
+| Protein | 75 g | 82 g | 80 g | 100% | On target |
+| Fiber | 18 g | 22 g | 30 g | 73% | In progress |
+| Sodium | 2800 mg | 2100 mg | < 2300 mg | 100% | On target |
+| Omega-3 | 150 mg | 850 mg | 500 to 1000 mg | 100% | On target |
 ```
 
 ### Nutrient Adequacy Report

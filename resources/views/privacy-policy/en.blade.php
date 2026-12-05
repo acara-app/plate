@@ -136,7 +136,6 @@ We disclose <strong>processors</strong>, not individual models. Swapping to a di
     <li>We do not share your data with AI providers for advertising, profiling across services, or any purpose other than generating your requested response or improving food recognition with your permission (see Section 2).</li>
     <li>We do not use your meal photos, meals, or edits to train AI models, and we do not share them with other organizations for research or evaluation, unless you give us separate permission.</li>
     <li>We do not inject your freeform personal notes (such as "Additional Goals" or "Household Context") into AI prompts by default.</li>
-    <li>We do not permit web search by the AI when your active request involves your personal or medical data — in that mode, the AI cannot issue web queries on your behalf.</li>
 </ul>
 </p>
 <p>

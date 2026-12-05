@@ -10,7 +10,6 @@ use App\Ai\Agents\HealthSpecialist;
 use App\Ai\Agents\MealPlanSpecialist;
 use App\Ai\Agents\NutritionSpecialist;
 use App\Ai\Tools\AnalyzePhoto;
-use App\Ai\Tools\GetHealthSyncSupport;
 use App\Ai\Tools\GetSubscriptionStatus;
 use App\Ai\Tools\GetUserProfile;
 use App\Ai\Tools\LogHealthEntry;
@@ -179,11 +178,10 @@ describe('tools', function (): void {
         expect($toolClasses)->toContain(AnalyzePhoto::class);
     });
 
-    it('excludes WebSearch when the toolset contains a Sensitive tool', function (): void {
-        $user = User::factory()->create();
-        $request = new AgentRequest(message: 'Search for something', model: new AgentModelData('openai', 'gpt-5-mini'));
+    it('offers web search only to providers that support it, next to the profile tools', function (string $provider, string $model, bool $offersWebSearch): void {
+        $request = new AgentRequest(message: 'What is the latest guidance on creatine?', model: new AgentModelData($provider, $model));
 
-        $result = $this->builder->build($request, $user);
+        $result = $this->builder->build($request, User::factory()->create());
 
         $toolClasses = collect($result['tools'])
             ->map(fn (mixed $t): string => $t::class)
@@ -191,44 +189,11 @@ describe('tools', function (): void {
 
         expect($toolClasses)
             ->toContain(GetUserProfile::class)
-            ->not->toContain(WebSearch::class);
-    });
-
-    it('excludes WebSearch when a registered sub-agent can reach a Sensitive tool', function (): void {
-        config()->set('acara.tools', [GetHealthSyncSupport::class]);
-
-        $user = User::factory()->create();
-        $request = new AgentRequest(message: 'Does Plate support Health Sync?', model: new AgentModelData('openai', 'gpt-5-mini'));
-
-        $result = $this->builder->build($request, $user);
-
-        $toolClasses = collect($result['tools'])
-            ->map(fn (mixed $t): string => $t::class)
-            ->all();
-
-        expect($toolClasses)
-            ->toContain(GetHealthSyncSupport::class)
-            ->toContain(NutritionSpecialist::class)
-            ->not->toContain(WebSearch::class);
-    });
-
-    it('includes WebSearch when no Sensitive tool is reachable, even via sub-agents', function (): void {
-        config()->set('acara.tools', [GetHealthSyncSupport::class]);
-        config()->set('acara.sub_agents', []);
-
-        $user = User::factory()->create();
-        $request = new AgentRequest(message: 'Does Plate support Health Sync?', model: new AgentModelData('openai', 'gpt-5-mini'));
-
-        $result = $this->builder->build($request, $user);
-
-        $toolClasses = collect($result['tools'])
-            ->map(fn (mixed $t): string => $t::class)
-            ->all();
-
-        expect($toolClasses)
-            ->toContain(GetHealthSyncSupport::class)
-            ->toContain(WebSearch::class);
-    });
+            ->and(in_array(WebSearch::class, $toolClasses, true))->toBe($offersWebSearch);
+    })->with([
+        'OpenAI' => ['openai', 'gpt-5-mini', true],
+        'Gemini' => ['gemini', 'gemini-3.5-flash', false],
+    ]);
 });
 
 it('handles null user gracefully', function (): void {
