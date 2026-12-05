@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Ai\Tools;
 
-use App\Ai\Attributes\AiToolSensitivity;
 use App\Contracts\Billing\ResolvesUserTier;
-use App\Enums\DataSensitivity;
 use App\Enums\SubscriptionTier;
 use App\Models\User;
 use App\Utilities\StaticUrl;
@@ -15,7 +13,6 @@ use Illuminate\Support\Facades\Auth;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;
 
-#[AiToolSensitivity(DataSensitivity::Personal)]
 final readonly class GetSubscriptionStatus implements Tool
 {
     public function __construct(private ResolvesUserTier $tiers) {}

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Ai\Tools;
 
-use App\Ai\Attributes\AiToolSensitivity;
-use App\Enums\DataSensitivity;
 use App\Services\TurnDataRegistry;
 use Generator;
 use Laravel\Ai\Contracts\Agent;
@@ -14,7 +12,6 @@ use Laravel\Ai\Streaming\Events\StreamEvent;
 use Laravel\Ai\Tools\AgentTool;
 use Laravel\Ai\Tools\Request;
 
-#[AiToolSensitivity(DataSensitivity::Sensitive)]
 final class AgentToolWithDatasets extends AgentTool
 {
     public function __construct(Agent $agent, private readonly TurnDataRegistry $datasets)

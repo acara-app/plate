@@ -5,16 +5,13 @@ declare(strict_types=1);
 namespace App\Ai\Tools;
 
 use App\Actions\BuildAiSafeUserProfile;
-use App\Ai\Attributes\AiToolSensitivity;
 use App\Data\Ai\AiSafeUserProfileData;
-use App\Enums\DataSensitivity;
 use App\Models\User;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;
 
-#[AiToolSensitivity(DataSensitivity::Sensitive)]
 final readonly class GetUserProfile implements Tool
 {
     public function __construct(
