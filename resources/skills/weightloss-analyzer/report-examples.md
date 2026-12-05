@@ -21,8 +21,9 @@
 
 ### Waist and Body Composition
 - Waist circumference: 92 cm
+- Hip circumference: 98 cm
 - Waist-to-hip ratio: 0.94
-- Estimated body fat: 25%
+- Estimated body fat: 25% (high for men; reference range 15% to 20%)
 - Comment: Central fat distribution appears to be a higher priority risk marker than BMI alone.
 
 ## Coaching Priorities
@@ -54,11 +55,14 @@
 ## Suggested Intake Ranges
 - Mild deficit: 2000 to 2250 kcal/day
 - Moderate deficit: 1750 to 2000 kcal/day
-- Aggressive deficit: use only if clinically appropriate and adherence is strong
+- Aggressive deficit: short-term only, and only if clinically appropriate and adherence is strong
 
 ## Interpretation
 - Start with the smallest deficit that the user can sustain.
 - If hunger, fatigue, or rebound eating are already problems, do not force a deeper cut.
+
+## Safety Check
+- Minimum intake is 1500 kcal/day for men, and the suggested ranges stay above it.
 ```
 
 ### Calorie Balance Report
@@ -79,7 +83,8 @@
 | Sun | 1850 | included in TDEE | 661 | Yes |
 
 ## Weekly Interpretation
-- Average daily deficit: 504 kcal/day
+- Average daily deficit: 504 kcal/day (target 500 kcal/day)
+- Days on target: 4 of 7
 - Estimated weekly loss: 0.46 kg
 - Main issue: weekend intake is eroding an otherwise workable plan
 
@@ -115,6 +120,7 @@ Fat-loss phase
 - Weight is trending downward
 - Progress is slower than the original target, but still meaningful
 - The current pace may be more sustainable than a more aggressive cut
+- Not a plateau: weight changed by -0.8 kg over the last 2 weeks
 
 ## Recommended Next Steps
 1. Continue the current calorie range for 2 more weeks.
