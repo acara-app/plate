@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace App\Ai\Tools;
 
 use App\Actions\AnalyzeFoodPhotoAction;
-use App\Ai\Attributes\AiToolSensitivity;
 use App\Data\Billing\PhotoAnalysisContext;
 use App\Data\Billing\PhotoEntitlement;
 use App\Data\Billing\PhotoOffer;
 use App\Data\ChatPhotoAttachment;
-use App\Enums\DataSensitivity;
 use App\Exceptions\Billing\PhotoLimitExceeded;
 use App\Exceptions\Billing\UsageLimitExceededException;
 use App\Models\User;
@@ -24,7 +22,6 @@ use Laravel\Ai\Files\Base64Image;
 use Laravel\Ai\Tools\Request;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
-#[AiToolSensitivity(DataSensitivity::Sensitive)]
 final readonly class AnalyzePhoto implements Tool
 {
     private string $requestId;

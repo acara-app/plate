@@ -9,9 +9,7 @@ use App\Actions\DispatchAggregateUserUtcDatesAction;
 use App\Actions\RecordDailyCheckInAction;
 use App\Actions\RecordHealthSampleAction;
 use App\Actions\RecordWaterIntakeAction;
-use App\Ai\Attributes\AiToolSensitivity;
 use App\Data\HealthLogData;
-use App\Enums\DataSensitivity;
 use App\Enums\GlucoseReadingType;
 use App\Enums\GlucoseUnit;
 use App\Enums\HealthEntrySource;
@@ -34,7 +32,6 @@ use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;
 use Throwable;
 
-#[AiToolSensitivity(DataSensitivity::Sensitive)]
 final class LogHealthEntry implements Approvable, Tool
 {
     use InteractsWithApprovals;

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Ai\Tools;
 
-use App\Ai\Attributes\AiToolSensitivity;
 use App\Data\MealGlucoseInsightData;
-use App\Enums\DataSensitivity;
 use App\Enums\GlucoseUnit;
 use App\Models\User;
 use App\Services\AiTransparency;
@@ -17,7 +15,6 @@ use Illuminate\Support\Facades\Auth;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;
 
-#[AiToolSensitivity(DataSensitivity::Sensitive)]
 final readonly class GetMealGlucoseResponse implements Tool
 {
     public function __construct(private MealGlucoseResponseService $responses) {}
