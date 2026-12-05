@@ -6,11 +6,9 @@ namespace App\Ai;
 
 use App\Ai\Tools\AgentToolWithDatasets;
 use App\Contracts\Memory\ManagesMemoryContext;
-use App\Enums\DataSensitivity;
 use App\Models\ConversationSummary;
 use App\Models\History;
 use App\Models\User;
-use App\Services\Ai\ToolSensitivityReader;
 use App\Services\Billing\StripeBilling;
 use App\Services\Memory\NullMemoryPromptContext;
 use App\Services\ToolRegistry;
@@ -19,7 +17,6 @@ use App\Services\VisualCatalog;
 use App\Utilities\EmergencyNumberUtil;
 use App\Utilities\LanguageUtil;
 use Laravel\Ai\Contracts\Agent;
-use Laravel\Ai\Contracts\HasTools;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Messages\MessageRole;
 use Laravel\Ai\Providers\Tools\ProviderTool;
@@ -29,7 +26,6 @@ final readonly class AgentBuilder
     public function __construct(
         private ToolRegistry $toolRegistry,
         private ManagesMemoryContext $memoryContext,
-        private ToolSensitivityReader $toolSensitivity,
         private StripeBilling $stripeBilling,
         private VisualCatalog $visualCatalog,
         private TurnDataRegistry $datasets,
@@ -86,38 +82,17 @@ final readonly class AgentBuilder
             $tools = [...$tools, ...$imageTools];
         }
 
-        $subAgents = $this->toolRegistry->getSubAgents($user);
-
-        if (
-            $request->shouldEnableWebSearch()
-            && $this->maxReachableSensitivity($tools, $subAgents) === DataSensitivity::General
-        ) {
-            $providerTools = $this->toolRegistry->getProviderTools();
-            $tools = [...$tools, ...$providerTools];
+        if ($request->shouldEnableWebSearch()) {
+            $tools = [...$tools, ...$this->toolRegistry->getProviderTools()];
         }
+
+        $subAgents = $this->toolRegistry->getSubAgents($user);
 
         if ($request->catalogVersion !== null) {
             $subAgents = array_map(fn (Agent $agent): AgentToolWithDatasets => new AgentToolWithDatasets($agent, $this->datasets), $subAgents);
         }
 
         return [...$tools, ...$subAgents];
-    }
-
-    /**
-     * @param  array<int, Tool|ProviderTool>  $tools
-     * @param  array<int, Agent>  $subAgents
-     */
-    private function maxReachableSensitivity(array $tools, array $subAgents): DataSensitivity
-    {
-        foreach ($subAgents as $subAgent) {
-            if ($subAgent instanceof HasTools) {
-                foreach ($subAgent->tools() as $tool) {
-                    $tools[] = $tool;
-                }
-            }
-        }
-
-        return $this->toolSensitivity->maxSensitivity($tools);
     }
 
     private function renderMemories(AgentRequest $request, ?User $user): string
