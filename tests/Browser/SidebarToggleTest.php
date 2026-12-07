@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
 
-uses(TestCase::class, LazilyRefreshDatabase::class);
+pest()->extend(TestCase::class)->use(LazilyRefreshDatabase::class);
 
 it('collapses the sidebar from its own button and reopens it from the page header', function (): void {
     $this->actingAs(User::factory()->create());

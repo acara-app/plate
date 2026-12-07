@@ -127,7 +127,7 @@ it('generates items with no ingredients returns empty list', function (): void {
 
     expect($result)->toBeInstanceOf(GroceryList::class)
         ->and($result->status)->toBe(GroceryListStatus::Active)
-        ->and($result->items)->toHaveCount(0);
+        ->and($result->items)->toHaveSameSize([]);
 });
 
 it('handles generation failure gracefully', function (): void {

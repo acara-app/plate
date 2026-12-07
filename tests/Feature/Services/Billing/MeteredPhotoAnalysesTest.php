@@ -124,7 +124,7 @@ it('does not use up a free scan when no food is found in the photo', function ()
 
     $result = $access->analyze(photoScanFor(null, $guest), fn (): FoodAnalysisData => mealAnalysisWithItems(0));
 
-    expect($result->items)->toHaveCount(0)
+    expect($result->items)->toHaveSameSize([])
         ->and($access->entitlement(null, $guest)->remaining)->toBe(2);
 });
 

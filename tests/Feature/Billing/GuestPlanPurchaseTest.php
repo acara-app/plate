@@ -80,8 +80,8 @@ it('opens checkout with a new Stripe key only after a failed attempt has settled
     };
     $checkout->failNextWith = 500;
 
-    expect($tap)->toThrow(ApiErrorException::class);
-    expect($tap)->toThrow(ApiErrorException::class);
+    expect($tap)->toThrow(ApiErrorException::class)
+        ->toThrow(ApiErrorException::class);
     $this->travel(PlanPurchase::FAILED_CHECKOUT_SETTLE_MINUTES + 1)->minutes();
     expect($tap)->toThrow(ApiErrorException::class);
 

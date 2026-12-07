@@ -14,7 +14,7 @@ covers(Conversation::class);
 it('has correct fillable attributes', function (): void {
     $conversation = new Conversation();
 
-    expect($conversation->getGuarded())->toBe([]);
+    expect($conversation->getGuarded())->toBe([], 'The model should have an empty list of guarded attributes.');
 });
 
 it('has correct casts', function (): void {
@@ -107,7 +107,7 @@ it('generates UUID on creation', function (): void {
     $conversation = Conversation::factory()->create();
 
     expect($conversation->id)->toBeString()
-        ->and(mb_strlen($conversation->id))->toBe(36);
+        ->and($conversation->id)->toHaveLength(36);
 });
 
 it('factory creates valid conversation', function (): void {

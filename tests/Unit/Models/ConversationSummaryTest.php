@@ -10,7 +10,7 @@ covers(ConversationSummary::class);
 it('has correct fillable attributes', function (): void {
     $summary = new ConversationSummary();
 
-    expect($summary->getGuarded())->toBe([]);
+    expect($summary->getGuarded())->toBe([], 'The model should have an empty list of guarded attributes.');
 });
 
 it('has correct casts', function (): void {

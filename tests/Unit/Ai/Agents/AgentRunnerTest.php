@@ -158,7 +158,7 @@ describe('messages', function (): void {
         $messages = $this->agent->messages();
 
         expect($messages)->toBeArray()
-            ->toHaveCount(0);
+            ->toHaveSameSize([]);
     });
 
     it('excludes the pending turn for the active stream from conversation context', function (): void {

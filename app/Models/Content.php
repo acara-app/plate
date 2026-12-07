@@ -12,7 +12,9 @@ use BackedEnum;
 use Carbon\CarbonInterface;
 use Database\Factories\ContentFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -50,12 +52,11 @@ use Illuminate\Support\Facades\Storage;
  * @property-read CarbonInterface $created_at
  * @property-read CarbonInterface $updated_at
  */
+#[Unguarded]
 final class Content extends Model
 {
     /** @use HasFactory<ContentFactory> */
     use HasFactory;
-
-    protected $guarded = [];
 
     /**
      * @return array<string, string>
@@ -86,18 +87,14 @@ final class Content extends Model
         return $this->hasMany(self::class, 'translation_group', 'translation_group');
     }
 
-    protected function getCategoryAttribute(?string $value): FoodCategory|PostCategory|null
+    /** @return Attribute<FoodCategory|PostCategory|null, FoodCategory|PostCategory|string|null> */
+    protected function category(): Attribute
     {
-        return match ($this->type) {
-            ContentType::Food => $value ? FoodCategory::tryFrom($value) : null,
-            ContentType::Post => $value ? PostCategory::tryFrom($value) : null,
+        return Attribute::make(get: fn (mixed $value): FoodCategory|PostCategory|null => match ($this->type) {
+            ContentType::Food => is_string($value) ? FoodCategory::tryFrom($value) : null,
+            ContentType::Post => is_string($value) ? PostCategory::tryFrom($value) : null,
             default => null,
-        };
-    }
-
-    protected function setCategoryAttribute(FoodCategory|PostCategory|string|null $value): void
-    {
-        $this->attributes['category'] = $value instanceof BackedEnum ? $value->value : $value;
+        }, set: fn (FoodCategory|PostCategory|string|null $value): array => ['category' => $value instanceof BackedEnum ? $value->value : $value])->withoutObjectCaching();
     }
 
     /**
@@ -154,165 +151,182 @@ final class Content extends Model
         $query->where('locale', $locale);
     }
 
-    protected function getImageUrlAttribute(): ?string
+    /** @return Attribute<string|null, never> */
+    protected function imageUrl(): Attribute
     {
-        if (! $this->image_path) {
-            return null;
-        }
+        return Attribute::get(function (): ?string {
+            if (! $this->image_path) {
+                return null;
+            }
+            if (str_starts_with($this->image_path, 'https://')) {
+                return $this->image_path;
+            }
 
-        if (str_starts_with($this->image_path, 'https://')) {
-            return $this->image_path;
-        }
-
-        return Storage::disk('s3_public')->url($this->image_path);
+            return Storage::disk('s3_public')->url($this->image_path);
+        });
     }
 
-    protected function getMetaAttribute(): ?ContentMetaData
+    /** @return Attribute<ContentMetaData|null, never> */
+    protected function meta(): Attribute
     {
-        $data = $this->meta_data;
+        return Attribute::get(function (): ?ContentMetaData {
+            $data = $this->meta_data;
+            if ($data === null) {
+                return null;
+            }
 
-        if ($data === null) {
-            return null;
-        }
-
-        return new ContentMetaData(
-            seoTitle: $data['seo_title'] ?? '',
-            seoDescription: $data['seo_description'] ?? '',
-            manualLinks: $data['manual_links'] ?? [],
-        );
+            return new ContentMetaData(
+                seoTitle: $data['seo_title'] ?? '',
+                seoDescription: $data['seo_description'] ?? '',
+                manualLinks: $data['manual_links'] ?? [],
+            );
+        })->withoutObjectCaching();
     }
 
-    protected function getMetaTitleAttribute(): string
+    /** @return Attribute<string, never> */
+    protected function metaTitle(): Attribute
     {
-        $meta = $this->meta;
+        return Attribute::get(function (): string {
+            $meta = $this->meta;
+            if ($meta === null) {
+                return '';
+            }
 
-        if ($meta === null) {
-            return '';
-        }
-
-        return $meta->seoTitle;
+            return $meta->seoTitle;
+        });
     }
 
-    protected function getMetaDescriptionAttribute(): string
+    /** @return Attribute<string, never> */
+    protected function metaDescription(): Attribute
     {
-        $meta = $this->meta;
+        return Attribute::get(function (): string {
+            $meta = $this->meta;
+            if ($meta === null) {
+                return '';
+            }
 
-        if ($meta === null) {
-            return '';
-        }
-
-        return $meta->seoDescription;
+            return $meta->seoDescription;
+        });
     }
 
-    protected function getDisplayNameAttribute(): string
+    /** @return Attribute<string, never> */
+    protected function displayName(): Attribute
     {
-        /** @var string $displayName */
-        $displayName = $this->body['display_name'] ?? $this->title;
+        return Attribute::get(function (): string {
+            /** @var string $displayName */
+            $displayName = $this->body['display_name'] ?? $this->title;
 
-        return $displayName;
+            return $displayName;
+        });
     }
 
-    protected function getDiabeticInsightAttribute(): ?string
+    /** @return Attribute<string|null, never> */
+    protected function diabeticInsight(): Attribute
     {
-        /** @var string|null $insight */
-        $insight = $this->body['diabetic_insight'] ?? null;
+        return Attribute::get(function (): ?string {
+            /** @var string|null $insight */
+            $insight = $this->body['diabetic_insight'] ?? null;
 
-        return $insight;
+            return $insight;
+        });
     }
 
-    /**
-     * @return array<string, float|int|null>
-     */
-    protected function getNutritionAttribute(): array
+    /** @return Attribute<array<string, float|int|null>, never> */
+    protected function nutrition(): Attribute
     {
-        /** @var array<string, float|int|null> $nutrition */
-        $nutrition = $this->body['nutrition'] ?? [];
+        return Attribute::get(function (): array {
+            /** @var array<string, float|int|null> $nutrition */
+            $nutrition = $this->body['nutrition'] ?? [];
 
-        return $nutrition;
+            return $nutrition;
+        });
     }
 
-    protected function getGlycemicAssessmentAttribute(): ?string
+    /** @return Attribute<string|null, never> */
+    protected function glycemicAssessment(): Attribute
     {
-        /** @var string|null $assessment */
-        $assessment = $this->body['glycemic_assessment'] ?? null;
+        return Attribute::get(function (): ?string {
+            /** @var string|null $assessment */
+            $assessment = $this->body['glycemic_assessment'] ?? null;
 
-        return $assessment;
+            return $assessment;
+        });
     }
 
-    protected function getGlycemicIndexAttribute(): int
+    /** @return Attribute<int, never> */
+    protected function glycemicIndex(): Attribute
     {
-        /** @var int|null $storedGi */
-        $storedGi = $this->body['glycemic_index'] ?? null;
+        return Attribute::get(function (): int {
+            /** @var int|null $storedGi */
+            $storedGi = $this->body['glycemic_index'] ?? null;
+            if ($storedGi !== null) {
+                return $storedGi;
+            }
+            $category = $this->category;
+            if ($category instanceof FoodCategory) {
+                return $category->averageGlycemicIndex();
+            }
 
-        if ($storedGi !== null) {
-            return $storedGi;
-        }
-
-        $category = $this->category;
-
-        if ($category instanceof FoodCategory) {
-            return $category->averageGlycemicIndex();
-        }
-
-        return 50;
+            return 50;
+        });
     }
 
-    protected function getGlycemicLoadAttribute(): string
+    /** @return Attribute<string, never> */
+    protected function glycemicLoad(): Attribute
     {
-        /** @var string|null $load */
-        $load = $this->body['glycemic_load'] ?? null;
+        return Attribute::get(function (): string {
+            /** @var string|null $load */
+            $load = $this->body['glycemic_load'] ?? null;
+            if ($load !== null) {
+                return $load;
+            }
+            $numericGl = $this->glycemic_load_numeric;
 
-        if ($load !== null) {
-            return $load;
-        }
-
-        $numericGl = $this->glycemic_load_numeric;
-
-        return match (true) {
-            $numericGl <= 10 => 'low',
-            $numericGl <= 19 => 'medium',
-            default => 'high',
-        };
+            return match (true) {
+                $numericGl <= 10 => 'low',
+                $numericGl <= 19 => 'medium',
+                default => 'high',
+            };
+        });
     }
 
-    protected function getGlycemicLoadNumericAttribute(): float
+    /** @return Attribute<float, never> */
+    protected function glycemicLoadNumeric(): Attribute
     {
-        /** @var float|null $storedGl */
-        $storedGl = $this->body['glycemic_load_numeric'] ?? null;
+        return Attribute::get(function (): float {
+            /** @var float|null $storedGl */
+            $storedGl = $this->body['glycemic_load_numeric'] ?? null;
+            if ($storedGl !== null) {
+                return $storedGl;
+            }
+            $nutrition = $this->nutrition;
+            $carbs = (float) ($nutrition['carbs'] ?? 0);
+            $fiber = (float) ($nutrition['fiber'] ?? 0);
+            $netCarbs = max(0, $carbs - $fiber);
+            $gi = $this->glycemic_index;
 
-        if ($storedGl !== null) {
-            return $storedGl;
-        }
-
-        $nutrition = $this->nutrition;
-        $carbs = (float) ($nutrition['carbs'] ?? 0);
-        $fiber = (float) ($nutrition['fiber'] ?? 0);
-        $netCarbs = max(0, $carbs - $fiber);
-
-        $gi = $this->glycemic_index;
-
-        return round(($gi * $netCarbs) / 100, 1);
+            return round(($gi * $netCarbs) / 100, 1);
+        });
     }
 
-    protected function getCategoryLabelAttribute(): string
+    /** @return Attribute<string, never> */
+    protected function categoryLabel(): Attribute
     {
-        return $this->category?->label() ?? 'Uncategorized';
+        return Attribute::get(fn (): string => $this->category?->label() ?? 'Uncategorized');
     }
 
-    /**
-     * @return array<int, array{slug: string, anchor: string}>
-     */
-    protected function getManualLinksAttribute(): array
+    /** @return Attribute<array<int, array{slug: string, anchor: string}>, never> */
+    protected function manualLinks(): Attribute
     {
-        $metaData = $this->meta_data;
+        return Attribute::get(function (): array {
+            $metaData = $this->meta_data;
+            if ($metaData === null) {
+                return [];
+            }
+            /** @var array<int, array{slug: string, anchor: string}> $links */
+            $links = $metaData['manual_links'] ?? [];
 
-        if ($metaData === null) {
-            return [];
-        }
-
-        /** @var array<int, array{slug: string, anchor: string}> $links */
-        $links = $metaData['manual_links'] ?? [];
-
-        return $links;
+            return $links;
+        });
     }
 }

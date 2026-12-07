@@ -6,6 +6,7 @@ namespace App\Models;
 
 use Carbon\CarbonInterface;
 use Database\Factories\MobileTwoFactorChallengeFactory;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\MassPrunable;
@@ -25,17 +26,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @codeCoverageIgnore
  */
+#[Unguarded]
 final class MobileTwoFactorChallenge extends Model
 {
     /** @use HasFactory<MobileTwoFactorChallengeFactory> */
     use HasFactory;
 
     use MassPrunable;
-
-    /**
-     * @var list<string>
-     */
-    protected $guarded = [];
 
     public function isExpired(): bool
     {

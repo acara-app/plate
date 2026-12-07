@@ -7,6 +7,7 @@ namespace App\Models;
 use Carbon\CarbonInterface;
 use Database\Factories\PlanPurchaseFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -46,6 +47,7 @@ use Illuminate\Support\Str;
  * @property-read CarbonInterface $created_at
  * @property-read CarbonInterface $updated_at
  */
+#[Unguarded]
 final class PlanPurchase extends Model
 {
     /** @use HasFactory<PlanPurchaseFactory> */
@@ -57,11 +59,6 @@ final class PlanPurchase extends Model
     public const int CLAIM_LINK_MINUTES = 60;
 
     public const int FAILED_CHECKOUT_SETTLE_MINUTES = 5;
-
-    /**
-     * @var list<string>
-     */
-    protected $guarded = [];
 
     /**
      * @var array<string, mixed>

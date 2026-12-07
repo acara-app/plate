@@ -18,9 +18,15 @@ final class SelectSnapModelCommand extends Command
 {
     public function handle(): int
     {
-        $baseline = BenchmarkRun::query()->findOrFail($this->argument('baseline'))->toHarnessReport();
+        $baseline = BenchmarkRun::query()->findOrFail($this->input()->string('baseline')->toString())->toHarnessReport();
         $qualified = [];
-        foreach ($this->argument('candidates') as $id) {
+        foreach ($this->input()->array('candidates') as $id) {
+            if (! is_int($id) && ! is_string($id)) {
+                $this->error('Candidate run IDs must be integers or strings.');
+
+                return self::FAILURE;
+            }
+
             $report = BenchmarkRun::query()->findOrFail($id)->toHarnessReport();
             if (! $this->qualifies($report, $baseline)) {
                 $this->warn('Run '.$id.' failed the release gates.');

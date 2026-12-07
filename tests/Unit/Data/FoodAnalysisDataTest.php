@@ -104,8 +104,7 @@ it('can be converted to array', function (): void {
 
     expect($array)
         ->toBeArray()
-        ->toHaveKey('items')
-        ->toHaveKey('confidence')
+        ->toHaveKeys(['items', 'confidence'])
         ->and($array['confidence'])->toBe(95)
         ->and($array['items'])->toHaveCount(1);
 });
@@ -125,5 +124,5 @@ it('handles empty items array', function (): void {
     expect($analysisData)
         ->totalCalories->toBe(0.0)
         ->confidence->toBe(0)
-        ->and($analysisData->items)->toHaveCount(0);
+        ->and($analysisData->items)->toHaveSameSize([]);
 });

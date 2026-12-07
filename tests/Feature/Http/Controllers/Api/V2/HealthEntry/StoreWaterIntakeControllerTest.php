@@ -62,7 +62,7 @@ it('replaces the day’s amount and clears it when every cup is emptied', functi
         ->assertOk()
         ->assertJsonPath('wellness.water_ml', 0);
 
-    expect(apiLogbookStoredWater($this->user))->toBe([]);
+    expect(apiLogbookStoredWater($this->user))->toBe([], 'The API should leave the water log empty.');
 });
 
 it('shares one logged amount with the web logbook', function (): void {
@@ -96,7 +96,7 @@ it('rejects water it cannot save', function (array $payload, string $field): voi
         ->assertUnprocessable()
         ->assertJsonValidationErrors($field);
 
-    expect(apiLogbookStoredWater($this->user))->toBe([]);
+    expect(apiLogbookStoredWater($this->user))->toBe([], 'The API should leave the water log empty.');
 })->with([
     'no amount' => [['date' => '2026-10-19'], 'amount_ml'],
     'no day' => [['amount_ml' => 250], 'date'],

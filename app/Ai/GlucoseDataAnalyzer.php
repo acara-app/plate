@@ -227,7 +227,7 @@ final readonly class GlucoseDataAnalyzer
      */
     private function calculateAverage(?Collection $readings): ?float
     {
-        if (! $readings || $readings->isEmpty()) {
+        if (! $readings instanceof Collection || $readings->isEmpty()) {
             return null;
         }
 

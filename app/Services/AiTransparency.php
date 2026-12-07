@@ -22,7 +22,7 @@ final class AiTransparency
             ],
             [
                 'q' => 'How accurate are calorie estimates from food photos?',
-                'a' => 'Treat every number as an estimate, not a measurement. Accuracy depends on photo clarity, lighting, and how visible each ingredient is — and portion size is the hardest part: published evaluations of AI photo analysis find errors are driven mostly by portion estimation, with underestimation that grows as portions get larger. Mixed dishes, sauces, and cooking oils are harder than visible whole foods. The confidence score is the model\'s own judgment of how clearly it could see the meal, not a measured error range. We publish a full breakdown on our AI accuracy page.',
+                'a' => "Treat every number as an estimate, not a measurement. Accuracy depends on photo clarity, lighting, and how visible each ingredient is — and portion size is the hardest part: published evaluations of AI photo analysis find errors are driven mostly by portion estimation, with underestimation that grows as portions get larger. Mixed dishes, sauces, and cooking oils are harder than visible whole foods. The confidence score is the model's own judgment of how clearly it could see the meal, not a measured error range. We publish a full breakdown on our AI accuracy page.",
             ],
             [
                 'q' => 'What types of food can the AI recognize?',
@@ -65,7 +65,7 @@ final class AiTransparency
     public static function pipeline(): array
     {
         return [
-            'Your photo goes through Acara\'s multimodal AI pipeline — a single pass that combines image understanding with nutrition reasoning to read your meal.',
+            "Your photo goes through Acara's multimodal AI pipeline — a single pass that combines image understanding with nutrition reasoning to read your meal.",
             'In that one pass, the model identifies each distinct food item it can see, estimates the portion size visually, and generates calories, protein, carbohydrate, fat, and fiber for every item plus meal totals — values drawn from its training knowledge of standard nutrition references such as USDA FoodData Central, not retrieved from a database.',
             "Every analysis also returns a confidence score from 0 to 100, which is the model's own assessment of how clearly it could see and recognize the meal.",
             'The same engine powers both the free Snap to Track tool and the full app. The difference: in the full app, scans save straight to your food log, where you can edit any item or portion at any time.',
@@ -123,7 +123,7 @@ final class AiTransparency
     public static function confidence(): array
     {
         return [
-            'The confidence score is the model\'s self-assessment of how clearly it could see and recognize your meal — good lighting and visible, distinct items push it up; clutter, occlusion, and dim photos push it down.',
+            "The confidence score is the model's self-assessment of how clearly it could see and recognize your meal — good lighting and visible, distinct items push it up; clutter, occlusion, and dim photos push it down.",
             'It is not a calibrated error range. A score of 85 does not mean the values are within 15% of the truth, and it does not mean an 85% chance of being right. We have not yet measured how actual error relates to this score — that mapping is one of the main goals of our internal benchmark.',
             'No confidence level makes these values appropriate for medication decisions. Use the score the way it is intended: as a prompt for healthy skepticism, not as a guarantee.',
         ];

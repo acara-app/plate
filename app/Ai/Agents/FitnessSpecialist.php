@@ -19,7 +19,7 @@ final class FitnessSpecialist extends SpecialistAgent
 
     public function description(): string
     {
-        return 'Delegate fitness and wellness questions to a specialist that can build workout programs, suggest wellness routines (sleep, stress, mobility, recovery), and report the user\'s fitness goals. Pass a complete, self-contained task that includes any relevant user context (experience level, available equipment, goals, constraints) — the specialist cannot see the chat history.';
+        return "Delegate fitness and wellness questions to a specialist that can build workout programs, suggest wellness routines (sleep, stress, mobility, recovery), and report the user's fitness goals. Pass a complete, self-contained task that includes any relevant user context (experience level, available equipment, goals, constraints) — the specialist cannot see the chat history.";
     }
 
     protected function promptView(): string

@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
 
-uses(TestCase::class, LazilyRefreshDatabase::class);
+pest()->extend(TestCase::class)->use(LazilyRefreshDatabase::class);
 
 it('explains how to get a new link when the password reset link is malformed', function (): void {
     visit(route('password.reset', ['token' => 'copied.token', 'email' => 'reader@example.com'], absolute: false))

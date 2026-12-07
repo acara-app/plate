@@ -105,6 +105,6 @@ it('names only tools that exist in Plate', function (): void {
     foreach (glob(resource_path('skills/*/SKILL.md')) as $skill) {
         preg_match_all('/`([a-z]+(?:_[a-z]+)+)`/', (string) file_get_contents($skill), $named);
 
-        expect(array_diff($named[1], $names, ['dietary_preferences']))->toBe([]);
+        expect(array_diff($named[1], $names, ['dietary_preferences']))->toBe([], 'A skill should reference only registered tools.');
     }
 });

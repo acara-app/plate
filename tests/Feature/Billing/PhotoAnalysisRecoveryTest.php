@@ -52,7 +52,7 @@ it('recovers the charged meal into the same request after the worker fails befor
         ->and(AnalysisDraft::query()->sole()->token_hash)->toBe(AnalysisDraft::hashToken($request->draft_token))
         ->and($access->entitlement(null, $context->guestId)->remaining)->toBe(1);
 
-    $cached = $access->analyze($context, fn () => throw new RuntimeException('Recovery must reuse the completed analysis'));
+    $cached = $access->analyze($context, fn (): never => throw new RuntimeException('Recovery must reuse the completed analysis'));
     expect($cached->totalCalories)->toBe($result->totalCalories);
     FoodPhotoAnalyzerAgent::assertNeverPrompted();
 });
@@ -92,7 +92,7 @@ it('releases a timed-out pending scan and rejects its late result without chargi
     expect(resolve(ResolvesFailedPhotoAnalysis::class)->handle($context))->toBeNull()
         ->and($access->entitlement(null, $context->guestId)->remaining)->toBe(1);
 
-    $access->analyze($replacement, fn () => throw new RuntimeException('The completed retry must be reused'));
+    $access->analyze($replacement, fn (): never => throw new RuntimeException('The completed retry must be reused'));
     expect($access->entitlement(null, $context->guestId)->remaining)->toBe(1);
     FoodPhotoAnalyzerAgent::assertNeverPrompted();
 });

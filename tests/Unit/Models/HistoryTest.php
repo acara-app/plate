@@ -15,7 +15,7 @@ covers(History::class);
 it('has correct fillable attributes', function (): void {
     $history = new History();
 
-    expect($history->getGuarded())->toBe([]);
+    expect($history->getGuarded())->toBe([], 'The model should have an empty list of guarded attributes.');
 });
 
 it('has correct casts', function (): void {

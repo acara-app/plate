@@ -6,6 +6,7 @@ namespace App\Models;
 
 use Carbon\CarbonInterface;
 use Database\Factories\MobileAuthNonceFactory;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\MassPrunable;
@@ -22,17 +23,13 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @codeCoverageIgnore
  */
+#[Unguarded]
 final class MobileAuthNonce extends Model
 {
     /** @use HasFactory<MobileAuthNonceFactory> */
     use HasFactory;
 
     use MassPrunable;
-
-    /**
-     * @var list<string>
-     */
-    protected $guarded = [];
 
     public function isExpired(): bool
     {

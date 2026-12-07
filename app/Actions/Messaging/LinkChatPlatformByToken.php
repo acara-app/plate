@@ -13,28 +13,28 @@ final readonly class LinkChatPlatformByToken
 {
     public function handle(ChatPlatform $platform, string $platformUserId, string $token): ?UserChatPlatformLink
     {
-        $pending = UserChatPlatformLink::query()
-            ->with('user')
+        $pending = UserChatPlatformLink::with('user')
             ->where('platform', $platform)
             ->where('linking_token', $token)
             ->whereFuture('token_expires_at')
             ->first();
 
-        if ($pending === null || $pending->user === null) {
+        $user = $pending?->user;
+
+        if ($pending === null || $user === null) {
             return null;
         }
 
-        return DB::transaction(function () use ($pending, $platform, $platformUserId): UserChatPlatformLink {
+        return DB::transaction(function () use ($pending, $user, $platform, $platformUserId): UserChatPlatformLink {
             UserChatPlatformLink::query()
-                ->where('platform', $platform)
-                ->where('id', '!=', $pending->id)
+                ->where('platform', $platform)->whereKeyNot($pending)
                 ->where(function (Builder $query) use ($pending, $platformUserId): void {
                     $query->where('user_id', $pending->user_id)
                         ->orWhere('platform_user_id', $platformUserId);
                 })
                 ->delete();
 
-            $pending->markAsLinked($pending->user, $platformUserId);
+            $pending->markAsLinked($user, $platformUserId);
             $pending->refresh();
             $pending->load('user');
 

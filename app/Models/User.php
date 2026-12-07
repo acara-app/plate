@@ -15,7 +15,9 @@ use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -72,17 +74,13 @@ use Laravel\Sanctum\HasApiTokens;
     'two_factor_secret',
     'two_factor_recovery_codes',
 ])]
+#[Unguarded]
 final class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /**
      * @use HasFactory<UserFactory>
      */
     use Billable, HasApiTokens, HasFactory, Notifiable, PasskeyAuthenticatable, Prunable, TwoFactorAuthenticatable;
-
-    /**
-     * @var list<string>
-     */
-    protected $guarded = [];
 
     public function getAuthPassword(): string
     {
@@ -339,37 +337,40 @@ final class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         resolve(DeleteUser::class)->handle($this, notify: false);
     }
 
-    protected function getIsVerifiedAttribute(?bool $isVerified): bool
+    /** @return Attribute<bool, never> */
+    protected function isVerified(): Attribute
     {
-        if (collect(config()->array('sponsors.admin_emails'))->contains($this->email)) {
-            return true;
-        }
+        return Attribute::get(function (mixed $isVerified): bool {
+            if (collect(config()->array('sponsors.admin_emails'))->contains($this->email)) {
+                return true;
+            }
+            if ($this->hasActiveSubscription()) {
+                return true;
+            }
 
-        if ($this->hasActiveSubscription()) {
-            return true;
-        }
-
-        if ($isVerified === null) {
-            return false;
-        }
-
-        return $isVerified;
+            return (bool) $isVerified;
+        });
     }
 
-    protected function getHasMealPlanAttribute(): bool
+    /** @return Attribute<bool, never> */
+    protected function hasMealPlan(): Attribute
     {
-        return $this->mealPlans()->exists();
+        return Attribute::get(fn (): bool => $this->mealPlans()->exists());
     }
 
-    protected function getIsOnboardedAttribute(): bool
+    /** @return Attribute<bool, never> */
+    protected function isOnboarded(): Attribute
     {
-        return $this->profile->onboarding_completed ?? false;
+        return Attribute::get(fn (): bool => $this->profile->onboarding_completed ?? false);
     }
 
-    protected function getNotificationSettingsAttribute(): UserSettingsData
+    /** @return Attribute<UserSettingsData, never> */
+    protected function notificationSettings(): Attribute
     {
-        // @codeCoverageIgnoreStart
-        return UserSettingsData::from($this->settings ?? []);
-        // @codeCoverageIgnoreEnd
+        return Attribute::get(function (): UserSettingsData {
+            // @codeCoverageIgnoreStart
+            return UserSettingsData::from($this->settings ?? []);
+            // @codeCoverageIgnoreEnd
+        })->withoutObjectCaching();
     }
 }

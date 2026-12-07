@@ -22,11 +22,7 @@ it('contains the correct number of foods', function (): void {
 it('each food item is an array with correct keys', function (): void {
     $foods = MediterraneanDietFoods::all();
 
-    foreach ($foods as $food) {
-        expect($food)
-            ->toBeArray()
-            ->toHaveKeys(['name', 'calories', 'protein', 'fat', 'saturated_fat', 'fiber']);
-    }
+    expect($foods)->each->toBeArray()->toHaveKeys(['name', 'calories', 'protein', 'fat', 'saturated_fat', 'fiber']);
 });
 
 it('contains vegetables', function (): void {

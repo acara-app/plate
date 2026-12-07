@@ -23,6 +23,7 @@ use App\Utilities\LanguageUtil;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Inertia\Inertia;
 use Throwable;
 
@@ -123,7 +124,7 @@ final readonly class AnalyzeSnapToTrackPhotoController
         $path = $photo->getRealPath();
 
         if (is_string($path) && file_exists($path)) {
-            @unlink($path);
+            File::delete($path);
         }
     }
 }

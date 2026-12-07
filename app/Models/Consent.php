@@ -8,6 +8,7 @@ use App\Enums\ConsentPurpose;
 use App\Enums\ConsentSource;
 use Carbon\CarbonInterface;
 use Database\Factories\ConsentFactory;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -23,12 +24,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read CarbonInterface $created_at
  * @property-read CarbonInterface $updated_at
  */
+#[Unguarded]
 final class Consent extends Model
 {
     /** @use HasFactory<ConsentFactory> */
     use HasFactory;
-
-    protected $guarded = [];
 
     /**
      * @return BelongsTo<User, $this>

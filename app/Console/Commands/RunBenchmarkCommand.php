@@ -38,14 +38,14 @@ final class RunBenchmarkCommand extends Command
     {
         $photoModel = PhotoModel::standard();
         $model = new PhotoModel(
-            provider: $this->option('provider') ?: $photoModel->provider,
-            model: $this->option('model') ?: $photoModel->model,
+            provider: $this->input()->string('provider')->toString() ?: $photoModel->provider,
+            model: $this->input()->string('model')->toString() ?: $photoModel->model,
             maxTokens: max(1, (int) $this->option('max-tokens')),
         );
 
         $repeats = max(1, (int) $this->option('repeats'));
 
-        $query = BenchmarkMeal::query()->with('items')->orderBy('code');
+        $query = BenchmarkMeal::with('items')->orderBy('code');
 
         if ($this->option('smoke')) {
             $query->limit(self::SMOKE_LIMIT); // @codeCoverageIgnore

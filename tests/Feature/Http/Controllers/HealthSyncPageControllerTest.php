@@ -17,9 +17,7 @@ it('shows the configured iOS requirements and download link on the landing page'
         ->assertViewIs('health-sync.index')
         ->assertSee('Acara Health Sync')
         ->assertSee('End-to-End Encrypted')
-        ->assertDontSee('Coming soon to the App Store')
-        ->assertSee('iOS 19.2 or later')
-        ->assertSee('href="https://example.com/health-sync"', false)
+        ->assertDontSee('Coming soon to the App Store')->assertSee('iOS 19.2 or later')->assertSeeHtml('href="https://example.com/health-sync"')
         ->assertSee(route('health-sync.setup'));
 });
 
