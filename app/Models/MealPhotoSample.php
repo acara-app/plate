@@ -6,6 +6,7 @@ namespace App\Models;
 
 use Carbon\CarbonInterface;
 use Database\Factories\MealPhotoSampleFactory;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -24,6 +25,7 @@ use Illuminate\Support\Facades\Storage;
  * @property-read CarbonInterface $created_at
  * @property-read CarbonInterface $updated_at
  */
+#[Unguarded]
 final class MealPhotoSample extends Model
 {
     /** @use HasFactory<MealPhotoSampleFactory> */
@@ -36,8 +38,6 @@ final class MealPhotoSample extends Model
     public const string PUBLIC_DIRECTORY = self::DIRECTORY.'/public';
 
     public const int RETENTION_MONTHS = 24;
-
-    protected $guarded = [];
 
     public static function directoryFor(User $user): string
     {

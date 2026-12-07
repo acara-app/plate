@@ -31,9 +31,7 @@ it('opens the in-app scanner from every Snap to Track link for accounts that can
 
     $response = $this->get(route('home'))
         ->assertOk()
-        ->assertViewHas('canUseApp', true)
-        ->assertSee('snap_to_track_app_cta_click')
-        ->assertDontSee('"snap_to_track_cta_click"', false);
+        ->assertViewHas('canUseApp', true)->assertSee('snap_to_track_app_cta_click')->assertDontSeeHtml('"snap_to_track_cta_click"');
 
     expect(mb_substr_count((string) $response->getContent(), 'href="'.route('snap-to-track.index').'"'))->toBe(5);
 })->with([
@@ -50,9 +48,7 @@ it('keeps the free public scanner for guests and unverified accounts', function 
 
     $this->get(route('home'))
         ->assertOk()
-        ->assertViewHas('canUseApp', false)
-        ->assertSee('snap_to_track_cta_click')
-        ->assertDontSee(route('snap-to-track.index'), false);
+        ->assertViewHas('canUseApp', false)->assertSee('snap_to_track_cta_click')->assertDontSeeHtml(route('snap-to-track.index'));
 })->with([
     'guest' => [false],
     'unverified account' => [true],

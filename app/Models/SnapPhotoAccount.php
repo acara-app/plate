@@ -55,6 +55,6 @@ final class SnapPhotoAccount extends Model
         $periods = SnapPhotoPeriod::query()->where('subject', $this->subject)->pluck('id');
 
         SnapPhotoRequest::query()->where('subject', $this->subject)->orWhereIn('period_id', $periods)->delete();
-        SnapPhotoPeriod::query()->whereIn('id', $periods)->delete();
+        SnapPhotoPeriod::query()->whereKey($periods)->delete();
     }
 }

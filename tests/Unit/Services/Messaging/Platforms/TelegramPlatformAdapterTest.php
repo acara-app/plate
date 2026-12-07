@@ -31,7 +31,7 @@ it('falls back to empty strings when config values are missing', function (): vo
 
     $adapter = new TelegramPlatformAdapter;
 
-    expect($adapter->botUsername())->toBe('');
+    expect($adapter->botUsername())->toBe('', 'An unconfigured bot should have an empty username.');
     expect($adapter->deepLinkUrl())->toBe('/');
 });
 

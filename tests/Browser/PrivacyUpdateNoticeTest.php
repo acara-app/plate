@@ -8,7 +8,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
 
-uses(TestCase::class, LazilyRefreshDatabase::class);
+pest()->extend(TestCase::class)->use(LazilyRefreshDatabase::class);
 
 it('dismisses the privacy update notice', function (): void {
     $user = User::factory()->create(['created_at' => '2026-10-01 09:00:00']);

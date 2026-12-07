@@ -16,13 +16,13 @@ beforeEach(function (): void {
 });
 
 it('returns empty array when conversation is null', function (): void {
-    expect($this->action->handle(null))->toBe([]);
+    expect($this->action->handle(null))->toBe([], 'The conversation should have an empty message list.');
 });
 
 it('returns empty array when conversation has no messages', function (): void {
     $this->conversation->load('messages');
 
-    expect($this->action->handle($this->conversation))->toBe([]);
+    expect($this->action->handle($this->conversation))->toBe([], 'The conversation should have an empty message list.');
 });
 
 it('maps a text-only history message to the correct structure', function (): void {

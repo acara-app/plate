@@ -747,7 +747,7 @@ describe('approval callbacks', function (): void {
 
         app()->instance(ProcessesAdvisorMessage::class, telegramAdvisor(
             fn (): array => ['response' => '', 'conversation_id' => 'conv-x', 'pending_approvals' => []],
-            fn () => throw new RuntimeException('provider exploded'),
+            fn (): never => throw new RuntimeException('provider exploded'),
         ));
 
         sendCallback($this, 'approve');

@@ -42,7 +42,7 @@ it('creates the user message and pending assistant message before the stream job
         ->and($messages[0]->chatStreamStatus())->toBe(History::STREAM_STATUS_SUBMITTED)
         ->and($messages[1]->id)->toBe($turn->assistantMessageId)
         ->and($messages[1]->role)->toBe(MessageRole::Assistant)
-        ->and($messages[1]->content)->toBe('')
+        ->and($messages[1]->content)->toBe('', 'A pending reply should start with an empty message.')
         ->and($messages[1]->isPendingStreamAssistant())->toBeTrue()
         ->and($messages[1]->chatStreamMeta()['user_message_id'])->toBe($turn->userMessageId);
 });

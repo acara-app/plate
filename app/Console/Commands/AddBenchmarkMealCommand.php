@@ -39,7 +39,7 @@ final class AddBenchmarkMealCommand extends Command
 
     public function handle(): int
     {
-        $photoPath = (string) $this->argument('photo');
+        $photoPath = $this->input()->string('photo')->toString();
 
         if (! File::exists($photoPath)) {
             // @codeCoverageIgnoreStart

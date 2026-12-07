@@ -31,7 +31,7 @@ final class InspectEntitlementCommand extends Command
         PhotoPlanCatalog $photoPlans,
         ResolveAiAllowance $allowances,
     ): int {
-        $identifier = (string) $this->argument('user');
+        $identifier = $this->input()->string('user')->toString();
         $user = $this->findUser($identifier);
 
         if (! $user instanceof User) {

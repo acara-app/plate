@@ -195,9 +195,7 @@ it('falls back x-default to post index when non-english post has no english tran
     $postUrl = route('post.locale.show', ['locale' => 'mn', 'slug' => $post->slug]);
 
     $this->get($postUrl)
-        ->assertOk()
-        ->assertViewIs('post.show')
-        ->assertSee('hreflang="x-default" href="'.route('post.index').'"', false);
+        ->assertOk()->assertViewIs('post.show')->assertSeeHtml('hreflang="x-default" href="'.route('post.index').'"');
 });
 
 it('shows hreflang for both locales and x-default pointing to english translation', function (): void {
@@ -213,10 +211,7 @@ it('shows hreflang for both locales and x-default pointing to english translatio
     $mnSlug = Content::query()->where('locale', 'mn')->where('translation_group', $group)->first()->slug;
     $response = $this->get(route('post.locale.show', ['locale' => 'mn', 'slug' => $mnSlug]));
 
-    $response->assertOk()
-        ->assertSee('hreflang="mn"', false)
-        ->assertSee('hreflang="en"', false)
-        ->assertSee('hreflang="x-default" href="'.route('post.show', $enPost->slug).'"', false);
+    $response->assertOk()->assertSeeHtml('hreflang="mn"')->assertSeeHtml('hreflang="en"')->assertSeeHtml('hreflang="x-default" href="'.route('post.show', $enPost->slug).'"');
 });
 
 it('sets x-default to self for english post', function (): void {
@@ -224,9 +219,7 @@ it('sets x-default to self for english post', function (): void {
         'slug' => 'en-xdefault-test-'.Str::uuid()->toString(),
     ]);
 
-    $this->get(route('post.show', $post->slug))
-        ->assertOk()
-        ->assertSee('hreflang="x-default" href="'.route('post.show', $post->slug).'"', false);
+    $this->get(route('post.show', $post->slug))->assertOk()->assertSeeHtml('hreflang="x-default" href="'.route('post.show', $post->slug).'"');
 });
 
 it('falls back to slug-based translation lookup when translation group is null', function (): void {
@@ -246,10 +239,7 @@ it('falls back to slug-based translation lookup when translation group is null',
 
     $postUrl = route('post.locale.show', ['locale' => 'mn', 'slug' => $sharedSlug]);
 
-    $this->get($postUrl)
-        ->assertOk()
-        ->assertSee('hreflang="en"', false)
-        ->assertSee('hreflang="mn"', false);
+    $this->get($postUrl)->assertOk()->assertSeeHtml('hreflang="en"')->assertSeeHtml('hreflang="mn"');
 });
 
 it('generates correct canonical url for locale category page', function (): void {

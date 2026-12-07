@@ -7,7 +7,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
 
-uses(TestCase::class, LazilyRefreshDatabase::class);
+pest()->extend(TestCase::class)->use(LazilyRefreshDatabase::class);
 
 it('shows a shared label once and keeps the distinct flavor and portion basis alongside its own nutrients', function (): void {
     $user = User::factory()->create();

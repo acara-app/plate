@@ -61,7 +61,7 @@ it('collapses an unsupported code to the default language', function (): void {
 it('returns empty array when locale directory does not exist', function (): void {
     File::shouldReceive('isDirectory')->with(lang_path('xx'))->andReturn(false);
 
-    expect(LanguageUtil::translations('xx'))->toBe([]);
+    expect(LanguageUtil::translations('xx'))->toBe([], 'An unknown language should return an empty translation map.');
 });
 
 it('returns translations for existing locale', function (): void {

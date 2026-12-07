@@ -34,8 +34,8 @@ final class ReportSubscriberUsageCommand extends Command
         };
 
         /** @var Collection<int, Subscription> $subscriptions */
-        $subscriptions = Subscription::query()->get();
-        $users = User::query()->whereIn('id', $subscriptions->pluck('user_id'))->get()->keyBy('id');
+        $subscriptions = Subscription::all();
+        $users = User::query()->whereKey($subscriptions->pluck('user_id'))->get()->keyBy('id');
         $active = $subscriptions->filter(fn (Subscription $subscription): bool => $subscription->valid())->unique('user_id')->sortBy('user_id');
         $new = $subscriptions->filter(fn (Subscription $subscription): bool => $subscription->created_at?->greaterThanOrEqualTo($since) ?? false);
 
@@ -79,7 +79,7 @@ final class ReportSubscriberUsageCommand extends Command
     {
         $names = [];
 
-        foreach (SubscriptionProduct::query()->get() as $product) {
+        foreach (SubscriptionProduct::all() as $product) {
             foreach ([$product->stripe_price_id, $product->yearly_stripe_price_id] as $price) {
                 if (filled($price)) {
                     $names[$price] = $product->name;

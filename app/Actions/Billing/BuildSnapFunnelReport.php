@@ -67,8 +67,7 @@ final readonly class BuildSnapFunnelReport
 
     public function handle(CarbonImmutable $from, CarbonImmutable $to, bool $includeInternal = false, ?string $segmentBy = null): SnapFunnelReportData
     {
-        $journeys = SnapJourney::query()
-            ->with('events')
+        $journeys = SnapJourney::with('events')
             ->whereBetween('started_at', [$from, $to])
             ->unless($includeInternal, fn (Builder $query): Builder => $query->where('internal', false))
             ->oldest('started_at')
@@ -104,7 +103,7 @@ final readonly class BuildSnapFunnelReport
             ledgerStartedAt: $ledgerStartedAt?->toIso8601String(),
             paths: $this->paths($timelines->values()),
             segmentBy: $segmentBy,
-            segments: $segmentBy === null ? [] : $this->segments($journeys->toBase(), $timelines, $segmentBy),
+            segments: $segmentBy === null ? [] : $this->segments($journeys->toBase(), $timelines->all(), $segmentBy),
             problems: $this->problems($timelines->values()),
             rawEvents: $this->tally($timelines->flatMap(fn (Collection $events): array => $events->map(fn (SnapAnalyticsEvent $event): string => $event->name)->all())),
             payments: $this->payments($from, $to),
@@ -170,15 +169,16 @@ final readonly class BuildSnapFunnelReport
 
     /**
      * @param  Collection<int, SnapJourney>  $journeys
-     * @param  Collection<string, Collection<int, SnapAnalyticsEvent>>  $timelines
+     * @param  array<string, Collection<int, SnapAnalyticsEvent>>  $timelines
      * @return array<string, array{journeys: int, paths: array<string, list<array{stage: string, label: string, journeys: int}>>}>
      */
-    private function segments(Collection $journeys, Collection $timelines, string $segmentBy): array
+    private function segments(Collection $journeys, array $timelines, string $segmentBy): array
     {
         $segments = [];
 
         foreach ($journeys as $journey) {
-            $segments[$this->segment($journey, $timelines->get($journey->id, collect()), $segmentBy)][] = $timelines->get($journey->id, collect());
+            $events = $timelines[$journey->id];
+            $segments[$this->segment($journey, $events, $segmentBy)][] = $events;
         }
 
         ksort($segments);
@@ -235,7 +235,7 @@ final readonly class BuildSnapFunnelReport
     /** @return array{live: int, attributed: int, staff: int, unattributed: int, test_mode: int, subscriptions: int, subscriptions_paid: int, subscriptions_unpaid: array<string, int>} */
     private function payments(CarbonImmutable $from, CarbonImmutable $to): array
     {
-        $payments = SnapAnalyticsEvent::query()->with('journey')
+        $payments = SnapAnalyticsEvent::with('journey')
             ->where('name', SnapFunnelStage::FirstPayment->value)
             ->whereBetween('created_at', [$from, $to])
             ->get();

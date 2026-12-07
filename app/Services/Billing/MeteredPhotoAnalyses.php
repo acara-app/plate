@@ -238,7 +238,7 @@ final readonly class MeteredPhotoAnalyses implements ManagesPhotoAnalyses
             SnapPhotoAccount::query()->insertOrIgnore(['subject' => $subject]);
         }
 
-        $accounts = SnapPhotoAccount::query()->whereIn('subject', $subjects)->orderBy('subject')->lockForUpdate()->get()->keyBy('subject');
+        $accounts = SnapPhotoAccount::query()->whereKey($subjects)->orderBy('subject')->lockForUpdate()->get()->keyBy('subject');
         $owner = $guestSubject === null ? null : $accounts->get($guestSubject)?->owner;
         if ($userSubject !== null && $guestSubject !== null && $owner === null) {
             SnapPhotoAccount::query()->whereKey($guestSubject)->update(['owner' => $userSubject]);

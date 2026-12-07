@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\AnalysisDraftSource;
 use Carbon\CarbonInterface;
 use Database\Factories\MealEstimateDailyStatFactory;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -23,12 +24,11 @@ use Illuminate\Database\Eloquent\Model;
  * @property-read CarbonInterface $created_at
  * @property-read CarbonInterface $updated_at
  */
+#[Unguarded]
 final class MealEstimateDailyStat extends Model
 {
     /** @use HasFactory<MealEstimateDailyStatFactory> */
     use HasFactory;
-
-    protected $guarded = [];
 
     /**
      * @return array<string, string>

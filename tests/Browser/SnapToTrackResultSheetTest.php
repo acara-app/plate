@@ -12,7 +12,7 @@ use Pest\Browser\Api\AwaitableWebpage;
 use Tests\Helpers\FakeGuestCheckout;
 use Tests\TestCase;
 
-uses(TestCase::class, LazilyRefreshDatabase::class);
+pest()->extend(TestCase::class)->use(LazilyRefreshDatabase::class);
 
 function openGuestResultWithScansUsed(int $used): AwaitableWebpage
 {

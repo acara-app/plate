@@ -80,9 +80,7 @@ it('builds prompt with partial optional parameters', function (): void {
     $prompt = $this->builder->handle(
         $this->user,
         'dinner',
-        'Italian',
-        null,
-        null
+        'Italian'
     );
 
     expect($prompt)
@@ -106,8 +104,7 @@ it('builds prompt with only max calories', function (): void {
         $this->user,
         'snack',
         null,
-        200,
-        null
+        200
     );
 
     expect($prompt)

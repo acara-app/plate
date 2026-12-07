@@ -54,8 +54,7 @@ describe('build', function (): void {
         $result = $this->builder->build($request, $user);
 
         expect($result)
-            ->toHaveKey('instructions')
-            ->toHaveKey('tools')
+            ->toHaveKeys(['instructions', 'tools'])
             ->and($result['tools'])->toBeArray();
     });
 
@@ -199,7 +198,7 @@ describe('tools', function (): void {
 it('handles null user gracefully', function (): void {
     $request = new AgentRequest(message: 'Hello');
 
-    $result = $this->builder->build($request, null);
+    $result = $this->builder->build($request);
 
     expect($result['instructions'])
         ->toContain('You are Altani')

@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Data\NutrientValues;
 use App\Enums\Benchmark\TruthSource;
 use Database\Factories\BenchmarkMealItemFactory;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,12 +27,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $truth_ref
  * @property string|null $notes
  */
+#[Unguarded]
 final class BenchmarkMealItem extends Model
 {
     /** @use HasFactory<BenchmarkMealItemFactory> */
     use HasFactory;
-
-    protected $guarded = [];
 
     /**
      * @return BelongsTo<BenchmarkMeal, $this>

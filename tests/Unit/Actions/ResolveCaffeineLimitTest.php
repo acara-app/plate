@@ -62,7 +62,7 @@ it('detects health conditions from free-text context', function (string $context
 ]);
 
 /**
- * @param  array{weightKg?: int|float, sex?: string, sensitivity?: string, context?: string|null}  $profile
+ * @param  array{'weightKg'?: int|float, 'sex'?: string, 'sensitivity'?: string, 'context'?: string|null}  $profile
  * @param  array<int, string>  $conditions
  */
 function resolveCaffeineLimit(array $profile = [], array $conditions = []): CaffeineLimitData

@@ -7,6 +7,7 @@ namespace App\Models;
 use Carbon\CarbonInterface;
 use Database\Factories\AiUsageFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -28,24 +29,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read CarbonInterface $updated_at
  * @property-read User|null $user
  */
+#[Unguarded]
 final class AiUsage extends Model
 {
     /** @use HasFactory<AiUsageFactory> */
     use HasFactory;
-
-    protected $guarded = [];
-
-    protected $casts = [
-        'user_id' => 'integer',
-        'prompt_tokens' => 'integer',
-        'completion_tokens' => 'integer',
-        'cache_read_input_tokens' => 'integer',
-        'cache_write_input_tokens' => 'integer',
-        'reasoning_tokens' => 'integer',
-        'cost' => 'float',
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime',
-    ];
 
     /**
      * @return BelongsTo<User, $this>
@@ -104,5 +92,20 @@ final class AiUsage extends Model
     protected function specialist(Builder $query): void
     {
         $query->whereIn('agent', config()->array('acara.sub_agents', []));
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'user_id' => 'integer',
+            'prompt_tokens' => 'integer',
+            'completion_tokens' => 'integer',
+            'cache_read_input_tokens' => 'integer',
+            'cache_write_input_tokens' => 'integer',
+            'reasoning_tokens' => 'integer',
+            'cost' => 'float',
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
+        ];
     }
 }

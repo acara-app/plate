@@ -30,7 +30,7 @@ describe('message chunking', function (): void {
         $chunks = $service->splitMessage($message);
 
         expect($chunks)->toHaveCount(1)
-            ->and(mb_strlen($chunks[0]))->toBe(TelegramMessageService::getSafeMessageLength());
+            ->and($chunks[0])->toHaveLength(TelegramMessageService::getSafeMessageLength());
     });
 
     it('splits at paragraph boundary when available', function (): void {
@@ -95,8 +95,8 @@ describe('message chunking', function (): void {
         $chunks = $service->splitMessage($message);
 
         expect($chunks)->toHaveCount(2)
-            ->and(mb_strlen($chunks[0]))->toBe(TelegramMessageService::getSafeMessageLength())
-            ->and(mb_strlen($chunks[1]))->toBe(5000 - TelegramMessageService::getSafeMessageLength());
+            ->and($chunks[0])->toHaveLength(TelegramMessageService::getSafeMessageLength())
+            ->and($chunks[1])->toHaveLength(5000 - TelegramMessageService::getSafeMessageLength());
     });
 
     it('handles empty message', function (): void {
@@ -105,7 +105,7 @@ describe('message chunking', function (): void {
         $chunks = $service->splitMessage('');
 
         expect($chunks)->toHaveCount(1)
-            ->and($chunks[0])->toBe('');
+            ->and($chunks[0])->toBe('', 'An empty message should yield an empty string chunk.');
     });
 
     it('handles whitespace-only message', function (): void {
@@ -114,7 +114,7 @@ describe('message chunking', function (): void {
         $chunks = $service->splitMessage('   ');
 
         expect($chunks)->toHaveCount(1)
-            ->and($chunks[0])->toBe('');
+            ->and($chunks[0])->toBe('', 'An empty message should yield an empty string chunk.');
     });
 
     it('chunks very long multi-paragraph message correctly', function (): void {

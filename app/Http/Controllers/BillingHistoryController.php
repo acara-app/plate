@@ -23,7 +23,6 @@ final readonly class BillingHistoryController
     {
         $user = $request->user();
 
-        $billingHistory = [];
         $aiAllowance = null;
 
         if ($user !== null) {
@@ -43,6 +42,8 @@ final readonly class BillingHistoryController
             }
 
             $aiAllowance = $this->resolveAiAllowance->handle($user)?->toArray();
+        } else {
+            $billingHistory = [];
         }
 
         return Inertia::render('billing/index', [

@@ -119,12 +119,7 @@ it('includes semantic html for reading mode support', function (): void {
     $response = $this->actingAs($user)
         ->get(route('meal-plans.print', $mealPlan));
 
-    $response->assertOk()
-        ->assertSee('itemscope')
-        ->assertSee('itemtype="https://schema.org/Diet"', escape: false)
-        ->assertSee('itemtype="https://schema.org/Recipe"', escape: false)
-        ->assertSee('itemprop="name"', escape: false)
-        ->assertSee('itemprop="recipeIngredient"', escape: false);
+    $response->assertOk()->assertSee('itemscope')->assertSeeHtml('itemtype="https://schema.org/Diet"')->assertSeeHtml('itemtype="https://schema.org/Recipe"')->assertSeeHtml('itemprop="name"')->assertSeeHtml('itemprop="recipeIngredient"');
 });
 
 it('shows nutrition information for each meal', function (): void {
