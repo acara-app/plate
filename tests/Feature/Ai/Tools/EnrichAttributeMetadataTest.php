@@ -35,10 +35,7 @@ it('throws exception when category is missing', function (): void {
     $request = new Request([
         'value' => 'Test',
     ]);
-
-    $this->expectException(RuntimeException::class);
-
-    $tool->handle($request);
+    expect(fn (): string => $tool->handle($request))->toThrow(RuntimeException::class);
 });
 
 it('throws exception when value is missing', function (): void {
@@ -47,10 +44,7 @@ it('throws exception when value is missing', function (): void {
     $request = new Request([
         'category' => 'health_condition',
     ]);
-
-    $this->expectException(RuntimeException::class);
-
-    $tool->handle($request);
+    expect(fn (): string => $tool->handle($request))->toThrow(RuntimeException::class);
 });
 
 it('passes user preferred language to the agent when authenticated', function (): void {

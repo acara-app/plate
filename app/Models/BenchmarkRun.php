@@ -8,6 +8,7 @@ use App\Data\Benchmark\HarnessReport;
 use App\Enums\Benchmark\AnalysisPath;
 use Carbon\CarbonInterface;
 use Database\Factories\BenchmarkRunFactory;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -21,12 +22,11 @@ use Illuminate\Database\Eloquent\Model;
  * @property array<string, mixed> $report
  * @property CarbonInterface $created_at
  */
+#[Unguarded]
 final class BenchmarkRun extends Model
 {
     /** @use HasFactory<BenchmarkRunFactory> */
     use HasFactory;
-
-    protected $guarded = [];
 
     public static function latestComparable(bool $smoke): ?self
     {

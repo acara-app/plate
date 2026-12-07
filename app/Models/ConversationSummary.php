@@ -9,6 +9,7 @@ use Carbon\CarbonInterface;
 use Database\Factories\ConversationSummaryFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -35,14 +36,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read ConversationSummary|null $previousSummary
  */
 #[Table(name: 'conversation_summaries')]
+#[Unguarded]
 final class ConversationSummary extends Model
 {
     /** @use HasFactory<ConversationSummaryFactory> */
     use HasFactory;
 
     use HasUuids;
-
-    protected $guarded = [];
 
     public static function getNextSequenceNumber(string $conversationId): int
     {

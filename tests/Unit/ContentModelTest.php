@@ -102,13 +102,13 @@ it('returns null meta when meta_data is null', function (): void {
 it('returns empty meta title when meta is null', function (): void {
     $content = Content::factory()->create(['meta_data' => null]);
 
-    expect($content->meta_title)->toBe('');
+    expect($content->meta_title)->toBe('', 'Missing metadata should produce an empty SEO title.');
 });
 
 it('returns empty meta description when meta is null', function (): void {
     $content = Content::factory()->create(['meta_data' => null]);
 
-    expect($content->meta_description)->toBe('');
+    expect($content->meta_description)->toBe('', 'Missing metadata should produce an empty SEO description.');
 });
 
 it('returns display name from body', function (): void {
@@ -155,7 +155,7 @@ it('returns nutrition from body', function (): void {
 it('returns empty nutrition when not set', function (): void {
     $content = Content::factory()->create(['body' => []]);
 
-    expect($content->nutrition)->toBe([]);
+    expect($content->nutrition)->toBe([], 'Missing nutrition data should produce an empty array.');
 });
 
 it('returns glycemic assessment from body', function (): void {
@@ -293,7 +293,7 @@ it('returns manual links from meta data', function (): void {
 it('returns empty manual links when meta data is null', function (): void {
     $content = Content::factory()->create(['meta_data' => null]);
 
-    expect($content->manual_links)->toBe([]);
+    expect($content->manual_links)->toBe([], 'Missing metadata should produce an empty links array.');
 });
 
 it('returns meta title when meta data exists', function (): void {

@@ -146,7 +146,7 @@ it('returns empty list when meal plan has no meals', function (): void {
 
     $result = $this->agent->generate($mealPlan);
 
-    expect($result->items)->toHaveCount(0);
+    expect($result->items)->toHaveSameSize([]);
 });
 
 it('returns empty list when meals have no ingredients', function (): void {
@@ -160,7 +160,7 @@ it('returns empty list when meals have no ingredients', function (): void {
 
     $result = $this->agent->generate($mealPlan);
 
-    expect($result->items)->toHaveCount(0);
+    expect($result->items)->toHaveSameSize([]);
 });
 
 it('returns empty list when meals have empty ingredients array', function (): void {
@@ -174,7 +174,7 @@ it('returns empty list when meals have empty ingredients array', function (): vo
 
     $result = $this->agent->generate($mealPlan);
 
-    expect($result->items)->toHaveCount(0);
+    expect($result->items)->toHaveSameSize([]);
 });
 
 it('extracts ingredients from multiple meals', function (): void {

@@ -14,7 +14,7 @@ it('creates request with required parameters', function (): void {
     );
 
     expect($request->message)->toBe('Hello')
-        ->and($request->images)->toBe([])
+        ->and($request->images)->toBe([], 'A request without attachments should have an empty image list.')
         ->and($request->model)->toBeNull()
         ->and($request->conversationId)->toBeNull();
 });

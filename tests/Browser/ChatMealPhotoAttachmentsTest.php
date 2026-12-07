@@ -14,7 +14,7 @@ use Tests\Helpers\FakeCamera;
 use Tests\Helpers\FakeStreamEventStore;
 use Tests\TestCase;
 
-uses(TestCase::class, LazilyRefreshDatabase::class);
+pest()->extend(TestCase::class)->use(LazilyRefreshDatabase::class);
 
 it('lets a user manage a meal and label pair and keeps their roles when the dashboard opens chat', function (): void {
     Queue::fake();

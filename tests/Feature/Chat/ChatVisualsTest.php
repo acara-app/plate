@@ -73,7 +73,7 @@ it('streams, replays and saves a reply with its visuals in the order Altani wrot
     expect(array_column($broadcast, 'sequence'))->toBe(array_column($stored, 'sequence'));
     expect(array_map(fn (array $payload): int => mb_strlen((string) json_encode((string) json_encode($payload))), $broadcast))->each->toBeLessThanOrEqual(8_000);
     expect($streamedOutcomes)->toBe($outcomes);
-    expect(collect($message->parts)->where('type', 'data-spec'))->toHaveCount(count(array_keys($outcomes, 'accepted', true)));
+    expect(collect($message->parts)->where('type', 'data-spec'))->toHaveSameSize(array_keys($outcomes, 'accepted', true));
     expect(json_encode($page->props->messages[1]->parts))->toBe(json_encode($message->parts));
     expect($assistant->content)->not->toContain('```spec');
 

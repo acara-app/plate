@@ -204,7 +204,7 @@ it('rejects check-ins it cannot save', function (array $payload, string $field):
         ->post(route('health-entries.check-in.store'), $payload)
         ->assertSessionHasErrors($field);
 
-    expect(storedCheckIns($this->user))->toBe([]);
+    expect(storedCheckIns($this->user))->toBe([], 'No daily check-in should be persisted.');
 })->with([
     'nothing answered' => [['date' => '2026-10-19'], 'sleep_hours'],
     'a day that has not started yet' => [['date' => '2026-10-20', 'stress_level' => 2], 'date'],

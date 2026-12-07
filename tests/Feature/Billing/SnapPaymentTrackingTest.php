@@ -63,7 +63,7 @@ it('rejects forged Stripe callbacks before recording a payment', function (): vo
     $this->call('POST', route('cashier.webhook'), server: ['HTTP_STRIPE_SIGNATURE' => 't='.time().',v1=forged', 'CONTENT_TYPE' => 'application/json'], content: $payload)
         ->assertForbidden();
 
-    expect(firstPayments())->toBe([]);
+    expect(firstPayments())->toBe([], 'No first payment should be attributed.');
 });
 
 it('does not count callbacks while Stripe signature checks are off', function (): void {
@@ -71,5 +71,5 @@ it('does not count callbacks while Stripe signature checks are off', function ()
 
     $this->postJson(route('cashier.webhook'), snapInvoiceWebhook([]))->assertSuccessful();
 
-    expect(firstPayments())->toBe([]);
+    expect(firstPayments())->toBe([], 'No first payment should be attributed.');
 });

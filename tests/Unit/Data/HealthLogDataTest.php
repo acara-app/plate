@@ -520,7 +520,7 @@ test('toSampleArrays returns empty for vitals with no data', function (): void {
         logType: HealthEntryType::Vitals,
     );
 
-    expect($data->toSampleArrays())->toBe([]);
+    expect($data->toSampleArrays())->toBe([], 'A log without samples should serialize to an empty array.');
 });
 
 test('fromParsedArray handles null string values', function (): void {

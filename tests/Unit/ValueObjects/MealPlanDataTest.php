@@ -66,7 +66,7 @@ it('creates meal plan data from array with minimal fields', function (): void {
         ->and($mealPlanData->durationDays)->toBe(30)
         ->and($mealPlanData->targetDailyCalories)->toBeNull()
         ->and($mealPlanData->macronutrientRatios)->toBeNull()
-        ->and($mealPlanData->meals)->toHaveCount(0)
+        ->and($mealPlanData->meals)->toHaveSameSize([])
         ->and($mealPlanData->metadata)->toBeNull();
 });
 
@@ -159,5 +159,5 @@ it('handles missing meals array', function (): void {
 
     $mealPlanData = MealPlanData::from($data);
 
-    expect($mealPlanData->meals)->toHaveCount(0);
+    expect($mealPlanData->meals)->toHaveSameSize([]);
 });

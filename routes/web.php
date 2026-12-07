@@ -54,8 +54,8 @@ Route::get('/{locale}/tools/caffeine-calculator', [Web\CaffeineCalculatorControl
 Route::get('/tools/health-sync', [Web\HealthSyncPageController::class, 'index'])->name('health-sync');
 Route::get('/tools/health-sync/setup', [Web\HealthSyncPageController::class, 'setup'])->name('health-sync.setup');
 
-Route::redirect('/spike-calculator', '/tools/spike-calculator', 301);
-Route::redirect('/snap-to-track', '/tools/snap-to-track', 301);
+Route::permanentRedirect('/spike-calculator', '/tools/spike-calculator');
+Route::permanentRedirect('/snap-to-track', '/tools/snap-to-track');
 
 Route::get('/food', [Web\PublicFoodController::class, 'index'])->name('food.index');
 Route::get('/food/category/{category}', [Web\PublicFoodController::class, 'category'])->name('food.category');

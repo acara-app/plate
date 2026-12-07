@@ -96,7 +96,7 @@ it('replaces the day’s amount when another cup is tapped and clears it when ev
     $this->post(route('health-entries.water.store'), ['date' => '2026-10-19', 'amount_ml' => 0])
         ->assertSessionHasNoErrors();
 
-    expect(storedWater($this->user))->toBe([]);
+    expect(storedWater($this->user))->toBe([], 'No water entry should be persisted.');
 });
 
 it('sets the day’s amount over water logged in chat instead of adding to it', function (): void {
@@ -163,8 +163,8 @@ it('keeps a single logged amount for the day after the timezone changes', functi
     $this->post(route('health-entries.water.store'), ['date' => '2026-10-19', 'amount_ml' => 0])
         ->assertSessionHasNoErrors();
 
-    expect(storedWater($user))->toBe([])
-        ->and(waterTotals($user))->toBe([]);
+    expect(storedWater($user))->toBe([], 'No water entry should be persisted.')
+        ->and(waterTotals($user))->toBe([], 'The logbook should have no daily water totals.');
 });
 
 it('rejects water it cannot save', function (array $payload, string $field): void {
@@ -172,7 +172,7 @@ it('rejects water it cannot save', function (array $payload, string $field): voi
         ->post(route('health-entries.water.store'), $payload)
         ->assertSessionHasErrors($field);
 
-    expect(storedWater($this->user))->toBe([]);
+    expect(storedWater($this->user))->toBe([], 'No water entry should be persisted.');
 })->with([
     'no amount' => [['date' => '2026-10-19'], 'amount_ml'],
     'a day that has not started yet' => [['date' => '2026-10-20', 'amount_ml' => 250], 'date'],

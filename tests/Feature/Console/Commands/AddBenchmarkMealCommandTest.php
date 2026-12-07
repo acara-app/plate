@@ -101,7 +101,7 @@ it('records a meal-only meal with labelled totals and no items', function (): vo
     expect($meal->truth_scope)->toBe(TruthScope::MealOnly)
         ->and($meal->truth_source)->toBe(TruthSource::Label)
         ->and($meal->truth_ref)->toBe('Brand X beef lasagna 400g')
-        ->and($meal->items)->toHaveCount(0)
+        ->and($meal->items)->toHaveSameSize([])
         ->and($meal->truthTotals()->calories)->toBe(632.0)
         ->and($meal->truthTotals()->carbs)->toBe(68.0);
 });

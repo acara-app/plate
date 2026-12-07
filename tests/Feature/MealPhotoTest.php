@@ -156,7 +156,7 @@ it('keeps no photo when the scan is blocked by the credit limit', function (): v
     ])->assertRedirectToRoute('snap-to-track.index');
 
     expect(MealPhoto::query()->count())->toBe(0)
-        ->and(Storage::disk('s3')->allFiles())->toBe([]);
+        ->and(Storage::disk('s3')->allFiles())->toBe([], 'The upload disk should contain no files.');
 });
 
 it('stores other image formats as a plain jpeg and rejects unreadable data', function (): void {

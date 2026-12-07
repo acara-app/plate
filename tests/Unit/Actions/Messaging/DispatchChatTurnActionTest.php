@@ -94,7 +94,7 @@ it('returns an empty approvals list when the turn pauses for nothing', function 
 
     $result = resolve(DispatchChatTurnAction::class)->handle($link, 'hello');
 
-    expect($result['pending_approvals'])->toBe([]);
+    expect($result['pending_approvals'])->toBe([], 'The dispatched turn should have an empty approval list.');
 });
 
 it('resumes the paused turn with the given decisions', function (): void {

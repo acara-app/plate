@@ -286,7 +286,7 @@ it('drops a pause from a turn that never finished, since it cannot be resumed', 
 
     expect($assistant->status)->toBe(MessageStatus::Failed)
         ->and($assistant->toolCalls()[0])->not->toHaveKey('approval_reason')
-        ->and($assistant->requestedApprovals())->toBe([])
+        ->and($assistant->requestedApprovals())->toBe([], 'The assistant reply should have no pending requests.')
         ->and($assistant->hasPendingApprovals())->toBeFalse();
 });
 

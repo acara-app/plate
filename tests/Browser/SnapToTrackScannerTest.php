@@ -16,7 +16,7 @@ use Livewire\Livewire;
 use Tests\Helpers\FakeCamera;
 use Tests\TestCase;
 
-uses(TestCase::class, LazilyRefreshDatabase::class);
+pest()->extend(TestCase::class)->use(LazilyRefreshDatabase::class);
 
 it('keeps the public label camera out of reach while its upload is pending', function (bool $retaking): void {
     Storage::fake(FileUploadConfiguration::disk());

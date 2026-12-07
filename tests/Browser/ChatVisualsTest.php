@@ -17,7 +17,7 @@ use Pest\Browser\Api\AwaitableWebpage;
 use Tests\Helpers\FakeStreamEventStore;
 use Tests\TestCase;
 
-uses(TestCase::class, LazilyRefreshDatabase::class);
+pest()->extend(TestCase::class)->use(LazilyRefreshDatabase::class);
 
 it('reopens a reply with its visuals between the paragraphs Altani wrote', function (): void {
     $user = User::factory()->create();

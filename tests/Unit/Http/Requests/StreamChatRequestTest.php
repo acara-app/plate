@@ -48,7 +48,7 @@ it('returns empty string if no user message is found', function () use ($createR
         ],
     ]);
 
-    expect($request->userMessage())->toBe('');
+    expect($request->userMessage())->toBe('', 'A missing user message should resolve to an empty string.');
 });
 
 it('extracts user message from conversation', function () use ($createRequest): void {
@@ -97,7 +97,7 @@ it('returns empty attachments when no file parts exist', function () use ($creat
         'messages' => [['role' => 'user', 'parts' => [['type' => 'text', 'text' => 'Hi']]]],
     ]);
 
-    expect($request->userAttachments())->toBe([]);
+    expect($request->userAttachments())->toBe([], 'A request without user images should have an empty attachment list.');
 });
 
 it('extracts image attachments from user message', function () use ($createRequest): void {
@@ -137,5 +137,5 @@ it('ignores non-image file parts in attachments', function () use ($createReques
         ],
     ]);
 
-    expect($request->userAttachments())->toBe([]);
+    expect($request->userAttachments())->toBe([], 'A request without user images should have an empty attachment list.');
 });

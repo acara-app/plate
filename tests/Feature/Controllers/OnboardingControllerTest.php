@@ -556,7 +556,7 @@ it('may skip dietary preferences and complete onboarding', function (): void {
         ->onboarding_completed->toBeTrue()
         ->onboarding_completed_at->not->toBeNull();
 
-    expect($profile->attributes)->toHaveCount(0);
+    expect($profile->attributes)->toHaveSameSize([]);
 });
 
 it('renders completion page', function (): void {

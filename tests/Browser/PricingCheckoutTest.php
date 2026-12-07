@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\Helpers\FakeGuestCheckout;
 use Tests\TestCase;
 
-uses(TestCase::class, LazilyRefreshDatabase::class);
+pest()->extend(TestCase::class)->use(LazilyRefreshDatabase::class);
 
 it('submits the plan a guest chose on the public pricing page', function (PhotoPlan $plan): void {
     $starter = sellPhotoPlans();

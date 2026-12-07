@@ -74,9 +74,9 @@ it('returns null meta when meta_data is null', function (): void {
     ]);
 
     expect($content->meta)->toBeNull()
-        ->and($content->meta_title)->toBe('')
-        ->and($content->meta_description)->toBe('')
-        ->and($content->manual_links)->toBe([]);
+        ->and($content->meta_title)->toBe('', 'Missing metadata should produce an empty SEO title.')
+        ->and($content->meta_description)->toBe('', 'Missing metadata should produce an empty SEO description.')
+        ->and($content->manual_links)->toBe([], 'Missing metadata should produce an empty links array.');
 });
 
 it('returns seo metadata attributes from meta data', function (): void {
@@ -151,7 +151,7 @@ it('returns nutrition from body', function (): void {
 it('returns empty array when no nutrition', function (): void {
     $content = Content::factory()->create(['slug' => Str::uuid()->toString(), 'body' => []]);
 
-    expect($content->nutrition)->toBe([]);
+    expect($content->nutrition)->toBe([], 'Missing nutrition data should produce an empty array.');
 });
 
 it('returns glycemic assessment from body', function (): void {
@@ -359,5 +359,5 @@ it('returns empty translations for content without translation group', function 
         'translation_group' => null,
     ]);
 
-    expect($post->translations)->toHaveCount(0);
+    expect($post->translations)->toHaveSameSize([]);
 });

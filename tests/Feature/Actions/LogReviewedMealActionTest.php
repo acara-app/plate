@@ -83,7 +83,7 @@ it('consumes a claimed draft even after its restore window expired', function ()
 
     $groupId = $this->action->handle($draft, $data, $this->user);
 
-    expect($groupId)->not->toBe('')
+    expect($groupId)->not->toHaveLength(0)
         ->and($draft->refresh()->isConsumed())->toBeTrue();
 });
 

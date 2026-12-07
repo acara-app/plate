@@ -9,7 +9,7 @@ use App\Models\UserProfile;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
 
-uses(TestCase::class, LazilyRefreshDatabase::class);
+pest()->extend(TestCase::class)->use(LazilyRefreshDatabase::class);
 
 beforeEach(function (): void {
     $user = User::factory()->create([

@@ -90,7 +90,7 @@ it('offers each metric it returns as a daily dataset only while a reply collects
         return $datasets->datasets();
     });
 
-    expect($outsideAReply)->toBe([])
+    expect($outsideAReply)->toBe([], 'Datasets should only be published while a reply is collecting them.')
         ->and(array_map(fn (VisualDataset $dataset): array => [$dataset->label, $dataset->measure, $dataset->unit, $dataset->rows], $collected))->toBe([
             'step_count' => ['Steps', 'daily total', 'steps', [
                 ['day' => '2026-11-16', 'value' => 6200],

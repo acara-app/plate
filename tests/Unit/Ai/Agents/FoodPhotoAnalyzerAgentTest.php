@@ -134,7 +134,7 @@ it('handles empty food detection', function (): void {
 
     expect($result->totalCalories)->toBe(0.0)
         ->and($result->confidence)->toBe(0)
-        ->and($result->items)->toHaveCount(0);
+        ->and($result->items)->toHaveSameSize([]);
 });
 
 it('retries once when the structured output is malformed', function (): void {

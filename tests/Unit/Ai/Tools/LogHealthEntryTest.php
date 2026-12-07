@@ -33,18 +33,7 @@ it('has valid schema with enum constraints', function (): void {
     $schema = $tool->schema(new TestJsonSchema);
 
     expect($schema)
-        ->toHaveKey('log_type')
-        ->toHaveKey('glucose_value')
-        ->toHaveKey('glucose_unit')
-        ->toHaveKey('carbs_grams')
-        ->toHaveKey('notes')
-        ->toHaveKey('weight')
-        ->toHaveKey('weight_unit')
-        ->toHaveKey('bp_systolic')
-        ->toHaveKey('bp_diastolic')
-        ->toHaveKey('exercise_type')
-        ->toHaveKey('exercise_duration_minutes')
-        ->toHaveKey('measured_at');
+        ->toHaveKeys(['log_type', 'glucose_value', 'glucose_unit', 'carbs_grams', 'notes', 'weight', 'weight_unit', 'bp_systolic', 'bp_diastolic', 'exercise_type', 'exercise_duration_minutes', 'measured_at']);
 });
 
 it('returns error if user is not authenticated', function (): void {

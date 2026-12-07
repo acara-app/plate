@@ -81,5 +81,5 @@ it('skips paths the previous run did not measure', function (): void {
     $previous = comparisonReport(predictedCarbs: 45.0, paths: []);
     $current = comparisonReport(predictedCarbs: 48.0);
 
-    expect($this->comparator->compare($current, $previous))->toBe([]);
+    expect($this->comparator->compare($current, $previous))->toBe([], 'The comparator should have no path deltas.');
 });

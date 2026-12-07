@@ -6,6 +6,7 @@ namespace App\Models;
 
 use Carbon\CarbonInterface;
 use Database\Factories\MealPhotoFactory;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -23,6 +24,7 @@ use Illuminate\Support\Facades\Storage;
  * @property-read CarbonInterface $created_at
  * @property-read CarbonInterface $updated_at
  */
+#[Unguarded]
 final class MealPhoto extends Model
 {
     /** @use HasFactory<MealPhotoFactory> */
@@ -31,8 +33,6 @@ final class MealPhoto extends Model
     use Prunable;
 
     public const string DIRECTORY = 'meal-photos';
-
-    protected $guarded = [];
 
     public static function directoryFor(User $user): string
     {

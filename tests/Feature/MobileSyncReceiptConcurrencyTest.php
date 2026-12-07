@@ -48,10 +48,10 @@ final class MobileSyncReceiptConcurrencyTest extends TestCase
 
         [$first, $second] = Concurrency::driver('process')->run([$submit, $submit]);
 
-        $this->assertSame($first, $second);
-        $this->assertSame(1, DB::table('mobile_sync_receipts')->count());
-        $this->assertSame(1, HealthSyncSample::query()->where('type_identifier', 'medication')->count());
-        $this->assertSame(1, $user->sleepSessions()->count());
-        $this->assertSame(2, HealthSyncSample::query()->count());
+        expect($second)->toBe($first);
+        expect(DB::table('mobile_sync_receipts')->count())->toBe(1);
+        expect(HealthSyncSample::query()->where('type_identifier', 'medication')->count())->toBe(1);
+        expect($user->sleepSessions()->count())->toBe(1);
+        expect(HealthSyncSample::query()->count())->toBe(2);
     }
 }

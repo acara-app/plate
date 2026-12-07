@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 /**
- * @return array<string, array{file: string, isDynamicEntry?: bool, css?: list<string>}>
+ * @return array<string, array{'file': string, isDynamicEntry?: bool, css?: list<string>}>
  */
 function viteManifest(): array
 {
-    /** @var array<string, array{file: string, isDynamicEntry?: bool, css?: list<string>}> */
+    /** @var array<string, array{'file': string, isDynamicEntry?: bool, css?: list<string>}> */
     return json_decode((string) file_get_contents(public_path('build/manifest.json')), true, flags: JSON_THROW_ON_ERROR);
 }
 
