@@ -43,7 +43,7 @@ final readonly class ProcessAdvisorMessageAction implements ProcessesAdvisorMess
         $isFirstTurn = $conversation?->messages()->doesntExist() ?? false;
 
         $response = $this->agentRunner->runSync(
-            $this->request($message, $conversationId, $user, $attachments),
+            $this->request($message, $conversationId, $attachments),
             $user,
         );
 
@@ -64,7 +64,7 @@ final readonly class ProcessAdvisorMessageAction implements ProcessesAdvisorMess
         Context::add('chat.conversation_id', $conversationId);
 
         $response = $this->agentRunner->resumeSync(
-            $this->request('', $conversationId, $user, resume: true),
+            $this->request('', $conversationId, resume: true),
             $user,
             $decisions,
         );
@@ -80,7 +80,7 @@ final readonly class ProcessAdvisorMessageAction implements ProcessesAdvisorMess
     /**
      * @param  array<int, Base64Image>  $attachments
      */
-    private function request(string $message, string $conversationId, User $user, array $attachments = [], bool $resume = false): AgentRequest
+    private function request(string $message, string $conversationId, array $attachments = [], bool $resume = false): AgentRequest
     {
         return new AgentRequest(
             message: $message,

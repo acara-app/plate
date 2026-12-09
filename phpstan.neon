@@ -1,6 +1,7 @@
 includes:
     - vendor/larastan/larastan/extension.neon
     - vendor/nesbot/carbon/extension.neon
+    - vendor/pestphp/pest-plugin-phpstan/extension.neon
     - phar://phpstan.phar/conf/bleedingEdge.neon
 
 parameters:
@@ -12,6 +13,8 @@ parameters:
         - database
         - public
         - routes
+        - tests/Unit/Data/MobileSync
+        - tests/Unit/Translations
 
     level: max
 

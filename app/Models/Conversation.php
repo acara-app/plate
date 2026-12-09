@@ -9,6 +9,7 @@ use Carbon\CarbonInterface;
 use Database\Factories\ConversationFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Attributes\WithoutIncrementing;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -35,14 +36,13 @@ use Illuminate\Support\Facades\Config;
  */
 #[Table(name: 'agent_conversations')]
 #[WithoutIncrementing]
+#[Unguarded]
 final class Conversation extends Model
 {
     /** @use HasFactory<ConversationFactory> */
     use HasFactory, HasUuids;
 
     public const string DEFAULT_TITLE = 'New Chat';
-
-    protected $guarded = [];
 
     /**
      * @return array{participant_type: string, participant_id: int}

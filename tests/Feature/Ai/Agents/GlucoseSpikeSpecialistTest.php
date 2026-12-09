@@ -26,7 +26,7 @@ it('is exposed as a unique structured sub-agent tool', function (): void {
         ->toBeInstanceOf(CanActAsTool::class)
         ->toBeInstanceOf(HasStructuredOutput::class)
         ->and($agent->name())->toBe('glucose_spike_specialist')
-        ->and($agent->description())->toBeString()->not->toBe('')
+        ->and($agent->description())->toBeString()->not->toHaveLength(0)
         ->and($subAgentNames)->toContain('glucose_spike_specialist')
         ->and(array_count_values($subAgentNames)['glucose_spike_specialist'])->toBe(1)
         ->and($subAgentNames)->toBe(array_unique($subAgentNames));

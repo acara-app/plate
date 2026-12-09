@@ -60,7 +60,7 @@ final class UploadDocumentToGeminiFileSearchCommand extends Command
         $this->info('Using File Search store: '.$storeName);
 
         $storeData = $this->checkStoreStatus($apiKey, $baseUrl, $storeName);
-        if ($storeData && $storeData->hasDocuments()) {
+        if ($storeData instanceof GeminiFileSearchStoreData && $storeData->hasDocuments()) {
             $sizeMB = $storeData->getSizeMB();
             $this->info(sprintf('Store already contains documents: %d active, %d pending (%s MB)', $storeData->activeDocumentsCount, $storeData->pendingDocumentsCount, $sizeMB));
             $this->info('Skipping import.');
@@ -68,7 +68,7 @@ final class UploadDocumentToGeminiFileSearchCommand extends Command
             return;
         }
 
-        if ($storeData && $storeData->failedDocumentsCount > 0) {
+        if ($storeData instanceof GeminiFileSearchStoreData && $storeData->failedDocumentsCount > 0) {
             $this->warn(sprintf('Store has %d failed document(s). Proceeding with import...', $storeData->failedDocumentsCount));
         }
 
@@ -81,7 +81,8 @@ final class UploadDocumentToGeminiFileSearchCommand extends Command
 
     private function uploadFile(string $filePath): ?GeminiUploadedFileData
     {
-        $displayName = $this->option('display-name') ?? 'FoodData Central Foundation Food';
+        $displayName = $this->option('display-name');
+        $displayName = is_string($displayName) ? $displayName : 'FoodData Central Foundation Food';
 
         $apiKey = config('gemini.api_key');
         $uploadUrl = 'https://generativelanguage.googleapis.com/upload/v1beta/files';
@@ -238,10 +239,7 @@ final class UploadDocumentToGeminiFileSearchCommand extends Command
 
     private function waitForOperation(string $apiKey, string $baseUrl, string $operationName): bool
     {
-        $attempts = 0;
-
         while (true) {
-            $attempts++;
             $response = Http::withHeaders([
                 'x-goog-api-key' => $apiKey,
             ])->get(sprintf('%s/%s', $baseUrl, $operationName));

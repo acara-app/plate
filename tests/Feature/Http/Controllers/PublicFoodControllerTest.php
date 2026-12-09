@@ -144,7 +144,7 @@ it('does not group food by category when page parameter is present', function ()
     $response = $this->get(route('food.index', ['page' => 2]));
 
     $response->assertOk();
-    $response->assertViewHas('foodsByCategory', null);
+    $response->assertViewHas('foodsByCategory');
 });
 
 it('displays category page with clean URL', function (): void {

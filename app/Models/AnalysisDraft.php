@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\AnalysisDraftSource;
 use Carbon\CarbonInterface;
 use Database\Factories\AnalysisDraftFactory;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\MassPrunable;
@@ -28,6 +29,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read CarbonInterface $created_at
  * @property-read CarbonInterface $updated_at
  */
+#[Unguarded]
 final class AnalysisDraft extends Model
 {
     /** @use HasFactory<AnalysisDraftFactory> */
@@ -38,11 +40,6 @@ final class AnalysisDraft extends Model
     public const int SCHEMA_VERSION = 1;
 
     public const int TTL_MINUTES = 60;
-
-    /**
-     * @var list<string>
-     */
-    protected $guarded = [];
 
     public static function hashToken(string $token): string
     {

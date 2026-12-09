@@ -8,6 +8,7 @@ use Carbon\CarbonInterface;
 use Database\Factories\HistoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -42,6 +43,7 @@ use stdClass;
  * @phpstan-type TStoredToolCall array{id: string, name: string, arguments?: array<string, mixed>, result_id?: string|null, thought_signature?: string, approval_reason?: string|null, result?: mixed, denied?: bool, failed?: bool}
  */
 #[Table(name: 'agent_conversation_messages')]
+#[Unguarded]
 final class History extends Model
 {
     /** @use HasFactory<HistoryFactory> */
@@ -58,8 +60,6 @@ final class History extends Model
     public const string STREAM_STATUS_CANCELLED = 'cancelled';
 
     public const string STREAM_STATUS_FAILED = 'failed';
-
-    protected $guarded = [];
 
     /**
      * @param  array<string, mixed>  $extra

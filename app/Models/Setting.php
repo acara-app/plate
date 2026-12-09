@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\SettingKey;
 use Carbon\CarbonInterface;
 use Database\Factories\SettingFactory;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -17,13 +18,11 @@ use Illuminate\Database\Eloquent\Model;
  * @property-read CarbonInterface $created_at
  * @property-read CarbonInterface $updated_at
  */
+#[Unguarded]
 final class Setting extends Model
 {
     /** @use HasFactory<SettingFactory> */
     use HasFactory;
-
-    /** @var array<int, string> */
-    protected $guarded = [];
 
     public static function get(SettingKey|string $key, mixed $default = null): mixed
     {

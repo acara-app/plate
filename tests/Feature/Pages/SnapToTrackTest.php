@@ -118,21 +118,16 @@ beforeEach(function (): void {
 it('renders the snap to track page', function (): void {
     Livewire::test('pages::snap-to-track')
         ->assertStatus(200)
-        ->assertSee('Snap to Track')
+        ->assertSee('Snap. See your macros.')
         ->assertSee('Free AI photo calorie & macro counter')
         ->assertSee('An AI food scanner for every plate')
         ->assertSee('A free photo calorie counter app, without the download');
 });
 
 it('fills the whole phone screen while other tool pages keep their layout', function (): void {
-    $this->get(route('snap-to-track'))
-        ->assertOk()
-        ->assertSee('viewport-fit=cover', false)
-        ->assertSee('api.js?render=explicit', false);
+    $this->get(route('snap-to-track'))->assertOk()->assertSeeHtml('viewport-fit=cover')->assertSeeHtml('api.js?render=explicit');
 
-    $this->get(route('tools.index'))
-        ->assertOk()
-        ->assertDontSee('viewport-fit=cover', false);
+    $this->get(route('tools.index'))->assertOk()->assertDontSeeHtml('viewport-fit=cover');
 });
 
 it('lets visitors pick a photo before the security check finishes', function (): void {
@@ -528,7 +523,7 @@ it('sends a guest to the result page with their analysis kept in a guest draft',
         ->and(AnalysisDraft::hashToken(session('snap_to_track.result.draft')))->toBe($draft->token_hash)
         ->and(session('snap_to_track.result.request_id'))->toBe($component->instance()->analysisRequestId)
         ->and(MealPhoto::query()->count())->toBe(0)
-        ->and(Storage::disk('s3')->allFiles())->toBe([]);
+        ->and(Storage::disk('s3')->allFiles())->toBe([], 'The upload disk should contain no files.');
 });
 
 it('keeps every detected item in the guest draft', function (): void {
@@ -898,7 +893,7 @@ it('offers Starter as a choice after the first scan and up front at the scan lim
 
     Livewire::test('pages::snap-to-track')
         ->assertDontSee("Starter\u{00A0}· \$2.99/month")
-        ->assertSee('2 free scans');
+        ->assertSee('2 free scans · No signup · No card');
 
     analyzePhotoForSnapToTrack([
         'items' => [['name' => 'Toast', 'calories' => 200, 'protein' => 6, 'carbs' => 30, 'fat' => 5, 'portion' => '1 slice']],
@@ -906,6 +901,10 @@ it('offers Starter as a choice after the first scan and up front at the scan lim
     ])->assertRedirect(route('snap-to-track.result'));
 
     stubSnapPhotoAllowance(used: 1);
+
+    Livewire::test('pages::snap-to-track')
+        ->assertSee('1 free scan remaining')
+        ->assertDontSee('2 free scans · No signup · No card');
 
     Livewire::test('pages::snap-to-track-result')
         ->assertSee('1 free scan remaining')

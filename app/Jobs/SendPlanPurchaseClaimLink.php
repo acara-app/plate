@@ -28,7 +28,7 @@ final class SendPlanPurchaseClaimLink implements ShouldBeUnique, ShouldQueue
 
     public function handle(): void
     {
-        $purchase = PlanPurchase::query()->with('product')->find($this->purchaseId);
+        $purchase = PlanPurchase::with('product')->find($this->purchaseId);
 
         if (! $purchase instanceof PlanPurchase || $purchase->email === null || $purchase->isClaimed() || $purchase->isCancelled()) {
             return;

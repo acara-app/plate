@@ -12,7 +12,7 @@ use Pest\Browser\Api\AwaitableWebpage;
 use Tests\Helpers\FakeGuestCheckout;
 use Tests\TestCase;
 
-uses(TestCase::class, LazilyRefreshDatabase::class);
+pest()->extend(TestCase::class)->use(LazilyRefreshDatabase::class);
 
 function openGuestResultWithScansUsed(int $used): AwaitableWebpage
 {
@@ -42,7 +42,7 @@ it('starts checkout only when the guest confirms Starter in the first-scan sheet
 
     $free = 'input[name="snap-result-plan"][value="free"]';
     $paid = 'input[name="snap-result-plan"][value="paid"]';
-    $paidButton = 'button:has-text("Continue to checkout")';
+    $paidButton = '[role="dialog"] button:has-text("Get Starter — $2.99/mo")';
     $page = openGuestResultWithScansUsed(1);
     $page->script('window.snapEvents = []; window.umami = { track: (name, properties) => window.snapEvents.push({ name, ...properties }) };');
 
@@ -53,15 +53,17 @@ it('starts checkout only when the guest confirms Starter in the first-scan sheet
         ->wait(8)
         ->assertMissing('[role="dialog"]')
         ->wait(2)
-        ->assertSee('Keep this meal in your food log')
+        ->assertSeeIn('[role="dialog"]', 'Your meal is analyzed')
+        ->assertSeeIn('#result-sheet-heading', 'Make tracking a daily habit.')
         ->assertChecked($free)
         ->assertVisible('Save this meal free')
-        ->assertSeeIn('a:has-text("Scan another meal")', '1 free scan remaining')
+        ->assertVisible('Use my remaining free scan')
         ->assertMissing($paidButton)
         ->assertScript($sheetEvents, [['snap_to_track_offer_viewed', 1]]);
 
     $page->keys($free, 'ArrowRight')
         ->assertChecked($paid)
+        ->assertSeeIn('[role="dialog"]', 'No signup needed to pay.')
         ->assertMissing('Save this meal free')
         ->assertAttribute('a:has-text("Plan details")', 'href', route('checkout.subscription'));
     expect($checkout->sessions)->toBeEmpty();
@@ -72,24 +74,30 @@ it('starts checkout only when the guest confirms Starter in the first-scan sheet
     expect($checkout->sessions)->toHaveCount(1);
 
     $page->keys($paid, 'ArrowLeft')
-        ->click('Scan another meal')
+        ->click('Use my remaining free scan')
         ->assertPathIs(route('snap-to-track', absolute: false))
         ->assertNoJavaScriptErrors();
 });
 
-it('shows one Starter impression with two scans used when the exhausted guest sees the sheet', function (): void {
+it('shows one Starter impression and lets the guest save for free after both scans', function (): void {
     $page = openGuestResultWithScansUsed(2);
     $page->script('window.sheetViews = []; window.umami = { track: (name, data) => { if (name === "snap_to_track_offer_viewed" && data.placement === "result_bar") window.sheetViews.push(data) } };');
 
     $page->assertScript('window.sheetViews', [])
         ->wait(10)
         ->assertVisible('[role="dialog"]')
+        ->assertSeeIn('[role="dialog"]', '2 free scans completed')
+        ->assertSeeIn('#result-sheet-heading', 'Keep tracking your meals.')
+        ->assertSeeIn('[role="dialog"]', 'Continue — $2.99/mo')
+        ->assertSeeIn('[role="dialog"]', 'Monthly subscription · Cancel anytime')
         ->assertScript('window.sheetViews', [[
             'source' => 'public_snap_to_track',
             'placement' => 'result_bar',
             'variant' => 'baseline',
             'free_scans_used' => 2,
         ]])
+        ->click('Save my meal for free')
+        ->assertPathIs(route('register', absolute: false))
         ->assertNoJavaScriptErrors();
 });
 

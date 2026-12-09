@@ -30,12 +30,12 @@ it('preserves two lifetime scans through retries, pending requests, and account 
     ]);
 
     expect($access->entitlement(null, $guest)->remaining)->toBe(2);
-    expect(fn () => $access->analyze($context, fn () => throw new RuntimeException('Analysis unavailable')))
+    expect(fn () => $access->analyze($context, fn (): never => throw new RuntimeException('Analysis unavailable')))
         ->toThrow(RuntimeException::class, 'Analysis unavailable');
     expect($access->entitlement(null, $guest)->remaining)->toBe(2);
 
     $access->analyze($context, fn (): FoodAnalysisData => $result);
-    $access->analyze($context, fn () => throw new RuntimeException('A retry must reuse the result'));
+    $access->analyze($context, fn (): never => throw new RuntimeException('A retry must reuse the result'));
 
     expect($access->entitlement(null, $guest)->remaining)->toBe(1);
 

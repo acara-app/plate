@@ -28,7 +28,7 @@ it('defines a descriptor for every identifier the iOS client sends', function ()
         }
     }
 
-    expect(count($expected))->toBe($fixture['type_count']);
+    expect($expected)->toHaveCount($fixture['type_count']);
 
     $missing = [];
     foreach ($expected as $identifier) {

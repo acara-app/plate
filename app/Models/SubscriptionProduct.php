@@ -8,6 +8,8 @@ use App\Enums\PhotoPlan;
 use Carbon\CarbonInterface;
 use Database\Factories\SubscriptionProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Appends;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -37,12 +39,11 @@ use Illuminate\Database\Eloquent\Model;
     'yearly_savings_percentage',
     'coming_soon',
 ])]
+#[Unguarded]
 final class SubscriptionProduct extends Model
 {
     /** @use HasFactory<SubscriptionProductFactory> */
     use HasFactory;
-
-    protected $guarded = [];
 
     protected $attributes = ['purchasable' => true];
 
@@ -82,40 +83,47 @@ final class SubscriptionProduct extends Model
         ];
     }
 
-    protected function getFormattedPriceAttribute(): string
+    /** @return Attribute<string, never> */
+    protected function formattedPrice(): Attribute
     {
-        return (PhotoPlan::fromProductName($this->name) instanceof PhotoPlan ? 'US$' : '$').number_format($this->price, 2);
+        return Attribute::get(fn (): string => (PhotoPlan::fromProductName($this->name) instanceof PhotoPlan ? 'US$' : '$').number_format($this->price, 2));
     }
 
-    protected function getFormattedYearlyPriceAttribute(): string
+    /** @return Attribute<string, never> */
+    protected function formattedYearlyPrice(): Attribute
     {
-        return $this->yearly_price ? '$'.number_format($this->yearly_price, 2) : '$'.number_format($this->price * 12, 2);
+        return Attribute::get(fn (): string => $this->yearly_price ? '$'.number_format($this->yearly_price, 2) : '$'.number_format($this->price * 12, 2));
     }
 
-    protected function getYearlySavingsAttribute(): float
+    /** @return Attribute<float, never> */
+    protected function yearlySavings(): Attribute
     {
-        if (! $this->yearly_price) {
-            return 0;
-        }
+        return Attribute::get(function (): float {
+            if (! $this->yearly_price) {
+                return 0;
+            }
+            $monthlyTotal = $this->price * 12;
 
-        $monthlyTotal = $this->price * 12;
-
-        return $monthlyTotal - $this->yearly_price;
+            return $monthlyTotal - $this->yearly_price;
+        });
     }
 
-    protected function getYearlySavingsPercentageAttribute(): int
+    /** @return Attribute<int, never> */
+    protected function yearlySavingsPercentage(): Attribute
     {
-        if (! $this->yearly_price) {
-            return 0;
-        }
+        return Attribute::get(function (): int {
+            if (! $this->yearly_price) {
+                return 0;
+            }
+            $monthlyTotal = $this->price * 12;
 
-        $monthlyTotal = $this->price * 12;
-
-        return (int) round((($monthlyTotal - $this->yearly_price) / $monthlyTotal) * 100);
+            return (int) round((($monthlyTotal - $this->yearly_price) / $monthlyTotal) * 100);
+        });
     }
 
-    protected function getComingSoonAttribute(): bool
+    /** @return Attribute<bool, never> */
+    protected function comingSoon(): Attribute
     {
-        return (bool) ($this->attributes['coming_soon'] ?? false);
+        return Attribute::get(fn (): bool => (bool) ($this->attributes['coming_soon'] ?? false));
     }
 }

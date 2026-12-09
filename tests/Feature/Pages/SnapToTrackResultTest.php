@@ -157,6 +157,8 @@ it('keeps the first scan free to save when Starter is unavailable', function (?P
 
     Livewire::test('pages::snap-to-track-result')
         ->assertSee('Save this meal free')
+        ->assertSee('Keep this meal in your food log')
+        ->assertDontSee('Make tracking a daily habit.')
         ->call('offerViewed', 'result_bar')
         ->call('upgrade', 'result_bar')
         ->assertNoRedirect()

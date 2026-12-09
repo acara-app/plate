@@ -11,6 +11,7 @@ use App\ValueObjects\HealthMetricDescriptorData;
 use Carbon\CarbonInterface;
 use Database\Factories\HealthDailyAggregateFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -42,6 +43,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonInterface $updated_at
  * @property-read User $user
  */
+#[Unguarded]
 final class HealthDailyAggregate extends Model
 {
     /** @use HasFactory<HealthDailyAggregateFactory> */
@@ -52,8 +54,6 @@ final class HealthDailyAggregate extends Model
     public const string OCCURRENCE_UNIT = 'event';
 
     private const string DURATION_UNIT = 'min';
-
-    protected $guarded = [];
 
     /**
      * @return array<string, string>

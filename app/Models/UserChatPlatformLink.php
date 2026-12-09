@@ -8,6 +8,7 @@ use App\Enums\ChatPlatform;
 use Carbon\CarbonInterface;
 use Database\Factories\UserChatPlatformLinkFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -28,12 +29,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonInterface $updated_at
  * @property-read User|null $user
  */
+#[Unguarded]
 final class UserChatPlatformLink extends Model
 {
     /** @use HasFactory<UserChatPlatformLinkFactory> */
     use HasFactory;
-
-    protected $guarded = [];
 
     public function casts(): array
     {

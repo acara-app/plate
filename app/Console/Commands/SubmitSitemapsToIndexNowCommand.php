@@ -18,7 +18,7 @@ final class SubmitSitemapsToIndexNowCommand extends Command
 {
     public function handle(IndexNowServiceContract $indexNowService): int
     {
-        $files = $this->option('file');
+        $files = $this->input()->array('file');
         if (empty($files)) {
             $files = ['sitemap.xml'];
         }

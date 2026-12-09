@@ -65,7 +65,7 @@ final readonly class SummarizeConversationAction
 
         $unsummarizedOld = History::query()->where('conversation_id', $conversation->id)
             ->whereNull('summary_id')
-            ->whereNotIn('id', $bufferedIds)
+            ->whereKeyNot($bufferedIds)
             ->count();
 
         return $unsummarizedOld >= ConfigHelper::int('acara.altani.summarization.threshold', 20);
@@ -84,7 +84,7 @@ final readonly class SummarizeConversationAction
 
         return History::query()->where('conversation_id', $conversation->id)
             ->whereNull('summary_id')
-            ->whereNotIn('id', $bufferedIds)->oldest()
+            ->whereKeyNot($bufferedIds)->oldest()
             ->get();
     }
 
@@ -136,7 +136,7 @@ final readonly class SummarizeConversationAction
                 'message_count' => $messages->count(),
             ]);
 
-            History::query()->whereIn('id', $messages->pluck('id'))
+            History::query()->whereKey($messages->pluck('id'))
                 ->update(['summary_id' => $summary->id]);
 
             return $summary;

@@ -9,6 +9,7 @@ use App\Enums\HealthSyncType;
 use Carbon\CarbonInterface;
 use Database\Factories\HealthSyncSampleFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -38,12 +39,11 @@ use Illuminate\Support\Str;
  * @property-read User $user
  * @property-read MobileSyncDevice|null $mobileSyncDevice
  */
+#[Unguarded]
 final class HealthSyncSample extends Model
 {
     /** @use HasFactory<HealthSyncSampleFactory> */
     use HasFactory;
-
-    protected $guarded = [];
 
     public static function categoryFor(string $typeIdentifier): string
     {

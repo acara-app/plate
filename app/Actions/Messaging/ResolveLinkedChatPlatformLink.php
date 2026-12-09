@@ -11,8 +11,7 @@ final readonly class ResolveLinkedChatPlatformLink
 {
     public function handle(ChatPlatform $platform, string $platformUserId): ?UserChatPlatformLink
     {
-        return UserChatPlatformLink::query()
-            ->with('user')
+        return UserChatPlatformLink::with('user')
             ->forPlatformUser($platform, $platformUserId)
             ->linked()
             ->first();

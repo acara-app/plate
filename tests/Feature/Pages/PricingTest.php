@@ -40,9 +40,7 @@ it('omits an unavailable plan from its checkout links and structured offers', fu
 
     $this->get(route('pricing'))
         ->assertSuccessful()
-        ->assertSeeText('Get Starter')
-        ->assertDontSeeText('Get Snap Pro')
-        ->assertDontSee('"name":"Snap Pro"', false);
+        ->assertSeeText('Get Starter')->assertDontSeeText('Get Snap Pro')->assertDontSeeHtml('"name":"Snap Pro"');
 })->with([
     'coming soon' => [['coming_soon' => true]],
     'off sale' => [['purchasable' => false]],

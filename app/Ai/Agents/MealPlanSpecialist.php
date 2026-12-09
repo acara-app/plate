@@ -20,7 +20,7 @@ final class MealPlanSpecialist extends SpecialistAgent implements HasSkills
 
     public function description(): string
     {
-        return 'Delegate explicit multi-day meal plan requests to a specialist that creates the user\'s structured meal plan. Pass a complete, self-contained task with requested day count, dietary constraints, goals, and any custom preferences — the specialist cannot see the chat history.';
+        return "Delegate explicit multi-day meal plan requests to a specialist that creates the user's structured meal plan. Pass a complete, self-contained task with requested day count, dietary constraints, goals, and any custom preferences — the specialist cannot see the chat history.";
     }
 
     /** @return list<string> */

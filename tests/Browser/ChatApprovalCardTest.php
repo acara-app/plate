@@ -10,7 +10,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
 
-uses(TestCase::class, LazilyRefreshDatabase::class);
+pest()->extend(TestCase::class)->use(LazilyRefreshDatabase::class);
 
 it('still shows approval cards that were left unanswered after a reload', function (string $leftAs, string $notice): void {
     $user = User::factory()->create();

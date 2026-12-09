@@ -13,6 +13,7 @@ use App\Enums\Benchmark\TruthScope;
 use App\Enums\Benchmark\TruthSource;
 use Carbon\CarbonInterface;
 use Database\Factories\BenchmarkMealFactory;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -38,14 +39,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $photo_path
  * @property string|null $notes
  */
+#[Unguarded]
 final class BenchmarkMeal extends Model
 {
     /** @use HasFactory<BenchmarkMealFactory> */
     use HasFactory;
 
     public const string PHOTO_DIRECTORY = 'benchmark/golden-plates';
-
-    protected $guarded = [];
 
     public static function nextCode(): string
     {

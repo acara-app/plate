@@ -57,8 +57,7 @@ it('has many attributes', function (): void {
     UserProfileAttribute::factory()->healthCondition('Type 2 Diabetes')->create(['user_profile_id' => $profile->id]);
 
     expect($profile->attributes)
-        ->toHaveCount(3)
-        ->each->toBeInstanceOf(UserProfileAttribute::class);
+        ->toHaveCount(3)->toContainOnlyInstancesOf(UserProfileAttribute::class);
 });
 
 it('dietary attributes excludes health conditions and medications', function (): void {

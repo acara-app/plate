@@ -22,7 +22,7 @@ it('renders an empty memory context by default', function (): void {
         userId: 1,
         userMessage: 'What should I eat?',
         conversationTail: [['role' => 'user', 'content' => 'I like tofu.']],
-    ))->toBe('');
+    ))->toBe('', 'The community memory provider should return an empty prompt.');
 });
 
 it('ignores memory extraction dispatches by default', function (): void {

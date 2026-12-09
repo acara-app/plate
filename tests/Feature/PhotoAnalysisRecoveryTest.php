@@ -84,7 +84,7 @@ it('completes a slow queued analysis once and replays its durable draft without 
 
 it('keeps an ordinary provider failure recoverable without creating a draft', function (): void {
     $request = PhotoAnalysisRequest::factory()->create();
-    FoodPhotoAnalyzerAgent::fake(fn () => throw new RuntimeException('Provider unavailable'));
+    FoodPhotoAnalyzerAgent::fake(fn (): never => throw new RuntimeException('Provider unavailable'));
 
     expect(fn () => app()->call([new ProcessPhotoAnalysis($request->id), 'handle']))->toThrow(RuntimeException::class, 'Provider unavailable');
 
@@ -270,7 +270,7 @@ it('keeps a failed queue submission recoverable when dispatch fails after commit
     config()->set('queue.default', 'database');
     $queue = Mockery::mock(Illuminate\Contracts\Queue\Queue::class);
     $queue->shouldReceive('push')->once()->andReturnUsing(function (): string {
-        DB::afterCommit(fn () => throw new RuntimeException('Queue unavailable'));
+        DB::afterCommit(fn (): never => throw new RuntimeException('Queue unavailable'));
 
         return 'pending-dispatch';
     });
@@ -291,7 +291,7 @@ it('keeps the retry child recoverable when queue dispatch fails after its outer 
     config()->set('queue.default', 'database');
     $queue = Mockery::mock(Illuminate\Contracts\Queue\Queue::class);
     $queue->shouldReceive('push')->once()->andReturnUsing(function (): string {
-        DB::afterCommit(fn () => throw new RuntimeException('Retry queue unavailable'));
+        DB::afterCommit(fn (): never => throw new RuntimeException('Retry queue unavailable'));
 
         return 'pending-retry';
     });

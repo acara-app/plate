@@ -16,7 +16,7 @@ it('keeps community installations free of commercial attribution', function (): 
 
     $funnel->record(SnapFunnelStage::UploadSelected, 'community-upload');
 
-    expect($funnel->checkoutMetadata($user))->toBe([])
+    expect($funnel->checkoutMetadata($user))->toBe([], 'A community checkout should have no commercial metadata.')
         ->and(SnapJourney::query()->count())->toBe(0)
         ->and(SnapAnalyticsEvent::query()->count())->toBe(0);
 });

@@ -32,7 +32,7 @@ beforeEach(function (): void {
 it('stores a draft under the hashed token and returns the raw token', function (): void {
     $token = $this->action->handle(analysisForDraft(), AnalysisDraftSource::PublicSnapToTrack);
 
-    expect(mb_strlen($token))->toBe(64);
+    expect($token)->toHaveLength(64);
 
     $draft = AnalysisDraft::query()->sole();
 

@@ -40,7 +40,7 @@ final readonly class StartGuestCheckout
         $lock->block(10);
 
         try {
-            $latest = PlanPurchase::query()->with('product')->where('guest_hash', $guestHash)->whereNull('cancelled_at')->latest('id')->first();
+            $latest = PlanPurchase::with('product')->where('guest_hash', $guestHash)->whereNull('cancelled_at')->latest('id')->first();
 
             $url = $this->resume($latest, $product, $freeScansUsed);
 

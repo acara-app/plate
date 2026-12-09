@@ -46,6 +46,7 @@ final readonly class BuildSnapFunnelReport
 
     /** @var list<string> */
     private const array HISTORY = [
+        '2026-12-09: Snap. See your macros. introduces shorter free scan terms on all devices. The Starter sheet now varies by scan count. Use the production deployment time for before/after comparisons. Compare Google mobile scanner visitors reaching a result in Umami, and confirmed Starter payments per result_bar viewer by free_scans_used over equal, completed journey windows.',
         '2026-12-02: public pricing links now open the selected plan. The checkout page records its pricing offer view and the payment button records its upgrade click. First payments still require a confirmed Stripe invoice.',
         '2026-11-26: if Save or the plan offer is on screen when the 10-second delay ends, the guest result sheet now opens once both actions leave view. Previously it skipped the sheet for that visit.',
         '2026-11-26: the guest result sheet now waits 10 seconds after the calorie summary appears. It opens only if the meal and offer actions are off screen.',
@@ -67,8 +68,7 @@ final readonly class BuildSnapFunnelReport
 
     public function handle(CarbonImmutable $from, CarbonImmutable $to, bool $includeInternal = false, ?string $segmentBy = null): SnapFunnelReportData
     {
-        $journeys = SnapJourney::query()
-            ->with('events')
+        $journeys = SnapJourney::with('events')
             ->whereBetween('started_at', [$from, $to])
             ->unless($includeInternal, fn (Builder $query): Builder => $query->where('internal', false))
             ->oldest('started_at')
@@ -104,7 +104,7 @@ final readonly class BuildSnapFunnelReport
             ledgerStartedAt: $ledgerStartedAt?->toIso8601String(),
             paths: $this->paths($timelines->values()),
             segmentBy: $segmentBy,
-            segments: $segmentBy === null ? [] : $this->segments($journeys->toBase(), $timelines, $segmentBy),
+            segments: $segmentBy === null ? [] : $this->segments($journeys->toBase(), $timelines->all(), $segmentBy),
             problems: $this->problems($timelines->values()),
             rawEvents: $this->tally($timelines->flatMap(fn (Collection $events): array => $events->map(fn (SnapAnalyticsEvent $event): string => $event->name)->all())),
             payments: $this->payments($from, $to),
@@ -170,15 +170,16 @@ final readonly class BuildSnapFunnelReport
 
     /**
      * @param  Collection<int, SnapJourney>  $journeys
-     * @param  Collection<string, Collection<int, SnapAnalyticsEvent>>  $timelines
+     * @param  array<string, Collection<int, SnapAnalyticsEvent>>  $timelines
      * @return array<string, array{journeys: int, paths: array<string, list<array{stage: string, label: string, journeys: int}>>}>
      */
-    private function segments(Collection $journeys, Collection $timelines, string $segmentBy): array
+    private function segments(Collection $journeys, array $timelines, string $segmentBy): array
     {
         $segments = [];
 
         foreach ($journeys as $journey) {
-            $segments[$this->segment($journey, $timelines->get($journey->id, collect()), $segmentBy)][] = $timelines->get($journey->id, collect());
+            $events = $timelines[$journey->id];
+            $segments[$this->segment($journey, $events, $segmentBy)][] = $events;
         }
 
         ksort($segments);
@@ -235,7 +236,7 @@ final readonly class BuildSnapFunnelReport
     /** @return array{live: int, attributed: int, staff: int, unattributed: int, test_mode: int, subscriptions: int, subscriptions_paid: int, subscriptions_unpaid: array<string, int>} */
     private function payments(CarbonImmutable $from, CarbonImmutable $to): array
     {
-        $payments = SnapAnalyticsEvent::query()->with('journey')
+        $payments = SnapAnalyticsEvent::with('journey')
             ->where('name', SnapFunnelStage::FirstPayment->value)
             ->whereBetween('created_at', [$from, $to])
             ->get();

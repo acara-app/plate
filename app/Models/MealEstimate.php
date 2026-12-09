@@ -10,6 +10,7 @@ use App\Enums\EstimateValidationStatus;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Database\Factories\MealEstimateFactory;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\MassPrunable;
@@ -31,6 +32,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  * @property-read CarbonInterface $created_at
  * @property-read CarbonInterface $updated_at
  */
+#[Unguarded]
 final class MealEstimate extends Model
 {
     /** @use HasFactory<MealEstimateFactory> */
@@ -39,8 +41,6 @@ final class MealEstimate extends Model
     use MassPrunable;
 
     public const int RETENTION_MONTHS = 12;
-
-    protected $guarded = [];
 
     public static function deleteForGroup(int $userId, string $groupId): void
     {
