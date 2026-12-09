@@ -31,11 +31,11 @@
         ],
         [
             'question' => 'Is there a mobile app?',
-            'answer' => 'Use Plate in your mobile browser or install it on your home screen as a Progressive Web App. The separate Acara Health Sync iPhone app can bring Apple Health data, including steps and sleep, into Plate.',
+            'answer' => 'Use Acara Plate in your mobile browser or install it on your home screen as a Progressive Web App. The separate Acara Health Sync iPhone app can bring Apple Health data, including steps and sleep, into Acara Plate.',
         ],
         [
             'question' => 'Why is Acara Plate open source?',
-            'answer' => 'Transparency matters when you record food and health information. You can inspect the code on GitHub, contribute improvements, or self-host Plate for control over your own instance.',
+            'answer' => 'Transparency matters when you record food and health information. You can inspect the code on GitHub, contribute improvements, or self-host Acara Plate for control over your own instance.',
         ],
     ];
 @endphp
@@ -211,7 +211,7 @@
                                 Acara Cloud keeps a saved health context across future chats: food preferences, goals, routines, household constraints, cooking limits, recurring patterns, and feedback you have already shared.
                             </p>
                             <p class="mt-4 text-sm leading-relaxed text-slate-500">
-                                If you self-host Plate, you still get the transparent open-source foundation. If you use Acara Cloud, long-term memory is handled for you so guidance can feel more personal without making you repeat yourself.
+                                If you self-host Acara Plate, you still get the transparent open-source foundation. If you use Acara Cloud, long-term memory is handled for you so guidance can feel more personal without making you repeat yourself.
                             </p>
                         </div>
 
@@ -256,7 +256,7 @@
                                 Your Apple Health data, where you actually use it.
                             </h2>
                             <p class="mt-4 text-lg leading-relaxed text-slate-600">
-                                <strong class="text-slate-900">Acara Health Sync</strong> reads glucose, weight, sleep, and 100+ other health types from Apple Health, encrypts them on your phone, and sends them straight to your Plate dashboard. No middleman, no manual entry, no cloud storage in between.
+                                <strong class="text-slate-900">Acara Health Sync</strong> reads glucose, weight, sleep, and 100+ other health types from Apple Health, encrypts them on your phone, and sends them straight to your Acara Plate dashboard. No middleman, no manual entry, no cloud storage in between.
                             </p>
                             <div class="mt-6 flex flex-wrap items-center gap-4 text-sm text-slate-600">
                                 <span class="inline-flex items-center gap-1.5">
@@ -615,11 +615,10 @@
                         </h2>
 
                         <p class="mb-10 max-w-2xl text-lg leading-relaxed text-slate-400">
-                            Acara Plate is open source and 100% free to self-host. Whether you want to customize the
-                            platform for your specific needs or simply prefer running your own instance, the choice is
-                            yours. Self-host Plate for full control, or use Acara Cloud when you want managed
-                            long-term memory included. Have a feature in mind? We welcome pull requests to improve
-                            the product for everyone.
+                            Acara Plate is free to self-host for personal use. Hosting and AI providers may charge for usage.
+                            Follow the <a href="{{ route('self-host') }}" class="font-semibold text-white underline decoration-[#FF6B4A] underline-offset-4">self-hosting guide</a>
+                            to run Acara Plate locally, customize your Logbook with a coding agent, and deploy to Laravel Cloud.
+                            Acara Cloud includes managed long-term memory.
                         </p>
 
                         {{-- CTA Button --}}
@@ -662,7 +661,7 @@
                     <p class="text-center text-sm leading-6 text-slate-500">
                         <a href="{{ route('ai-accuracy') }}" class="font-medium text-[#C94F35] underline underline-offset-4 hover:text-[#AF402A]">AI accuracy &amp; limitations</a>
                         <span aria-hidden="true" class="mx-2">&middot;</span>
-                        <a href="{{ route('install-app') }}" class="font-medium text-[#C94F35] underline underline-offset-4 hover:text-[#AF402A]">Install Plate</a>
+                        <a href="{{ route('install-app') }}" class="font-medium text-[#C94F35] underline underline-offset-4 hover:text-[#AF402A]">Install Acara Plate</a>
                         <span aria-hidden="true" class="mx-2">&middot;</span>
                         <a href="{{ route('health-sync') }}" class="font-medium text-[#C94F35] underline underline-offset-4 hover:text-[#AF402A]">Apple Health sync</a>
                     </p>

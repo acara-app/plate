@@ -2,6 +2,8 @@
     // 'light' = white background (public landing pages, default)
     // 'cream' = editorial paper (redesigned tool pages)
     'theme' => 'light',
+    'sticky' => true,
+    'registerLabel' => null,
 ])
 
 @php
@@ -24,7 +26,7 @@
         ];
 @endphp
 
-<header {{ $attributes->merge(['class' => 'sticky top-0 z-50 border-b backdrop-blur-md '.$tone['wrapper']]) }}>
+<header {{ $attributes->class(['sticky top-0 z-50' => $sticky, 'border-b backdrop-blur-md', $tone['wrapper']]) }}>
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-6 sm:py-4 lg:px-8">
         <a
             href="{{ route('home') }}"
@@ -62,8 +64,12 @@
                     href="{{ route('register') }}"
                     class="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-none border px-3 py-2 font-mono text-[11px] uppercase tracking-[0.08em] transition focus-visible:outline-2 focus-visible:outline-offset-4 sm:px-5 sm:tracking-[0.16em] {{ $tone['cta_outline'] }}"
                 >
-                    <span class="sm:hidden">Sign up</span>
-                    <span class="hidden sm:inline">Get started</span>
+                    @if ($registerLabel)
+                        {{ $registerLabel }}
+                    @else
+                        <span class="sm:hidden">Sign up</span>
+                        <span class="hidden sm:inline">Get started</span>
+                    @endif
                     <svg class="hidden size-3 sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                     </svg>
