@@ -46,6 +46,7 @@ final readonly class BuildSnapFunnelReport
 
     /** @var list<string> */
     private const array HISTORY = [
+        '2026-12-09: Snap. See your macros. introduces shorter free scan terms on all devices. The Starter sheet now varies by scan count. Use the production deployment time for before/after comparisons. Compare Google mobile scanner visitors reaching a result in Umami, and confirmed Starter payments per result_bar viewer by free_scans_used over equal, completed journey windows.',
         '2026-12-02: public pricing links now open the selected plan. The checkout page records its pricing offer view and the payment button records its upgrade click. First payments still require a confirmed Stripe invoice.',
         '2026-11-26: if Save or the plan offer is on screen when the 10-second delay ends, the guest result sheet now opens once both actions leave view. Previously it skipped the sheet for that visit.',
         '2026-11-26: the guest result sheet now waits 10 seconds after the calorie summary appears. It opens only if the meal and offer actions are off screen.',

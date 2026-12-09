@@ -260,6 +260,21 @@ class extends Component
             $barOffer = $this->offerForPlacement('result_bar');
             $sheetProperties = $photoAllowance->publicOfferProperties('result_bar');
             $showPlanChoices = $barOffer !== null && ! $photoAllowance->exhausted;
+            $sheetCopy = null;
+            if (auth()->guest()
+                && $photoAllowance->enabled
+                && $photoAllowance->limit === 2
+                && $barOffer?->name === App\Enums\PhotoPlan::Starter->productName()
+            ) {
+                $sheetCopy = match ($photoAllowance->freeScansUsed()) {
+                    1 => __('common.photo_plans.offer.first_scan'),
+                    2 => __('common.photo_plans.offer.second_scan'),
+                    default => null,
+                };
+                if ($sheetCopy !== null) {
+                    $sheetCopy['cta'] = strtr($sheetCopy['cta'], ['{{price}}' => Str::replaceStart('US$', '$', $barOffer->formattedPrice)]);
+                }
+            }
             $freeScansLeft = $photoAllowance->enabled && $photoAllowance->mode === 'trial' && ! $photoAllowance->exhausted ? $photoAllowance->remaining : null;
             $freeScansLabel = $freeScansLeft === null ? null : strtr(
                 __('common.photo_plans.free.remaining_'.($freeScansLeft === 1 ? 'one' : 'other')),
@@ -665,7 +680,12 @@ class extends Component
                         >
                             <span aria-hidden="true" class="mx-auto h-1.5 w-10 rounded-full bg-muted-foreground/25 md:hidden"></span>
                             <div class="flex items-start justify-between gap-3 pt-1 pl-2">
-                                <h2 id="result-sheet-heading" tabindex="-1" autofocus class="min-w-0 text-xl leading-tight font-semibold tracking-tight text-balance outline-none">{{ __('common.photo_plans.offer.keep_meal') }}</h2>
+                                <div class="min-w-0">
+                                    @if ($sheetCopy)
+                                        <p class="mb-1 text-sm font-medium text-muted-foreground">{{ $sheetCopy['status'] }}</p>
+                                    @endif
+                                    <h2 id="result-sheet-heading" tabindex="-1" autofocus class="text-xl leading-tight font-semibold tracking-tight text-balance outline-none">{{ $sheetCopy['heading'] ?? __('common.photo_plans.offer.keep_meal') }}</h2>
+                                </div>
                                 <button
                                     type="button"
                                     aria-label="Close"
@@ -676,9 +696,12 @@ class extends Component
                                 </button>
                             </div>
                         </div>
+                        @if ($sheetCopy)
+                            <p class="px-2 text-sm text-pretty text-muted-foreground">{{ $sheetCopy['body'] }}</p>
+                        @endif
                         @if ($showPlanChoices)
                             <div role="radiogroup" aria-label="How to keep this meal" class="grid gap-2">
-                                <x-snap-result.plan-choice value="free" :label="__('common.photo_plans.free.price')" description="Save this meal" />
+                                <x-snap-result.plan-choice value="free" :label="__('common.photo_plans.free.price')" :description="$sheetCopy['save_label'] ?? 'Save this meal'" />
                                 <x-snap-result.plan-choice
                                     value="paid"
                                     x-intersect.once="trackSheetOffer()"
@@ -698,14 +721,16 @@ class extends Component
                                     class="flex flex-col gap-2"
                                 >
                                     <x-snap-result.button
-                                        variant="plan"
+                                        :variant="$sheetCopy ? 'primary' : 'plan'"
                                         size="sm"
                                         wire:click="upgrade('result_bar')"
                                         wire:loading.attr="disabled"
                                         wire:target="save,upgrade,signInForPlan"
                                         x-on:click="window.acaraTrack?.('snap_to_track_upgrade_click', {{ Js::from($sheetProperties) }})"
                                     >
-                                        @if ($showPlanChoices)
+                                        @if ($sheetCopy)
+                                            {{ $sheetCopy['cta'] }}
+                                        @elseif ($showPlanChoices)
                                             {{ __('common.photo_plans.offer.continue_to_checkout') }}
                                         @else
                                             {!! e(strtr(__('common.photo_plans.offer.get_plan'), ['@{{name}}' => $barOffer->name, '@{{price}}' => $barOffer->formattedPrice])) !!}
@@ -714,7 +739,7 @@ class extends Component
                                     @error('checkout')
                                         <p role="alert" class="px-2 text-center text-sm text-destructive">{{ $message }}</p>
                                     @enderror
-                                    @unless ($showPlanChoices)
+                                    @unless ($showPlanChoices || $sheetCopy)
                                         <div class="flex flex-col items-center gap-0.5 px-2 pb-1 text-center text-[11px] leading-snug">
                                             @guest
                                                 <p class="text-xs font-medium">{{ __('common.photo_plans.offer.no_account') }}</p>
@@ -726,12 +751,13 @@ class extends Component
                             @endif
                             <div @if ($showPlanChoices) x-show="plan === 'free'" @endif class="flex flex-col gap-2">
                                 <x-snap-result.button
+                                    :variant="$sheetCopy && $photoAllowance->exhausted ? 'secondary' : 'primary'"
                                     wire:click="save('register')"
                                     wire:loading.attr="disabled"
                                     wire:target="save,upgrade,signInForPlan"
                                     x-on:click="window.acaraTrack?.('snap_to_track_save_click', { source: 'public_snap_to_track', placement: 'result_bar', auth_path: 'register' })"
                                 >
-                                    Save this meal free
+                                    {{ $sheetCopy['save_meal'] ?? 'Save this meal free' }}
                                 </x-snap-result.button>
                             </div>
                             @if ($showPlanChoices)
@@ -740,21 +766,26 @@ class extends Component
                                         <a href="{{ route('snap-to-track') }}" x-show="plan === 'free'" data-umami-event="snap_to_track_scan_again_click" data-umami-event-placement="result_bar" class="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1 hover:bg-muted {{ $press }} {{ $ring }}">
                                             <x-snap-result.icon name="chevron-right" class="size-4 shrink-0 rotate-180" />
                                             <span class="flex flex-col">
-                                                <span class="text-sm font-semibold">{{ __('common.photo_plans.checkout.try_another') }}</span>
-                                                <span class="text-muted-foreground">{{ $freeScansLabel }}</span>
+                                                <span class="text-sm font-semibold">{{ $sheetCopy['scan_again'] ?? __('common.photo_plans.checkout.try_another') }}</span>
+                                                @unless ($sheetCopy)
+                                                    <span class="text-muted-foreground">{{ $freeScansLabel }}</span>
+                                                @endunless
                                             </span>
                                         </a>
                                     @endif
                                     <div x-show="plan === 'paid'" style="display: none;" class="flex min-w-0 flex-1 flex-col">
-                                        @guest
+                                        @if (auth()->guest() && ! $sheetCopy)
                                             <span class="font-medium text-balance">{{ __('common.photo_plans.offer.no_account') }}</span>
-                                        @endguest
+                                        @endif
                                         <span class="text-muted-foreground">{{ __('common.photo_plans.offer.monthly_renewal') }}</span>
                                     </div>
                                     <a href="{{ route('checkout.subscription') }}" target="_blank" rel="noopener" class="ml-auto inline-flex min-h-11 items-center rounded-lg px-1 font-medium underline underline-offset-4 {{ $press }} {{ $ring }}">
                                         {{ __('common.photo_plans.offer.plan_details') }}
                                     </a>
                                 </div>
+                            @endif
+                            @if ($sheetCopy)
+                                <p class="px-2 text-center text-xs text-muted-foreground">{{ $sheetCopy['note'] }}</p>
                             @endif
                         </div>
                     </div>

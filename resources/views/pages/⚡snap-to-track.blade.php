@@ -688,7 +688,7 @@ class extends Component
         <div class="mx-auto grid max-w-6xl gap-5 lg:grid-cols-[minmax(0,1fr)_28rem] lg:items-center lg:gap-20 {{ $photo ? 'max-sm:gap-2' : '' }}">
             <div class="mx-auto w-full max-w-md max-sm:contents lg:mx-0 lg:max-w-none">
                 <h1 class="text-balance max-sm:order-1 max-sm:mx-auto max-sm:w-full max-sm:max-w-md">
-                    <span class="block text-[2rem] leading-none font-extrabold tracking-[-0.04em] sm:text-6xl lg:text-[5.75rem] lg:leading-[0.95] {{ $photo ? 'max-sm:text-xl' : '' }}">Snap to Track</span>
+                    <span class="block text-[2rem] leading-none font-extrabold tracking-[-0.04em] sm:text-6xl lg:text-[5.75rem] lg:leading-[0.95] {{ $photo ? 'max-sm:text-xl' : '' }}">Snap. See your macros.</span>
                     <span class="mt-1.5 block text-[15px] leading-snug font-medium tracking-tight text-white/70 sm:mt-4 sm:text-2xl sm:font-semibold sm:text-white lg:text-3xl {{ $photo ? 'max-sm:sr-only' : '' }}">Free AI photo calorie &amp; macro counter</span>
                 </h1>
                 <p class="speakable-intro mt-3 text-[15px] leading-snug text-pretty text-white/70 max-sm:order-3 max-sm:mx-auto max-sm:w-full max-sm:max-w-md sm:text-lg sm:leading-relaxed lg:max-w-md lg:text-xl {{ $photo ? 'max-sm:sr-only' : '' }}">
@@ -1126,7 +1126,12 @@ class extends Component
                                         @if ($photoAllowance->used > 0)
                                             <p class="font-medium text-white">{!! e(strtr(__('common.photo_plans.free.remaining_'.($photoAllowance->remaining === 1 ? 'one' : 'other')), ['@{{count}}' => (string) $photoAllowance->remaining])) !!}</p>
                                         @endif
-                                        <p id="scan-terms" class="text-balance text-white/60">{!! e(strtr(__('common.photo_plans.free.terms_'.($photoAllowance->limit === 1 ? 'one' : 'other')), ['@{{count}}' => (string) $photoAllowance->limit])) !!}</p>
+                                        @php
+                                            $terms = $photoAllowance->used === 0 ? 'intro' : 'terms';
+                                            $plural = $photoAllowance->limit === 1 ? 'one' : 'other';
+                                            $scanTerms = strtr(__("common.photo_plans.free.{$terms}_{$plural}"), ['{{count}}' => (string) $photoAllowance->limit]);
+                                        @endphp
+                                        <p id="scan-terms" class="text-balance text-white/60">{{ $scanTerms }}</p>
                                     </div>
                                 @endif
                             @else

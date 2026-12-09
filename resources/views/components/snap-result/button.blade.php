@@ -6,6 +6,7 @@
         $size === 'sm' ? 'text-[15px]' : 'text-base',
         match ($variant) {
             'plain' => 'bg-card text-foreground hover:bg-card/70',
+            'secondary' => 'bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80',
             'plan' => 'bg-foreground text-balance text-background hover:bg-foreground/85',
             default => 'relative overflow-hidden border border-white/20 bg-primary text-primary-foreground shadow-[0_0_20px_rgba(16,185,129,0.3),inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_2px_rgba(0,0,0,0.2)] before:absolute before:inset-0 before:bg-linear-to-br before:from-white/30 before:via-transparent before:to-transparent after:absolute after:inset-0 after:bg-linear-to-tl after:from-black/10 after:via-transparent after:to-white/10 hover:brightness-110',
         },

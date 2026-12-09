@@ -18,6 +18,25 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)->use(LazilyRefreshDatabase::class);
 
+it('shows the free scan terms with both photo options before the first upload', function (int $width, int $height): void {
+    sellPhotoPlans();
+
+    visit(route('snap-to-track', absolute: false))
+        ->resize($width, $height)
+        ->assertSee('Snap. See your macros.')
+        ->assertSee('Free AI photo calorie & macro counter')
+        ->assertVisible('Tap to take photo or upload')
+        ->assertVisible('button :text-is("Take photo")')
+        ->assertVisible('button :text-is("Choose photo")')
+        ->assertSeeIn('#scan-terms', '2 free scans · No signup · No card')
+        ->assertScript('document.documentElement.scrollWidth <= innerWidth')
+        ->assertScript('document.querySelector("#scan-terms").getBoundingClientRect().bottom <= innerHeight')
+        ->assertNoJavaScriptErrors();
+})->with([
+    'phone' => [390, 844],
+    'desktop' => [1440, 900],
+]);
+
 it('keeps the public label camera out of reach while its upload is pending', function (bool $retaking): void {
     Storage::fake(FileUploadConfiguration::disk());
     Livewire::listen('mount', function (Component $component) use ($retaking): void {
