@@ -638,7 +638,15 @@ it('shows faq section', function (): void {
         ->assertSee('How does the AI food photo analyzer work?')
         ->assertSee('How accurate are calorie estimates from food photos?')
         ->assertSee('Is there a free photo calorie counter app?')
-        ->assertSee('Is my food photo kept private?');
+        ->assertSee('Is my food photo kept private?')
+        ->assertSeeHtmlInOrder([
+            'Is there a free AI calorie counter?',
+            'Can I run a free calorie tracker on my own computer?',
+            'AI providers may charge for photo scans.',
+            'href="'.route('self-host').'"',
+            'Acara Plate self-hosting guide',
+            'Can AI identify food from a picture?',
+        ]);
 });
 
 it('renders the seo definition block', function (): void {

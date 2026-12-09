@@ -1414,6 +1414,9 @@ class extends Component
                                 <div x-show="openFaq === {{ $position }}" x-collapse @if ($position !== 1) style="display: none;" @endif>
                                     <p class="max-w-prose px-5 pb-6 text-base leading-relaxed text-neutral-600 sm:px-7">
                                         {{ $faq['a'] }}
+                                        @isset($faq['guide'])
+                                            Follow the <a href="{{ route($faq['guide']['route']) }}" class="font-medium text-foreground underline underline-offset-4">{{ $faq['guide']['label'] }}</a> to get started.
+                                        @endisset
                                     </p>
                                 </div>
                             </div>

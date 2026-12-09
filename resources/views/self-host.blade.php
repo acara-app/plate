@@ -1,4 +1,4 @@
-@section('title', 'Customize and Self-Host Acara Plate with Coding Agents')
+@section('title', 'Build Your Personal Health App with Acara Plate and Laravel Cloud')
 @section('meta_description', 'Run your own calorie tracker and AI health coach. Set up Acara Plate locally, customize Logbook with coding prompts, and deploy your copy to Laravel Cloud.')
 @section('meta_keywords', 'self-hosted calorie tracker, AI health coach, Acara Plate, coding agents, Laravel Cloud')
 @section('og_image_alt', 'Acara Plate self-hosting guide')
@@ -9,7 +9,7 @@
 
 <x-default-layout>
     <x-json-ld.web-page
-        name="Customize and Self-Host Acara Plate with Coding Agents"
+        name="Customize and Self-Host Acara Plate with AI Coding Agents and Laravel Cloud"
         description="A step-by-step guide to running Acara Plate locally, customizing it with coding agents and hosting it on Laravel Cloud."
         date-modified="2026-12-10"
     />
@@ -18,16 +18,20 @@
         <header class="border-b border-orange-100 bg-[#FFFBF5] dark:border-slate-800 dark:bg-slate-900">
             <div class="mx-auto grid max-w-6xl items-center gap-9 px-5 py-10 sm:px-8 lg:py-9 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
                 <div>
-                    <h1 class="font-display text-[2.5rem] leading-[1.12] font-bold tracking-tight text-balance sm:text-6xl lg:text-[3.35rem]">Customize and <span class="whitespace-nowrap">Self-Host</span> Acara Plate <span class="text-[#B8432B] dark:text-orange-300">with Coding Agents</span></h1>
-                    <p class="mt-6 max-w-xl text-lg leading-8 text-slate-700 dark:text-slate-200">
+                    <h1 class="font-display text-[2.25rem] leading-[1.09] font-bold tracking-tight text-balance sm:text-6xl lg:text-[3.25rem]">Customize and <span class="whitespace-nowrap">Self-Host</span> Acara Plate <span class="text-[#B8432B] dark:text-orange-300">with AI Coding Agents and Laravel Cloud</span></h1>
+                    <aside aria-label="Advertising disclosure" class="mt-5 flex max-w-xl items-start gap-2.5 text-sm leading-5 text-slate-700 dark:text-slate-200">
+                        <strong class="rounded-sm border border-current px-1.5 font-mono text-xs leading-5 text-[#A53E28] dark:text-orange-300">Ad</strong>
+                        <span>If Laravel accepts this guide for its Writer Program, I’ll receive $100 in Laravel Cloud credits. The views are my own.</span>
+                    </aside>
+                    <p class="mt-5 max-w-xl text-lg leading-8 text-slate-700 dark:text-slate-200">
                         Run your own calorie tracker, <a class="underline underline-offset-4" href="{{ route('ai-health-coach') }}">AI health coach</a> and
                         <a class="underline underline-offset-4" href="{{ route('tools.index') }}">wellness tools</a>.
-                        Use an AI coding agent to set up Acara Plate on your computer. Copy a prompt from this guide, paste it into the chat and follow along.
+                        <a href="#choose-agent" class="underline underline-offset-4">Choose an AI coding agent</a> and copy a prompt to get started on your computer. Want to log lunch while you’re out? Deploy your copy to Laravel Cloud and open it on your phone.
                     </p>
                     <p class="mt-4 text-sm leading-6 text-slate-600 dark:text-slate-300">Acara Plate is free to self-host for personal use. Hosting and AI usage can cost money.</p>
                     <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4 font-semibold">
                         <a href="#contents" class="rounded-xl bg-slate-900 px-5 py-3 text-white hover:bg-slate-700 dark:bg-white dark:text-slate-900">Browse the guides ↓</a>
-                        <a href="#choose-agent" class="underline decoration-orange-400 underline-offset-4">Choose an AI coding agent ↓</a>
+                        <a href="#laravel-cloud" class="underline decoration-orange-400 underline-offset-4">Deploy on Laravel Cloud ↓</a>
                     </div>
                 </div>
                 <x-self-host-carousel />
@@ -37,13 +41,13 @@
         <div class="mx-auto grid max-w-6xl items-start gap-12 px-5 py-12 sm:px-8 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-20 lg:py-16">
             <nav id="contents" aria-label="Guide contents" class="scroll-mt-6 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto">
                 <h2 class="font-mono text-xs tracking-widest text-[#A53E28] uppercase dark:text-orange-300">Guide contents</h2>
-                <ol class="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
+                <ol class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-1 lg:gap-3">
                     @foreach ($topics as $topic => $guides)
                         <li>
                             <span class="font-semibold"><span class="mr-2 font-mono text-sm text-slate-500 dark:text-slate-400">0{{ $loop->iteration }}</span>{{ $topic }}</span>
-                            <ol class="mt-2 ml-2 border-l border-slate-200 pl-5 text-sm leading-5 text-slate-600 dark:border-slate-700 dark:text-slate-300">
+                            <ol class="mt-1 ml-2 border-l border-slate-200 pl-5 text-sm leading-5 text-slate-600 dark:border-slate-700 dark:text-slate-300">
                                 @foreach ($guides as $id => $guide)
-                                    <li><a href="#{{ $id }}" class="block py-1.5 hover:underline hover:underline-offset-4">{{ $guide['title'] }}</a></li>
+                                    <li><a href="#{{ $id }}" class="block py-1.5 hover:underline hover:underline-offset-4 lg:py-1">{{ $guide['title'] }}</a></li>
                                 @endforeach
                             </ol>
                         </li>
@@ -70,14 +74,21 @@
                 <p class="mt-3">Already have a local copy? <a href="#premium" class="font-semibold underline decoration-orange-400 underline-offset-4">Skip to the customization prompts ↓</a></p>
                 @foreach ($topics as $topic => $guides)
                     <section class="mt-14">
-                        <h2 class="border-b-2 border-slate-900 pb-4 font-display text-4xl font-bold tracking-tight text-slate-900 dark:border-slate-500 dark:text-white">
+                        <h2 class="border-b-2 border-slate-900 pb-4 font-display text-3xl font-bold tracking-tight text-balance text-slate-900 sm:text-4xl dark:border-slate-500 dark:text-white">
                             <span class="mr-2 align-middle font-mono text-base text-[#B8432B] dark:text-orange-300">0{{ $loop->iteration }}</span>
                             {{ $topic }}
                         </h2>
                         @foreach ($guides as $id => $guide)
-                            <article id="{{ $id }}" class="border-b border-slate-200 py-9 last:border-0 last:pb-0 dark:border-slate-800" aria-labelledby="{{ $id }}-title">
+                            <article id="{{ $id }}" @class(['border-b border-slate-200 py-9 last:border-0 last:pb-0 dark:border-slate-800', 'scroll-mt-28' => $loop->first]) aria-labelledby="{{ $id }}-title">
                                 <h3 id="{{ $id }}-title" class="text-2xl leading-tight font-bold tracking-tight text-slate-900 dark:text-white">{{ $guide['title'] }}</h3>
                                 <p class="mt-3">{{ $guide['intro'] }}</p>
+                                @if ($id === 'laravel-cloud')
+                                    <x-self-host-cloud-map />
+                                @elseif ($id === 'connect-cloud')
+                                    <x-self-host-cloud-screens />
+                                @elseif ($id === 'hosting-costs')
+                                    <x-self-host-cloud-costs />
+                                @endif
                                 @isset($guide['links'])
                                     <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2">
                                         @foreach ($guide['links'] as $label => $url)
@@ -100,12 +111,19 @@
                                                     :text="$guide['prompts'][$loop->iteration][1]"
                                                 />
                                             @endisset
+                                            @isset($guide['commandSteps'][$loop->iteration])
+                                                <x-self-host-snippet
+                                                    :label="$guide['commandSteps'][$loop->iteration][0]"
+                                                    :text="$guide['commandSteps'][$loop->iteration][1]"
+                                                    commands
+                                                />
+                                            @endisset
                                             @if ($loop->iteration === 2 && isset($guide['commands']))
                                                 <details class="mt-4 rounded-lg border border-slate-200 p-4 dark:border-slate-700">
-                                                    <summary class="cursor-pointer font-semibold">{{ $id === 'deploy' ? 'Technical settings and build commands' : 'Prefer to install it yourself?' }}</summary>
+                                                    <summary class="cursor-pointer font-semibold">Prefer to install it yourself?</summary>
                                                     <p class="mt-3 text-sm leading-6">{{ $guide['technical'] }}</p>
                                                     <x-self-host-snippet
-                                                        :label="$id === 'deploy' ? 'Build commands' : 'Local setup'"
+                                                        label="Local setup"
                                                         :text="$guide['commands']"
                                                         commands
                                                     />

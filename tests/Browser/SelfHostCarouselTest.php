@@ -18,3 +18,13 @@ it('lets guests switch between the three app screenshots and wrap back to the sc
         ->assertAriaAttribute('button[aria-label="Show Snap to Track"]', 'pressed', 'true')
         ->assertNoJavaScriptErrors();
 });
+
+it('applies the Starter credit without reducing the monthly plan fee', function (): void {
+    visit(route('self-host', absolute: false))
+        ->click('#laravel-cloud a[href="#hosting-costs"]')
+        ->keys('#cloud-usage', 'Home')
+        ->assertSeeIn('#hosting-costs dd[aria-live]', '$5')
+        ->keys('#cloud-usage', 'End')
+        ->assertSeeIn('#hosting-costs dd[aria-live]', '$50')
+        ->assertNoJavaScriptErrors();
+});

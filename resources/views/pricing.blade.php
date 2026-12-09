@@ -11,7 +11,11 @@ $faqs = [
     ['question' => 'Is there a yearly plan?', 'answer' => 'Not right now. Starter and Snap Pro are monthly plans.'],
     ['question' => 'Do I need an account before I pay?', 'answer' => 'No. You can check out first and set up your account afterwards.'],
     ['question' => 'Is the iPhone app included?', 'answer' => 'Yes. Acara Health Sync for iPhone and iPad is free to download. It scans meals into the same food log and brings in your Apple Health data.'],
-    ['question' => 'Can I run Acara Plate myself?', 'answer' => 'Yes. Acara Plate is open source and free to self-host on your own server. You pay only for your hosting and AI provider.'],
+    [
+        'question' => 'Can I run Acara Plate myself?',
+        'answer' => 'Yes. Acara Plate is open source and free to self-host on your own server. You pay only for your hosting and AI provider.',
+        'guide' => ['route' => 'self-host', 'label' => 'Read the Acara Plate self-hosting guide'],
+    ],
 ];
 $offers = [
     ['name' => 'Free scans', 'price' => '0', 'url' => route('snap-to-track')],
@@ -30,7 +34,7 @@ $offers = [
     <x-json-ld.web-page
         name="Acara Plate pricing"
         description="Free photo calorie scans with no signup, and monthly Starter and Snap Pro plans."
-        date-modified="2026-12-01"
+        date-modified="2026-12-10"
         :faqs="$faqs"
         :offers="$offers"
     />
@@ -87,14 +91,19 @@ $offers = [
             <h2>Pricing questions</h2>
             @foreach ($faqs as $faq)
                 <h3>{{ $faq['question'] }}</h3>
-                <p>{{ $faq['answer'] }}</p>
+                <p>
+                    {{ $faq['answer'] }}
+                    @isset($faq['guide'])
+                        <a href="{{ route($faq['guide']['route']) }}">{{ $faq['guide']['label'] }}</a>.
+                    @endisset
+                </p>
             @endforeach
 
             <p>
                 Comparing apps? See <a href="{{ route('snap-to-track-vs-cal-ai') }}">Snap to Track vs Cal AI</a> and our list of <a href="{{ route('cal-ai-alternatives') }}">Cal AI alternatives</a>.
             </p>
 
-            <p class="text-sm">Prices in US dollars. Last updated: December 1, 2026.</p>
+            <p class="text-sm">Prices in US dollars. Last updated: December 10, 2026.</p>
         </div>
     </div>
     <x-footer />
