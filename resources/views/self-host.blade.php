@@ -53,10 +53,9 @@
 
             <div class="min-w-0 leading-7 text-slate-700 [overflow-wrap:anywhere] dark:text-slate-300">
                 <h2 class="font-display text-3xl font-bold text-slate-900 dark:text-white">Why start with Acara Plate?</h2>
-                <p class="mt-4">If you want to see protein beside calories on your phone, why spend your AI budget building a whole calorie tracker from scratch?</p>
-                <p class="mt-3">Acara Plate already handles sign-in, saves your meals and updates your daily totals when you change a portion. It comes with automated tests to catch mistakes. You can ask your AI coding agent to <a href="#logbook" class="font-semibold underline decoration-orange-400 underline-offset-4">put protein beside calories in Logbook</a> and get straight to trying it on your phone.</p>
-                <p class="mt-3">That smaller request can save time and use fewer tokens. Tokens are the pieces of text your AI coding agent reads and writes. If your service charges by the token, reusing what already works can save money too.</p>
-                <p class="mt-4 text-sm leading-6 text-slate-600 dark:text-slate-400">Aaron Francis makes the same point about reusing tested code in <a href="https://laravel.com/blog/laravel-rust-and-laravel-cloud-for-every-framework" class="underline underline-offset-4">Laravel’s Rust announcement</a>.</p>
+                <p class="mt-4">Imagine having a calorie tracker that works exactly the way you want, without having to build one from scratch.</p>
+                <p class="mt-3">Acara Plate already handles meal logging, calorie tracking, nutrition insights and daily health records. You can start using it today and customize it as you go.</p>
+                <p class="mt-3">Want to see <a href="#logbook" class="font-semibold underline decoration-orange-400 underline-offset-4">your protein intake beside your daily calories</a>? Simply ask your AI coding agent. Starting with a working application can save you time, money and AI tokens.</p>
                 <aside aria-labelledby="memory-note" class="my-6 flex gap-3 rounded-xl border border-orange-200 bg-orange-50 p-5 dark:border-orange-900 dark:bg-slate-900">
                     <svg aria-hidden="true" class="mt-1 size-5 shrink-0 text-[#A53E28] dark:text-orange-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                         <circle cx="12" cy="12" r="9" />
