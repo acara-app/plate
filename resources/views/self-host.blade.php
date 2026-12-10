@@ -52,6 +52,24 @@
             </nav>
 
             <div class="min-w-0 leading-7 [overflow-wrap:anywhere]">
+                <section aria-labelledby="quick-answer-title" class="mb-14">
+                    <h2 id="quick-answer-title" class="font-display text-3xl font-bold text-black">Can I run my own calorie tracker?</h2>
+                    <p class="mt-4">Yes. Acara Plate is a calorie tracker, daily health log and AI health coach you run on your own computer or server. You don’t need to write code. An AI coding agent can set it up with the prompts in this guide.</p>
+                    <dl class="mt-5 divide-y divide-slate-200 border-y border-slate-200">
+                        <div class="py-3 sm:grid sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4">
+                            <dt class="font-semibold text-black">Cost</dt>
+                            <dd>Free to self-host for personal use. Hosting and AI usage can cost money.</dd>
+                        </div>
+                        <div class="py-3 sm:grid sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4">
+                            <dt class="font-semibold text-black">AI key</dt>
+                            <dd>Logbook, your daily diary, works without one. Photo scans and chat with Acara use a key from an AI provider you choose.</dd>
+                        </div>
+                        <div class="py-3 sm:grid sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4">
+                            <dt class="font-semibold text-black">License</dt>
+                            <dd>Source-available under the <a href="https://github.com/acara-app/plate/blob/main/LICENSE" class="font-semibold underline decoration-breeze-700 underline-offset-4">O’Saasy License</a>. You can read, change and self-host the code.</dd>
+                        </div>
+                    </dl>
+                </section>
                 <h2 class="font-display text-3xl font-bold text-black">Why start with Acara Plate?</h2>
                 <p class="mt-4">Imagine having a calorie tracker that works exactly the way you want, without having to build one from scratch.</p>
                 <p class="mt-3">Acara Plate already handles meal logging, calorie tracking, nutrition insights and daily health records. You can start using it today and customize it as you go.</p>

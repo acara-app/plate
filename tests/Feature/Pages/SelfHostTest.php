@@ -9,6 +9,8 @@ it('guides guests through choosing an agent and setting up a personal copy befor
             'Build Your Personal Health App with Acara Plate',
             'Run your own calorie tracker',
             'Explore hosting options',
+            'Can I run my own calorie tracker?',
+            'Logbook, your daily diary, works without one.',
             'OpenCode', 'Claude Code', 'Codex',
             'What powers Acara Plate?',
             'What do I need to install?',
