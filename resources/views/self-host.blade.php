@@ -13,7 +13,9 @@
         description="A step-by-step guide to running Acara Plate locally, customizing it with an AI coding agent and hosting it on your own server."
         date-modified="2026-12-10"
     />
-    <x-tools-header :sticky="false" register-label="Acara Cloud" />
+    <div class="marketing">
+        <x-tools-header :sticky="false" register-label="Acara Cloud" />
+    </div>
     <main class="bg-white text-slate-900 dark:bg-slate-950 dark:text-white">
         <header class="border-b border-orange-100 bg-[#FFFBF5] dark:border-slate-800 dark:bg-slate-900">
             <div class="mx-auto grid max-w-6xl items-center gap-9 px-5 py-10 sm:px-8 lg:py-9 lg:grid-cols-[1.5fr_1fr] lg:gap-14">

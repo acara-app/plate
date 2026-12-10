@@ -1,8 +1,8 @@
 @section('title', 'Free Printable Diabetes Log Book PDF | Track Blood Sugar Daily')
 @section('meta_description', 'Download our free printable diabetes log book (6"x9" PDF). Easily track daily blood sugar readings, meals, and insulin. Print your copy today!')
 
-<x-default-layout>
-    <div class="mx-auto my-16 max-w-7xl px-6 lg:px-8">
+<x-default-layout class="marketing market-reading">
+    <div class="market-story mx-auto my-16 max-w-7xl px-6 lg:px-8">
         {{-- Screen-only controls --}}
         <div class="print:hidden">
             <a
@@ -20,30 +20,30 @@
                     A simple printable log book for tracking your daily blood sugar readings. Perfect 6" × 9" size to carry with you.
                 </p>
 
-                <div class="bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-6">
-                    <p class="text-sm text-blue-900 dark:text-blue-100 mb-2">
+                <div class="bg-breeze-50 dark:bg-breeze-900 border border-breeze-200 dark:border-breeze-800 rounded-lg p-4 mb-6">
+                    <p class="text-sm text-breeze-900 dark:text-breeze-100 mb-2">
                         <strong>Desktop Only:</strong> This feature is optimized for desktop browsers.
                     </p>
-                    <p class="text-sm text-blue-800 dark:text-blue-200">
+                    <p class="text-sm text-breeze-800 dark:text-breeze-200">
                         <strong>To Download:</strong> Click the "Print / Download PDF" button below, then in the print dialog, select "Save as PDF" as your destination.
                     </p>
                 </div>
 
                 <button
                     onclick="window.print()"
-                    class="inline-flex items-center px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium mb-8"
+                    class="market-action mb-8"
                 >
                     <svg class="size-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                     </svg>
-                    Print / Download PDF
+                    <span>Print / Download PDF</span>
                 </button>
 
                 <div class="bg-slate-100 dark:bg-slate-800 p-8 rounded-lg">
                     <p class="text-sm text-slate-600 dark:text-slate-400 text-center mb-4">Preview (not to scale)</p>
                     
                     {{-- Preview of printable content --}}
-                    <div class="bg-white dark:bg-slate-900 p-6 rounded shadow-sm border border-slate-200 dark:border-slate-700">
+                    <div class="bg-white dark:bg-breeze-900 p-6 rounded shadow-sm border border-slate-200 dark:border-slate-700">
                         <div class="space-y-4">
                             <div class="text-center pb-2 border-b-2 border-slate-900 dark:border-slate-100">
                                 <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">Diabetes Log Book</h2>

@@ -3,9 +3,9 @@
 
 @use(App\Services\AiTransparency)
 
-<x-default-layout>
+<x-default-layout class="marketing market-reading">
     <x-json-ld.ai-accuracy />
-    <div class="mx-auto my-16 max-w-7xl px-6 lg:px-8">
+    <div class="market-story mx-auto my-16 max-w-7xl px-6 lg:px-8">
         <a
             href="{{ url()->previous() === request()->url() ? '/' : url()->previous() }}"
             class="-mt-10 mb-12 flex items-center dark:text-slate-400 text-slate-600 hover:underline z-50 relative"

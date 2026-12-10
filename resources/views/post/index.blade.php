@@ -71,10 +71,10 @@
     <link rel="alternate" hreflang="x-default" href="{{ $xDefaultUrl }}" />
 @endsection
 
-<x-default-layout>
+<x-default-layout class="marketing">
     @include('post._header')
 
-    <div class="relative bg-[#f7f3ed]">
+    <div class="relative bg-breeze-50">
         {{-- Paper grain texture --}}
         <x-paper-grain class="z-0" />
 
@@ -95,7 +95,7 @@
                          style="border-radius: 2px 40px 2px 40px;">
                         <div class="grid lg:grid-cols-2">
                             @if($firstPost->image_url)
-                                <div class="aspect-[16/10] overflow-hidden bg-[#e8e4de] lg:aspect-auto lg:h-full">
+                                <div class="aspect-[16/10] overflow-hidden bg-breeze-300 lg:aspect-auto lg:h-full">
                                     <img
                                         src="{{ $firstPost->image_url }}"
                                         alt="{{ $firstPost->display_name }}"
@@ -104,8 +104,8 @@
                                     />
                                 </div>
                             @else
-                                <div class="aspect-[16/10] lg:aspect-auto lg:h-full bg-gradient-to-br from-[#1b4332]/10 via-[#e8e4de] to-[#1b4332]/5 flex items-center justify-center">
-                                    <svg class="size-20 text-[#1a1a1a]/10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <div class="aspect-[16/10] lg:aspect-auto lg:h-full bg-gradient-to-br from-breeze-900/10 via-breeze-300 to-breeze-900/5 flex items-center justify-center">
+                                    <svg class="size-20 text-black/10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="0.5" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
                                     </svg>
                                 </div>
@@ -113,28 +113,28 @@
 
                             <div class="relative flex flex-col justify-center p-8 sm:p-10 lg:p-12">
                                 {{-- Decorative top line --}}
-                                <div class="absolute top-0 left-8 right-8 lg:left-12 lg:right-12 h-px bg-gradient-to-r from-transparent via-[#bc4749]/30 to-transparent"></div>
+                                <div class="absolute top-0 left-8 right-8 lg:left-12 lg:right-12 h-px bg-gradient-to-r from-transparent via-breeze-700/30 to-transparent"></div>
 
                                 @if($firstCategoryLabel)
                                     <div class="flex items-center gap-3 mb-5">
-                                        <span class="h-px w-8 bg-[#bc4749]"></span>
-                                        <span class="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-[#bc4749]">
+                                        <span class="h-px w-8 bg-breeze-800"></span>
+                                        <span class="font-mono text-sm sm:text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-breeze-800">
                                             {{ $firstCategoryLabel }}
                                         </span>
                                     </div>
                                 @endif
 
-                                <h1 class="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold text-[#1a1a1a] mb-5 leading-[1.1]">
+                                <h1 class="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold text-black mb-5 leading-[1.1]">
                                     <x-editorial-underline>{{ $firstPost->display_name }}</x-editorial-underline>
                                 </h1>
 
                                 @if($firstExcerpt)
-                                    <p class="text-[#1a1a1a]/60 text-base sm:text-lg leading-relaxed mb-8 max-w-lg font-serif">
+                                    <p class="text-slate-600 text-base sm:text-lg leading-relaxed mb-8 max-w-lg font-serif">
                                         {{ $firstExcerpt }}
                                     </p>
                                 @endif
 
-                                <div class="flex items-center gap-4 text-xs text-[#1a1a1a]/40 font-mono">
+                                <div class="flex items-center gap-4 text-xs text-slate-600 font-mono">
                                     @if($firstReadingTime)
                                         <span class="flex items-center gap-1.5">
                                             <svg class="size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -142,14 +142,14 @@
                                             </svg>
                                             {{ __('post.min_read', ['minutes' => $firstReadingTime]) }}
                                         </span>
-                                        <span class="text-[#1a1a1a]/15" aria-hidden="true">|</span>
+                                        <span class="text-black/15" aria-hidden="true">|</span>
                                     @endif
                                     <time datetime="{{ $firstPost->created_at->toIso8601String() }}">
                                         {{ $firstPost->created_at->format('M j, Y') }}
                                     </time>
                                 </div>
 
-                                <div class="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#1b4332] transition-all duration-300 group-hover:gap-3">
+                                <div class="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-breeze-900 transition-all duration-300 group-hover:gap-3">
                                     <x-editorial-underline>{{ __('post.read_article') }}</x-editorial-underline>
                                     <svg class="size-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 8l4 4m0 0l-4 4m4-4H3" />
@@ -162,15 +162,15 @@
             @else
                 <div class="pt-16 pb-12">
                     <div class="flex items-center gap-4 mb-6">
-                        <span class="h-px w-12 bg-[#bc4749]"></span>
-                        <span class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#bc4749]">
+                        <span class="h-px w-12 bg-breeze-800"></span>
+                        <span class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-breeze-800">
                             Journal
                         </span>
                     </div>
-                    <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-[#1a1a1a] mb-4">
+                    <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-black mb-4">
                         {{ $pageTitle }}
                     </h1>
-                    <p class="text-lg text-[#1a1a1a]/60 max-w-2xl leading-relaxed font-serif">
+                    <p class="text-lg text-slate-600 max-w-2xl leading-relaxed font-serif">
                         {{ $pageDescription }}
                     </p>
                 </div>
@@ -182,11 +182,11 @@
 
                 @if($remainingPosts->isNotEmpty())
                     <div class="flex items-center gap-6 mb-10">
-                        <div class="h-px flex-1 bg-gradient-to-r from-[#1a1a1a]/20 to-transparent"></div>
-                        <span class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#1a1a1a]/40 shrink-0">
+                        <div class="h-px flex-1 bg-gradient-to-r from-breeze-900/20 to-transparent"></div>
+                        <span class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-slate-600 shrink-0">
                             Latest entries
                         </span>
-                        <div class="h-px flex-1 bg-gradient-to-l from-[#1a1a1a]/20 to-transparent"></div>
+                        <div class="h-px flex-1 bg-gradient-to-l from-breeze-900/20 to-transparent"></div>
                     </div>
 
                     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-7 mb-14">
@@ -197,13 +197,13 @@
                 @endif
             @else
                 <div class="text-center py-24">
-                    <div class="mx-auto size-20 overflow-hidden bg-[#e8e4de] flex items-center justify-center mb-6" style="border-radius: 2px 20px 2px 20px;">
-                        <svg class="size-10 text-[#1a1a1a]/20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="mx-auto size-20 overflow-hidden bg-breeze-300 flex items-center justify-center mb-6" style="border-radius: 2px 20px 2px 20px;">
+                        <svg class="size-10 text-black/20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
                         </svg>
                     </div>
-                    <h3 class="font-display text-xl font-bold text-[#1a1a1a] mb-2">{{ __('post.no_articles_title') }}</h3>
-                    <p class="text-[#1a1a1a]/50 max-w-sm mx-auto font-serif">
+                    <h3 class="font-display text-xl font-bold text-black mb-2">{{ __('post.no_articles_title') }}</h3>
+                    <p class="text-slate-600 max-w-sm mx-auto font-serif">
                         {{ __('post.no_articles_description') }}
                     </p>
                 </div>
@@ -224,32 +224,32 @@
 
             {{-- CTA Section --}}
             <div class="pb-20">
-                <div class="relative overflow-hidden bg-[#1b4332] p-10 sm:p-14 lg:p-16 shadow-[0_8px_32px_-8px_rgba(27,67,50,0.4)]"
+                <div class="relative overflow-hidden bg-breeze-900 p-10 sm:p-14 lg:p-16 shadow-[0_8px_32px_-8px_rgba(27,67,50,0.4)]"
                      style="border-radius: 2px 32px 2px 32px;">
                     <x-paper-grain class="opacity-50" />
 
                     {{-- Decorative botanical SVG --}}
                     <svg class="absolute top-4 right-4 w-24 h-24 opacity-[0.08] pointer-events-none" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-                        <path d="M60 10C60 10 20 40 20 80c0 22 17.9 40 40 40s40-18 40-40c0-40-40-70-40-70z" stroke="#f7f3ed" stroke-width="1.5" fill="none"/>
-                        <path d="M60 30v80M60 55c-10-8-24-4-32 8M60 70c10-8 24-4 32 8" stroke="#f7f3ed" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+                        <path d="M60 10C60 10 20 40 20 80c0 22 17.9 40 40 40s40-18 40-40c0-40-40-70-40-70z" stroke="var(--color-breeze-50)" stroke-width="1.5" fill="none"/>
+                        <path d="M60 30v80M60 55c-10-8-24-4-32 8M60 70c10-8 24-4 32 8" stroke="var(--color-breeze-50)" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
                     </svg>
 
                     <div class="relative z-10 max-w-2xl">
                         <div class="flex items-center gap-3 mb-5">
-                            <span class="h-px w-8 bg-[#f7f3ed]/40"></span>
-                            <span class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#f7f3ed]/60">
+                            <span class="h-px w-8 bg-breeze-50/40"></span>
+                            <span class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-breeze-100">
                                 Get Started
                             </span>
                         </div>
-                        <h2 class="font-display text-3xl sm:text-4xl font-bold text-[#f7f3ed] mb-4">
+                        <h2 class="font-display text-3xl sm:text-4xl font-bold text-breeze-50 mb-4">
                             {{ __('post.cta_index_title') }}
                         </h2>
-                        <p class="text-[#f7f3ed]/70 text-base sm:text-lg leading-relaxed mb-8 font-serif">
+                        <p class="text-breeze-50/70 text-base sm:text-lg leading-relaxed mb-8 font-serif">
                             {{ __('post.cta_index_description') }}
                         </p>
                         <a href="{{ route('meet-altani') }}"
-                           class="inline-flex items-center gap-2 rounded-full bg-[#f7f3ed] px-7 py-3.5 text-sm font-semibold text-[#1b4332] transition-all duration-300 hover:bg-white hover:gap-3">
-                            {{ __('post.cta_index_button') }}
+                           class="market-action market-action-inverse">
+                            <span>{{ __('post.cta_index_button') }}</span>
                             <svg class="size-4 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                             </svg>
