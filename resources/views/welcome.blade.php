@@ -617,7 +617,7 @@
                         <p class="mb-10 max-w-2xl text-lg leading-relaxed text-slate-400">
                             Acara Plate is free to self-host for personal use. Hosting and AI providers may charge for usage.
                             Follow the <a href="{{ route('self-host') }}" class="font-semibold text-white underline decoration-[#FF6B4A] underline-offset-4">self-hosting guide</a>
-                            to run Acara Plate locally, customize your Logbook with a coding agent, and deploy to Laravel Cloud.
+                            to run Acara Plate locally, customize your Logbook with an AI coding agent and explore hosting options.
                             Acara Cloud includes managed long-term memory.
                         </p>
 

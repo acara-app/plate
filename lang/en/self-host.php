@@ -66,7 +66,7 @@ return [
                         'Skip the Fork button for now. A fork is a separate copy on your GitHub account, and forks of this project are public.',
                     ],
                     'Keep personal files off GitHub.' => [
-                        'Use the project address in the next prompt. You can download this public project without a GitHub account.',
+                        'You can download the public project without a GitHub account.',
                         'Keep passwords, health records and meal photos out of GitHub and coding chats. Use made-up entries while your AI coding agent works in the folder.',
                     ],
                 ],
@@ -74,20 +74,58 @@ return [
                     'Acara Plate on GitHub' => 'https://github.com/acara-app/plate',
                     'What is GitHub?' => 'https://docs.github.com/en/get-started/start-your-journey/what-is-github',
                 ],
-                'outcome' => 'You know where the files come from. Changes on your computer leave the original project untouched. Return to your coding agent to start setup.',
+                'outcome' => 'You know where the files come from. Changes on your computer leave the original project untouched. Next, check what you’ll need to run the app.',
+            ],
+        ],
+        'Tech stack and prerequisites' => [
+            'tech-stack' => [
+                'title' => 'What powers Acara Plate?',
+                'intro' => 'You don’t need to know how each tool works. Your AI coding agent can check what’s installed, explain what’s missing and help you prepare your computer.',
+                'table' => [
+                    'headings' => ['Technology', 'What it does'],
+                    'rows' => [
+                        'PHP 8.4 or 8.5 and Laravel 13' => ['description' => 'Run the app, handle sign-in and save your daily entries.'],
+                        'React 19, Inertia 3 and TypeScript' => ['description' => 'Build the interactive screens you use to log meals and chat with Acara.'],
+                        'Livewire 4 and Tailwind CSS 4' => ['description' => 'Power interactive pages and style the app for phones and computers.'],
+                        'SQLite or PostgreSQL' => ['description' => 'SQLite stores your local diary in one file. For hosting, we recommend PostgreSQL with pgvector for food matching.'],
+                        'Redis and Laravel Reverb' => ['description' => 'Redis queues background work. Reverb sends live replies to your screen.'],
+                        'S3-compatible storage' => ['description' => 'Keeps meal photos in private storage. The local setup uses RustFS.'],
+                        'Laravel AI SDK' => ['description' => 'Connects Acara Chat and photo scans to an AI provider you choose.'],
+                    ],
+                ],
+            ],
+            'prerequisites' => [
+                'title' => 'What do I need to install?',
+                'intro' => 'Start with a check of your computer. You can try Logbook without renting a server or paying for an AI provider.',
+                'steps' => [
+                    'For the local setup' => [
+                        'Git downloads Acara Plate. PHP 8.4 or 8.5 with SQLite and PhpRedis runs it. Composer installs the PHP packages.',
+                        'Bun and Node.js 22.12 or later prepare the files your browser loads.',
+                        'Docker with Docker Compose starts Redis and RustFS using the configuration included in the project.',
+                    ],
+                    'For optional AI features' => [
+                        'Choose a supported AI provider and get an API key if you want to use Acara Chat or scan meals. Check the provider’s prices before you try either feature.',
+                    ],
+                    'For online access later' => [
+                        'You’ll need a server or hosting platform, a secure HTTPS address, a database and private photo storage that survive updates. Plan for background jobs, scheduled tasks and backups.',
+                    ],
+                ],
+                'prompts' => [
+                    1 => ['Check my computer', 'Check whether my computer meets the requirements for running Acara Plate locally. Read the setup instructions at https://github.com/acara-app/plate and check the installed versions. Explain what each missing tool does, whether it’s free and how to install it on my operating system. Don’t install or change anything until I approve the plan.'],
+                ],
+                'outcome' => 'Once you’ve reviewed the plan, keep the same conversation open for the setup prompt.',
             ],
         ],
         'Run Acara Plate locally' => [
             'install' => [
                 'title' => 'Ask your agent to set up Acara Plate',
-                'intro' => 'Your coding agent can check your computer, download the app and help you open it in a browser. Open an empty folder called My Acara Plate in the coding agent you chose. The first message only asks for a plan.',
+                'intro' => 'Open the empty My Acara Plate folder in your AI coding agent. If you’ve already checked your computer, you can use the setup prompt below.',
                 'steps' => [
-                    'Check what you need.' => [
-                        'Paste this message into the local project you opened earlier.',
-                        'Read the list of missing tools and ask about anything unfamiliar before agreeing to install it.',
+                    'Review the setup plan.' => [
+                        'Use the “Check my computer” prompt in the prerequisites if you skipped that step. Ask about any missing tools or costs before you continue.',
                     ],
                     'Start the installation.' => [
-                        'Send this second message in the same conversation once you understand the plan.',
+                        'Paste the setup prompt into the same conversation once you’re happy with the plan.',
                         'Review each permission request. Stop if you see a payment screen or a request to erase existing files.',
                     ],
                     'Open your copy.' => [
@@ -96,11 +134,12 @@ return [
                     ],
                 ],
                 'prompts' => [
-                    1 => ['Check my computer', 'I want to run the free personal version of Acara Plate from https://github.com/acara-app/plate on this computer. Read the public setup instructions. Check what is already installed and what is missing for my operating system. Explain each missing tool and any costs. Wait for my approval before changing anything.'],
                     2 => ['Set it up for me', 'Set up Acara Plate on this computer using the plan we reviewed. Download the public main branch from https://github.com/acara-app/plate into this empty folder. Follow the project instructions. Use a fresh local database and keep the app accessible only on this computer. Skip payments, paid AI calls and online hosting. Ask before installing system tools or replacing files. Check that the app opens and give me the link, plus simple steps to stop and reopen it.'],
                 ],
+                'commandSummary' => 'Prefer to install it yourself?',
+                'commandLabel' => 'Local setup',
                 'commands' => "git clone --branch main https://github.com/acara-app/plate.git\ncd plate\ngit switch -c personal-plate\ncp .env.example .env\ntouch database/database.sqlite\ndocker compose up -d\ncomposer setup\ncomposer run dev",
-                'technical' => 'For a fresh macOS or Linux setup, install Git, PHP 8.5 with SQLite and PhpRedis, Composer, Bun, Node.js and Docker Compose. Start Docker first. Skip these commands if your agent already installed the app. The setup command generates a new application key and runs migrations.',
+                'technical' => 'For a fresh macOS or Linux setup, install the local prerequisites and start Docker first. Skip these commands if your agent already installed the app. The setup command generates a new application key and runs migrations.',
                 'outcome' => 'When the home page opens, you have a local copy. Create a test account and save your first check-in.',
                 'links' => ['Official setup instructions' => 'https://github.com/acara-app/plate#quick-setup'],
             ],
@@ -262,115 +301,61 @@ return [
                 'outcome' => 'You have a version you can return to. Keep using it on your computer or explore online access if you need it.',
             ],
         ],
-        'Deploy on Laravel Cloud' => [
-            'laravel-cloud' => [
-                'title' => 'From your computer to your phone',
-                'intro' => 'You’ve just changed the way Logbook shows protein. Now you’re out for lunch, your laptop is closed and you want to see those numbers. A hosted copy gives you a web address you can open from your phone while Laravel Cloud runs the app for you.',
-                'steps' => [
-                    'Decide whether you need hosting.' => [
-                        'If you only use Acara Plate on one computer, you can stop here. Your local copy keeps working without a hosting plan.',
-                        'Laravel Cloud runs your copy of the community app. Acara Cloud is a separate service with managed long-term memory. Hosting the community app on Laravel Cloud doesn’t add that feature.',
-                    ],
-                    'Start with an empty diary.' => [
-                        'Deploy the code you customized. Your local meals, account and photos stay on your computer. The online copy will get its own database.',
-                        'Decide how much you’re willing to spend each month before creating any resources.',
-                    ],
-                    'Plan who can sign in.' => [
-                        'Acara Plate has a public sign-up page. A private GitHub repository protects your code, but anyone with the web address may still be able to register.',
-                        'For a personal copy, have your agent restrict access to your account and test that restriction locally before deploying. Keep paid AI services disconnected until you’ve checked access online.',
-                    ],
-                ],
-                'prompts' => [
-                    3 => ['Plan a private deployment', 'Review my Acara Plate project for personal use on Laravel Cloud. Show me how to create my own account while preventing other people from registering or signing in, including through Google. Explain how to test it locally and how I can recover access. Don’t change files, upload anything or spend money yet.'],
-                ],
-                'outcome' => 'You have a plan for signing in safely from your phone. Keep using sample data until you’ve tested it.',
-            ],
-            'connect-cloud' => [
-                'title' => 'Connect your GitHub repository',
-                'intro' => 'Laravel Cloud builds from GitHub. If you changed Logbook on your computer, make sure those changes are in the version you select. The screenshots below use a sample app. You’ll see your own project name.',
-                'steps' => [
-                    'Prepare a private copy on GitHub.' => [
-                        'Create an empty private repository in your own GitHub account. A fork of the public Acara Plate repository would be public too.',
-                        'Ask your agent to review the files before you upload them. Keep local settings, keys, database exports, logs and meal photos off GitHub. Confirm your changes are visible in your private repository.',
-                    ],
-                    'Create the application.' => [
-                        'In Laravel Cloud, connect GitHub and grant access to your new repository. Select it, name the app and choose a region near you. Review the plan and charges before you confirm.',
-                        'Choose the Laravel PHP runtime with PHP 8.5. Leave static website mode off. Acara Plate needs a running server to save entries and sign you in.',
-                    ],
-                    'Check the first environment.' => [
-                        'An environment is one running copy of the app with its own settings and services. On its overview screen, check the branch against GitHub and review the latest commit.',
-                        'Turn off automatic deployments while you set things up. This lets you decide when a change goes live.',
+        'Host Acara Plate online' => [
+            'hosting-options' => [
+                'title' => 'Where should I host Acara Plate?',
+                'intro' => 'Want to log lunch from your phone while your laptop is closed? Put your copy on a server that stays online. Choose how much of the setup and maintenance you want to handle yourself.',
+                'table' => [
+                    'headings' => ['Hosting option', 'What you manage'],
+                    'rows' => [
+                        'Your own VPS' => [
+                            'description' => 'Rent a virtual private server (VPS) or use a server you own. You install the software, secure the server, deploy updates and run backups.',
+                            'links' => [
+                                'Hetzner' => 'https://docs.hetzner.com/cloud/servers/getting-started/creating-a-server/',
+                                'AWS EC2' => 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EC2_GetStarted.html',
+                                'DigitalOcean' => 'https://docs.digitalocean.com/products/droplets/getting-started/quickstart/',
+                            ],
+                        ],
+                        'Laravel Forge' => [
+                            'url' => 'https://laravel.com/forge',
+                            'description' => 'Forge sets up a server with your provider and helps you deploy updates. You keep your hosting account and configure the app, workers and backups.',
+                        ],
+                        'Laravel Cloud' => [
+                            'url' => 'https://laravel.com/cloud',
+                            'description' => 'The platform manages the servers for you. You connect your code, choose resources and configure the app, access and backups.',
+                        ],
+                        'Bref' => [
+                            'url' => 'https://bref.sh/docs/laravel/getting-started',
+                            'description' => 'For experienced AWS users who want to run PHP on Lambda. Acara Plate needs extra work to handle queues, file storage and live chat in a serverless setup.',
+                        ],
                     ],
                 ],
-                'prompts' => [
-                    1 => ['Review what will go online', 'Check which files and past commits would go to my private GitHub repository. Look for database files, photos, credentials, logs and local settings without showing their contents. Confirm that my Logbook changes are included. Give me the next safe step and wait for my approval before uploading.'],
-                ],
-                'links' => ['GitHub fork visibility' => 'https://docs.github.com/en/pull-requests/reference/forks'],
-                'outcome' => 'The environment shows your repository and the branch containing your changes.',
-            ],
-            'cloud-resources' => [
-                'title' => 'Set up the diary, photos and chat',
-                'intro' => 'Use Add resource on the environment canvas. Keep the app and its services in the same region where possible. Review each estimate as you go. You can verify a glass of water before paying for an AI request.',
-                'steps' => [
-                    'Give Logbook a database.' => [
-                        'Attach a new Laravel Serverless Postgres database. It supports pgvector, the extension Acara Plate uses to match foods. The database migration in the deployment step enables the extension.',
-                        'Let Laravel Cloud supply the connection settings. A copied database address from your laptop can override them and leave the app trying to reach the wrong database.',
-                    ],
-                    'Keep meal photos private.' => [
-                        'Add a private object storage bucket for photos. Acara Plate reads meal images from a storage connection named s3. Check that this name points to the private bucket. Changing the default storage alone can leave photos on the wrong connection.',
-                        'If you publish public images, use a separate public bucket with the disk name s3_public. Ask your agent to check the R2_ settings in config/filesystems.php. Laravel Cloud sets visibility for the whole bucket, so remove any per-file public visibility setting before using it with R2.',
-                    ],
-                    'Connect the services that deliver replies.' => [
-                        'Attach Laravel Valkey, a Redis-compatible service that holds queued work and helps Acara resume a reply if you lose your connection. Set QUEUE_CONNECTION=redis.',
-                        'Attach Laravel Cloud WebSockets for Reverb, which sends new text to the screen as Acara replies. Connect it before building so the browser gets the correct address. Keep the secret key out of all VITE_ settings.',
-                    ],
-                    'Review private settings.' => [
-                        'Set APP_ENV=production and APP_DEBUG=false. Use the HTTPS address of your environment for APP_URL. Keep APP_KEY stable and set a separate, permanent PASSKEYS_USER_HANDLE_SECRET before registering passkeys.',
-                        'Enter secrets directly in the hosting dashboard. Configure outgoing mail for sign-in and recovery messages. Keep a secure backup of the encryption key separate from your database backups.',
-                    ],
-                ],
-                'links' => [
-                    'Serverless Postgres' => 'https://laravel.com/cloud/docs/resources/databases/postgres',
-                    'Object storage' => 'https://laravel.com/cloud/docs/resources/object-storage',
-                    'WebSockets' => 'https://laravel.com/cloud/docs/resources/websockets',
-                ],
-                'prompts' => [
-                    2 => ['Check where photos go', 'Trace how my copy of Acara Plate saves and reads a meal photo. Compare the s3 and s3_public disks with the Laravel Cloud bucket settings. Flag missing connections and unsupported file permissions. Show only setting names. Help me verify with a sample photo that another account cannot read it.'],
-                ],
-                'outcome' => 'Your online diary has its own database, a private place for photos and a way to deliver live replies.',
             ],
             'deploy' => [
-                'title' => 'Build and deploy Acara Plate',
-                'intro' => 'Laravel Cloud gives each command a different job. The build prepares code and browser files. The deploy command updates the database. The worker keeps running after the app opens. Copy each block into its own field.',
+                'title' => 'Prepare your first deployment',
+                'intro' => 'A deployment puts a version of your app online. Ask your AI coding agent for a plan that fits your host before creating anything that costs money.',
                 'steps' => [
-                    'Prepare the release in Build commands.' => [
-                        'Composer installs the PHP packages. The npm commands install the browser tools and build the files your phone will load. Run the optimization step last so the release includes the prepared settings.',
+                    'Choose the code and who can sign in.' => [
+                        'Use a private repository for your changes. Keep passwords, your .env settings file, photos and database out of Git. Your local diary stays on your computer unless you move it.',
+                        'Plan how to create and recover your account. Restrict registration and Google sign-in to your own account before making the app public.',
                     ],
-                    'Update the database in Deploy commands.' => [
-                        'Confirm the environment points to the empty hosted database. This command creates the tables for your first diary and applies later changes before the new version goes live. Back up an existing diary first.',
+                    'Connect storage and prepare the app.' => [
+                        'Set up a persistent database, Redis and private photo storage. Keep public files separate. Configure HTTPS, outgoing mail and the public Reverb address before building the app.',
+                        'Set APP_ENV to production, APP_DEBUG to false and APP_URL to your HTTPS address. Keep APP_KEY and PASSKEYS_USER_HANDLE_SECRET private, stable and backed up separately.',
                     ],
-                    'Add a background process.' => [
-                        'For a small personal installation, open the app cluster’s background processes and choose Custom worker. Start with one process. It checks both the chat and default queues. Enable the scheduler on the app cluster for recurring work.',
+                    'Start the services and test your copy.' => [
+                        'Confirm which database you’re updating and back it up before running php artisan migrate --force. Start a worker for the chat and default queues, enable the Laravel scheduler and connect Reverb for live updates.',
+                        'Open the HTTPS address, save a fictional entry and refresh. Check that a signed-out visitor can’t open it. Test photo access and backups before entering personal data.',
                     ],
-                    'Select Deploy and follow the log.' => [
-                        'Check that the build finishes and database migrations succeed. When the deployment is live, open the environment’s HTTPS address. Save it to your phone.',
-                        'If the build stops, copy the first error after removing private values. Ask your agent to explain that error before you retry.',
-                    ],
-                ],
-                'commandSteps' => [
-                    1 => ['Build commands', "composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader\nnpm ci --include=dev --no-audit --no-fund\nnpm run build\nphp artisan optimize"],
-                    2 => ['Deploy command', 'php artisan migrate --force'],
-                    3 => ['Custom worker', 'php artisan queue:work redis --queue=chat,default --tries=3'],
                 ],
                 'prompts' => [
-                    4 => ['Read the deployment log', 'I’m deploying the community version of Acara Plate to Laravel Cloud. Help me distinguish a build error from a database migration or worker error. Ask for the first redacted error and explain the smallest safe fix. Don’t ask me to paste my environment file or reset a database.'],
+                    1 => ['Plan my deployment', 'Help me plan a private Acara Plate deployment for personal use. Ask which host I want to use, what I already have and my monthly budget. Explain what the host handles and what I need to set up for sign-in, HTTPS, the database, photos, Redis, workers, scheduled tasks, live chat and backups. Include a way to test privacy and recover my account. Don’t read out secrets, create resources, upload files or spend money.'],
                 ],
-                'links' => [
-                    'Laravel PHP deployment guide' => 'https://laravel.com/cloud/docs/deploy-guides/laravel',
-                    'Build and deploy commands' => 'https://laravel.com/cloud/docs/deployments',
-                    'Workers' => 'https://laravel.com/cloud/docs/workers',
-                ],
-                'outcome' => 'Your phone can open the hosted sign-in page even when your computer is off.',
+                'commandSummary' => 'See example build commands',
+                'commandLabel' => 'Production build',
+                'commands' => "composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader\nnpm ci --include=dev --no-audit --no-fund\nnpm run build\nphp artisan optimize",
+                'technical' => 'For a conventional PHP server, run these in a fresh release directory with the production settings available. They prepare the app and browser files. Database updates and background services are separate steps.',
+                'outcome' => 'When the hosted copy saves a test entry, try opening it on your phone with your computer switched off.',
             ],
         ],
         'Use Acara Plate on your phone' => [
@@ -379,7 +364,7 @@ return [
                 'intro' => 'Switch off Wi-Fi on your phone and close your laptop. This is a simple way to catch a bookmark that still points to the copy on your home network.',
                 'steps' => [
                     'Check the address and sign in.' => [
-                        'Open the secure address from Laravel Cloud in your phone’s browser. Use the account access method you prepared. Expect an empty Logbook on the first visit.',
+                        'Open your hosted copy’s HTTPS address in your phone’s browser. Sign in with the account you set up on the server and look for your test entry.',
                     ],
                     'Log a glass of water.' => [
                         'Add 250 mL of water, refresh the page and reopen the same date. Sign in from a second device at the same address. Both should show the entry.',
@@ -414,33 +399,30 @@ return [
         'Costs and lessons' => [
             'hosting-costs' => [
                 'title' => 'What will hosting cost?',
-                'intro' => 'Hosting depends on how long the app runs, the size of the database and which services you attach. The example below uses the Starter plan after the trial. Move the slider to see how the monthly usage credit changes the total.',
+                'intro' => 'You can keep using Acara Plate on your computer for free. For an online copy, check what your host includes and what you’ll pay for separately.',
                 'steps' => [
-                    'Estimate a normal month.' => [
-                        'Use the estimates for your app, database, Valkey, WebSockets and file storage. Include any dedicated workers. Enter the combined resource usage in the example above.',
-                        'A $5 plan with $5 of included usage still costs $5 in a quiet month. If resources cost $12, the credit covers the first $5 and the remaining $7 brings the bill to $12 before tax.',
+                    'Server and management' => [
+                        'Check the server rental or platform fee. Include any server management subscription and extra charges for background workers or live connections.',
                     ],
-                    'Track AI costs separately.' => [
-                        'Your AI coding agent helps you edit the app. Acara Chat and photo analysis use the provider you configure inside Acara Plate. Check those bills separately from Laravel Cloud.',
+                    'Database, photos and backups' => [
+                        'Estimate the space you’ll need for your diary, photos and backup copies. Check whether your provider charges for data transfers or restores.',
                     ],
-                    'Set a spending limit.' => [
-                        'Set a usage alert before you leave the app running. Check the first week of usage. A sleeping app can still have an active database or stored files.',
-                        'If you’re done experimenting, export anything you need and check for unused resources across the organization. Confirm that nothing you want to keep depends on a resource before deleting it.',
+                    'AI usage' => [
+                        'Budget for your AI coding agent separately from Acara Chat and photo scans. Set spending alerts where available and review your first week of usage.',
                     ],
                 ],
-                'links' => ['Usage and limits' => 'https://laravel.com/cloud/docs/usage'],
-                'outcome' => 'You can compare the cost of access from anywhere with running Acara Plate locally for free.',
+                'outcome' => 'If you only use Logbook at your desk, you can skip the hosting bill entirely.',
             ],
             'clean-build' => [
                 'title' => 'What a fresh copy revealed',
-                'intro' => 'The local setup uses Bun, so why do the Cloud commands use npm? The answer turned up when we checked what a fresh copy of Acara Plate actually contains.',
+                'intro' => 'The local setup uses Bun. The example server build uses npm because a fresh copy from GitHub includes the version list npm needs.',
                 'steps' => [
                     'Compare your folder with GitHub.' => [
                         'A lockfile records the exact versions of the tools used to build the app. Our development folder had a bun.lock file. Git ignores that file, so it was missing from the fresh copy. The public repository includes package-lock.json, which npm can use.',
                     ],
-                    'Test with the files Cloud will receive.' => [
+                    'Test with the files your server will receive.' => [
                         'We installed the production PHP packages and ran the npm commands above in a clean local copy. The frontend built, Laravel prepared its caches and the database migrations completed on an empty SQLite database.',
-                        'That check covers the build and local database setup. On Laravel Cloud, check the Postgres migration log and test the photo bucket and live chat separately.',
+                        'That check covers the build and local database setup. On your host, check the database migration log and test photo storage and live chat separately.',
                     ],
                 ],
                 'outcome' => 'If a build works on your laptop but fails online, check which files reached GitHub before changing your server settings.',

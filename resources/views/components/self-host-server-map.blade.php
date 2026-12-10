@@ -7,7 +7,7 @@
 @endphp
 
 <figure class="my-6 rounded-2xl border border-orange-200 bg-[#FFFAF3] px-5 py-6 text-slate-900 sm:px-7 dark:border-orange-900 dark:bg-slate-900 dark:text-slate-100">
-    <figcaption class="text-center font-mono text-xs tracking-widest text-balance text-[#A53E28] uppercase dark:text-orange-300">How Acara Plate works on Laravel Cloud</figcaption>
+    <figcaption class="text-center font-mono text-xs tracking-widest text-balance text-[#A53E28] uppercase dark:text-orange-300">How Acara Plate works on your server</figcaption>
     <div class="mx-auto mt-5 flex w-fit items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-white dark:bg-slate-800">
         <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 text-orange-300" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M7 19a5 5 0 1 1 .6-10A6.5 6.5 0 0 1 20 11.5a4 4 0 0 1-1.5 7.5H7Z" />
@@ -35,4 +35,4 @@
         @endforeach
     </dl>
 </figure>
-<a href="#hosting-costs" class="font-semibold underline decoration-orange-400 underline-offset-4">Estimate your monthly hosting cost ↓</a>
+<a href="#hosting-costs" class="font-semibold underline decoration-orange-400 underline-offset-4">See what hosting can cost ↓</a>

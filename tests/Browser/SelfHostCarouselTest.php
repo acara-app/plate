@@ -19,12 +19,14 @@ it('lets guests switch between the three app screenshots and wrap back to the sc
         ->assertNoJavaScriptErrors();
 });
 
-it('applies the Starter credit without reducing the monthly plan fee', function (): void {
+it('lets guests compare hosting options and jump to the cost checklist', function (): void {
     visit(route('self-host', absolute: false))
-        ->click('#laravel-cloud a[href="#hosting-costs"]')
-        ->keys('#cloud-usage', 'Home')
-        ->assertSeeIn('#hosting-costs dd[aria-live]', '$5')
-        ->keys('#cloud-usage', 'End')
-        ->assertSeeIn('#hosting-costs dd[aria-live]', '$50')
+        ->click('header a[href="#hosting-options"]')
+        ->assertFragmentIs('hosting-options')
+        ->assertSeeIn('#hosting-options', 'Your own VPS')
+        ->click('#hosting-options a[href="#hosting-costs"]')
+        ->assertFragmentIs('hosting-costs')
+        ->assertSeeIn('#hosting-costs', 'Database, photos and backups')
+        ->assertSeeIn('#hosting-costs', 'AI usage')
         ->assertNoJavaScriptErrors();
 });
