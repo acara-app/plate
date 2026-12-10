@@ -1,6 +1,7 @@
 @layer ui-sdk;
 @import 'tailwindcss';
 @import 'streamdown/styles.css';
+@import './marketing.css';
 
 @plugin '@tailwindcss/typography';
 @plugin 'tailwindcss-animate';

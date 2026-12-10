@@ -121,7 +121,8 @@
 @endsection
 
 <x-mini-app-layout>
-    <div class="mx-auto my-16 max-w-7xl px-6 lg:px-8">
+    <x-slot:bodyClass>marketing market-reading</x-slot:bodyClass>
+    <div class="market-story mx-auto my-16 max-w-7xl px-6 lg:px-8">
         {{-- Breadcrumb --}}
         <nav aria-label="Breadcrumb" class="-mt-10 mb-12 relative z-50">
             <a href="{{ url('/') }}" class="flex items-center dark:text-slate-400 text-slate-600 hover:underline"
@@ -168,27 +169,27 @@
                     <div class="flex flex-wrap gap-4 items-center">
                         {{-- Glycemic Impact Filter --}}
                         <div class="flex-1 min-w-50">
-                            <label class="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-2">Glycemic
+                            <label class="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-3">Glycemic
                                 Impact</label>
                             <div class="flex flex-wrap gap-2">
                                 <button type="submit" name="assessment" value=""
-                                    class="px-4 py-2 rounded-full text-sm font-medium transition-all {{ !$currentAssessment ? 'bg-primary text-primary-foreground shadow-md' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600' }}">
-                                    All
+                                    class="market-choice px-4 py-2 rounded-full text-sm font-medium transition-all {{ !$currentAssessment ? 'bg-primary text-primary-foreground shadow-md' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600' }}">
+                                    <span>All</span>
                                 </button>
                                 <button type="submit" name="assessment" value="low"
-                                    class="px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-1.5 {{ $currentAssessment === 'low' ? 'bg-green-500 text-white shadow-md ring-2 ring-green-300' : 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-800/50' }}">
+                                    class="market-choice px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-1.5 {{ $currentAssessment === 'low' ? 'bg-green-500 text-white shadow-md ring-2 ring-green-300' : 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-800/50' }}">
                                     <span class="size-2 rounded-full bg-current opacity-60"></span>
-                                    Low GI
+                                    <span>Low GI</span>
                                 </button>
                                 <button type="submit" name="assessment" value="medium"
-                                    class="px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-1.5 {{ $currentAssessment === 'medium' ? 'bg-yellow-500 text-white shadow-md ring-2 ring-yellow-300' : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/50 dark:text-yellow-300 hover:bg-yellow-200 dark:hover:bg-yellow-800/50' }}">
+                                    class="market-choice px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-1.5 {{ $currentAssessment === 'medium' ? 'bg-yellow-500 text-white shadow-md ring-2 ring-yellow-300' : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/50 dark:text-yellow-300 hover:bg-yellow-200 dark:hover:bg-yellow-800/50' }}">
                                     <span class="size-2 rounded-full bg-current opacity-60"></span>
-                                    Medium GI
+                                    <span>Medium GI</span>
                                 </button>
                                 <button type="submit" name="assessment" value="high"
-                                    class="px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-1.5 {{ $currentAssessment === 'high' ? 'bg-red-500 text-white shadow-md ring-2 ring-red-300' : 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-800/50' }}">
+                                    class="market-choice px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-1.5 {{ $currentAssessment === 'high' ? 'bg-red-500 text-white shadow-md ring-2 ring-red-300' : 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-800/50' }}">
                                     <span class="size-2 rounded-full bg-current opacity-60"></span>
-                                    High GI
+                                    <span>High GI</span>
                                 </button>
                             </div>
                         </div>
@@ -215,12 +216,12 @@
                         @if ($currentSearch || $currentAssessment || $currentCategory)
                             <div class="flex items-end">
                                 <a href="{{ route('food.index') }}"
-                                    class="px-4 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 transition-colors">
+                                    class="market-action market-action-secondary">
                                     <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M6 18L18 6M6 6l12 12" />
                                     </svg>
-                                    Clear Filters
+                                    <span>Clear Filters</span>
                                 </a>
                             </div>
                         @endif
@@ -237,10 +238,10 @@
             </div>
 
             <div
-                class="mb-8 p-6 bg-linear-to-r from-violet-500/10 via-purple-500/10 to-fuchsia-500/10 dark:from-violet-500/20 dark:via-purple-500/20 dark:to-fuchsia-500/20 rounded-2xl border border-violet-200/50 dark:border-violet-700/50">
+                class="mb-8 p-6 bg-linear-to-r from-breeze-500/10 via-breeze-500/10 to-breeze-500/10 dark:from-breeze-500/20 dark:via-breeze-500/20 dark:to-breeze-500/20 rounded-2xl border border-breeze-200/50 dark:border-breeze-700/50">
                 <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                     <div
-                        class="shrink-0 w-14 h-14 bg-linear-to-br from-violet-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+                        class="shrink-0 w-14 h-14 bg-linear-to-br from-breeze-500 to-breeze-600 rounded-xl flex items-center justify-center shadow-lg">
                         <svg class="size-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                                 d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
@@ -256,12 +257,12 @@
                         </p>
                     </div>
                     <a href="{{ route('ai-nutritionist') }}"
-                        class="inline-flex items-center gap-2 rounded-lg bg-white dark:bg-slate-800 border border-teal-200 dark:border-teal-800 px-4 py-2 text-sm font-semibold text-teal-700 dark:text-teal-300 transition-all hover:bg-teal-50 dark:hover:bg-teal-900/30">
+                        class="market-action market-action-secondary">
                         <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                         </svg>
-                        Ask AI
+                        <span>Ask AI</span>
                     </a>
                 </div>
             </div>
@@ -311,8 +312,8 @@
                         @if ($totalInCategory > $displayedCount)
                             <div class="mt-6 text-center">
                                 <a href="{{ route('food.category', ['category' => $categoryValue]) }}"
-                                    class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-primary hover:text-primary/80 bg-primary/5 hover:bg-primary/10 rounded-xl transition-all">
-                                    View all {{ $totalInCategory }} {{ $categoryLabel }} foods
+                                    class="market-action">
+                                    <span>View all {{ $totalInCategory }} {{ $categoryLabel }} foods</span>
                                     <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -381,13 +382,13 @@
                     <div class="flex flex-wrap gap-3">
                         @foreach ($comparisons as $comparison)
                             <a href="{{ route('spike-calculator', ['compare' => $comparison['name1'] . ' vs ' . $comparison['name2']]) }}"
-                                class="group px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl hover:border-emerald-500 dark:hover:border-emerald-500 hover:shadow-md transition-all flex items-center gap-2">
+                                class="group px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl hover:border-breeze-500 dark:hover:border-breeze-500 hover:shadow-md transition-all flex items-center gap-2">
                                 <span
-                                    class="font-medium text-slate-700 dark:text-slate-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">{{ $comparison['name1'] }}</span>
+                                    class="font-medium text-slate-700 dark:text-slate-200 group-hover:text-breeze-800 dark:group-hover:text-breeze-400 transition-colors">{{ $comparison['name1'] }}</span>
                                 <span class="text-slate-400 text-sm">vs</span>
                                 <span
-                                    class="font-medium text-slate-700 dark:text-slate-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">{{ $comparison['name2'] }}</span>
-                                <svg class="size-4 text-slate-400 group-hover:text-emerald-500 transition-colors"
+                                    class="font-medium text-slate-700 dark:text-slate-200 group-hover:text-breeze-800 dark:group-hover:text-breeze-400 transition-colors">{{ $comparison['name2'] }}</span>
+                                <svg class="size-4 text-slate-400 group-hover:text-breeze-800 transition-colors"
                                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -421,12 +422,12 @@
                     <a href="{{ route('spike-calculator') }}"
                         data-umami-event="food_spike_cta_click"
                         data-umami-event-location="food_index"
-                        class="inline-flex items-center px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-semibold shadow-lg hover:shadow-xl">
+                        class="market-action">
                         <svg class="size-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                         </svg>
-                        {{ $currentCategory ? 'Check ' . \App\Enums\FoodCategory::tryFrom($currentCategory)?->label() . ' Foods' : 'Try the Spike Calculator' }}
+                        <span>{{ $currentCategory ? 'Check ' . \App\Enums\FoodCategory::tryFrom($currentCategory)?->label() . ' Foods' : 'Try the Spike Calculator' }}</span>
                     </a>
                 </div>
             </div>
@@ -437,7 +438,7 @@
             This database covers one food at a time. For a full plate, snap a photo and our <x-snap-link :location="$currentCategory ? 'food_category' : 'food_index'">free AI calorie counter</x-snap-link> estimates every food on it, with the calories, carbs, protein, and fat.
         </x-snap-promo>
     </div>
-    <div class="bg-slate-50 dark:bg-slate-900 py-12 border-t border-slate-200 dark:border-slate-800"
+    <div class="bg-slate-50 dark:bg-breeze-900 py-12 border-t border-slate-200 dark:border-slate-800"
         aria-labelledby="gi-guide-title">
         <div class="mx-auto max-w-4xl px-6">
             <h2 id="gi-guide-title" class="text-2xl font-bold text-slate-900 dark:text-white mb-6">
@@ -458,7 +459,7 @@
                         </h3>
                         <ul class="space-y-2 text-sm">
                             <li>
-                                <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-2"></span>
+                                <span class="inline-block w-2 h-2 rounded-full bg-breeze-800 mr-2"></span>
                                 <strong>Low (0-55):</strong> Digested slowly. Best for consistency.
                             </li>
                             <li>
@@ -476,7 +477,7 @@
                         </h3>
                         <ul class="space-y-2 text-sm">
                             <li>
-                                <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-2"></span>
+                                <span class="inline-block w-2 h-2 rounded-full bg-breeze-800 mr-2"></span>
                                 <strong>Low (&lt;10):</strong> Minimal blood sugar impact.
                             </li>
                             <li>

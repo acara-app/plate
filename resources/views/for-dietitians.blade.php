@@ -106,17 +106,17 @@
 </script>
 @endsection
 
-<x-default-layout>
+<x-default-layout class="marketing market-features">
     <div class="bg-white">
         <x-tools-header />
 
         {{-- Hero Section --}}
-        <section class="relative overflow-hidden pt-12 pb-16 sm:pt-20 sm:pb-24">
+        <section class="market-hero relative overflow-hidden pt-12 pb-16 sm:pt-20 sm:pb-24">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="lg:grid lg:grid-cols-12 lg:gap-16 items-center">
                     <div class="lg:col-span-7 text-center lg:text-left speakable-intro">
-                        <div class="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1 text-sm font-medium text-emerald-800 mb-6">
-                            <svg class="h-4 w-4 text-emerald-600" fill="currentColor" viewBox="0 0 24 24">
+                        <div class="inline-flex items-center gap-2 rounded-full bg-breeze-100 px-3 py-1 text-sm font-medium text-breeze-800 mb-6">
+                            <svg class="h-4 w-4 text-breeze-800" fill="currentColor" viewBox="0 0 24 24">
                                 <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd" />
                             </svg>
                             Free for Practitioners During Beta
@@ -128,12 +128,12 @@
                             Here's what nobody talks about: you became a dietitian to help people change their lives through food. Not to spend three hours building meal plans in spreadsheets. We built the tool we wished existed.
                         </p>
                         <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                            <a href="{{ route('support') }}" class="inline-flex items-center justify-center rounded-lg bg-slate-900 px-6 py-3 text-base font-semibold text-white shadow-sm hover:bg-slate-800 transition-all">
-                                Request Early Access
-                                <span class="ml-2 text-slate-400">→</span>
+                            <a href="{{ route('support') }}" class="market-action">
+                                <span>Request Early Access</span>
+                                <span aria-hidden="true">→</span>
                             </a>
-                            <a href="https://github.com/acara-app/plate" target="_blank" class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-6 py-3 text-base font-medium text-slate-700 hover:bg-slate-50 transition-all">
-                                View Source Code
+                            <a href="https://github.com/acara-app/plate" target="_blank" class="market-action market-action-secondary">
+                                <span>View Source Code</span>
                             </a>
                         </div>
                         <p class="mt-4 text-sm text-slate-500">
@@ -142,23 +142,23 @@
                     </div>
 
                     <div class="mt-12 lg:mt-0 lg:col-span-5">
-                        <div class="relative rounded-xl bg-slate-900 shadow-2xl ring-1 ring-white/10" aria-hidden="true">
+                        <div class="relative rounded-xl bg-breeze-900 shadow-2xl ring-1 ring-white/10" aria-hidden="true">
                             <div class="flex items-center gap-2 border-b border-white/10 px-4 py-3 bg-white/5 rounded-t-xl">
                                 <div class="flex gap-1.5">
                                     <div class="h-3 w-3 rounded-full bg-red-500"></div>
-                                    <div class="h-3 w-3 rounded-full bg-yellow-500"></div>
+                                    <div class="h-3 w-3 rounded-full bg-breeze-800"></div>
                                     <div class="h-3 w-3 rounded-full bg-green-500"></div>
                                 </div>
-                                <div class="text-xs font-mono text-slate-400 ml-2">acara — practitioner dashboard</div>
+                                <div class="text-xs font-mono text-breeze-100 ml-2">acara — practitioner dashboard</div>
                             </div>
 
                             <div class="p-6 font-mono text-sm space-y-4">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-slate-400">Client: Sarah M.</span>
-                                    <span class="text-emerald-400 text-xs">Type 2 Diabetes</span>
+                                    <span class="text-breeze-100">Client: Sarah M.</span>
+                                    <span class="text-breeze-400 text-xs">Type 2 Diabetes</span>
                                 </div>
-                                <div class="bg-white/10 rounded p-3 text-slate-200">
-                                    <div class="text-emerald-400 mb-2">✓ Meal plan generated (7 days)</div>
+                                <div class="bg-white/10 rounded p-3 text-white">
+                                    <div class="text-breeze-400 mb-2">✓ Meal plan generated (7 days)</div>
                                     <div class="text-slate-300 text-xs space-y-1">
                                         <div>• Mediterranean diet profile</div>
                                         <div>• 1,800 cal target</div>
@@ -166,17 +166,17 @@
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-between">
-                                    <span class="text-slate-400">Adherence (7-day)</span>
-                                    <span class="text-emerald-400">87%</span>
+                                    <span class="text-breeze-100">Adherence (7-day)</span>
+                                    <span class="text-breeze-400">87%</span>
                                 </div>
                                 <div class="w-full bg-slate-700 rounded-full h-2">
-                                    <div class="bg-emerald-500 h-2 rounded-full" style="width: 87%"></div>
+                                    <div class="bg-breeze-400 h-2 rounded-full" style="width: 87%"></div>
                                 </div>
-                                <div class="text-slate-300 text-xs border-l-2 border-amber-500 pl-3">
-                                    <span class="text-amber-400">⚠ Note:</span> Client logged high glucose after pasta dinner (Day 3). Recommend portion adjustment.
+                                <div class="text-slate-300 text-xs border-l-2 border-breeze-800 pl-3">
+                                    <span class="text-breeze-400">⚠ Note:</span> Client logged high glucose after pasta dinner (Day 3). Recommend portion adjustment.
                                 </div>
                                 <div class="animate-pulse text-slate-500 mt-4">
-                                    <span class="text-slate-400">Ready for next session</span>
+                                    <span class="text-breeze-100">Ready for next session</span>
                                 </div>
                             </div>
                         </div>
@@ -199,7 +199,7 @@
 
                 <div class="mt-12 grid gap-8 md:grid-cols-3">
                     <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200">
-                        <div class="w-12 h-12 bg-rose-100 rounded-lg flex items-center justify-center text-rose-600 mb-6">
+                        <div class="w-12 h-12 bg-breeze-100 rounded-lg flex items-center justify-center text-breeze-800 mb-6">
                             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
@@ -211,7 +211,7 @@
                     </div>
 
                     <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200">
-                        <div class="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center text-amber-600 mb-6">
+                        <div class="w-12 h-12 bg-breeze-100 rounded-lg flex items-center justify-center text-breeze-800 mb-6">
                             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                             </svg>
@@ -223,7 +223,7 @@
                     </div>
 
                     <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200">
-                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600 mb-6">
+                        <div class="w-12 h-12 bg-breeze-100 rounded-lg flex items-center justify-center text-breeze-800 mb-6">
                             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                             </svg>
@@ -257,7 +257,7 @@
 
                 <div class="grid gap-6 lg:grid-cols-2">
                     <div class="flex gap-4 p-6 rounded-xl border border-slate-200 bg-slate-50">
-                        <div class="flex-shrink-0 w-12 h-12 bg-emerald-100 rounded-lg flex items-center justify-center text-emerald-600">
+                        <div class="flex-shrink-0 w-12 h-12 bg-breeze-100 rounded-lg flex items-center justify-center text-breeze-800">
                             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                             </svg>
@@ -269,35 +269,35 @@
                     </div>
 
                     <div class="flex gap-4 p-6 rounded-xl border border-slate-200 bg-slate-50">
-                        <div class="flex-shrink-0 w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600">
+                        <div class="flex-shrink-0 w-12 h-12 bg-breeze-100 rounded-lg flex items-center justify-center text-breeze-800">
                             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                             </svg>
                         </div>
                         <div>
                             <h3 class="text-base font-bold text-slate-900">
-                                <a href="{{ route('telegram-health-logging') }}" class="hover:text-emerald-600">Telegram Integration</a>
+                                <a href="{{ route('telegram-health-logging') }}" class="hover:text-breeze-800">Telegram Integration</a>
                             </h3>
                             <p class="mt-2 text-sm text-slate-600">Clients log meals via Telegram chat — no app download required. See client data instantly when they log it. 3x better adherence than traditional apps.</p>
                         </div>
                     </div>
 
                     <div class="flex gap-4 p-6 rounded-xl border border-slate-200 bg-slate-50">
-                        <div class="flex-shrink-0 w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center text-orange-600">
+                        <div class="flex-shrink-0 w-12 h-12 bg-breeze-100 rounded-lg flex items-center justify-center text-breeze-800">
                             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                             </svg>
                         </div>
                         <div>
                             <h3 class="text-base font-bold text-slate-900">
-                                <a href="{{ route('spike-calculator') }}" class="hover:text-emerald-600">Glucose Response Estimator</a>
+                                <a href="{{ route('spike-calculator') }}" class="hover:text-breeze-800">Glucose Response Estimator</a>
                             </h3>
                             <p class="mt-2 text-sm text-slate-600">Estimate blood sugar impact of any meal for clients with diabetes or pre-diabetes. Evidence-based recommendations at your fingertips.</p>
                         </div>
                     </div>
 
                     <div class="flex gap-4 p-6 rounded-xl border border-slate-200 bg-slate-50">
-                        <div class="flex-shrink-0 w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center text-purple-600">
+                        <div class="flex-shrink-0 w-12 h-12 bg-breeze-100 rounded-lg flex items-center justify-center text-breeze-800">
                             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                             </svg>
@@ -309,7 +309,7 @@
                     </div>
 
                     <div class="flex gap-4 p-6 rounded-xl border border-slate-200 bg-slate-50">
-                        <div class="flex-shrink-0 w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center text-teal-600">
+                        <div class="flex-shrink-0 w-12 h-12 bg-breeze-100 rounded-lg flex items-center justify-center text-breeze-800">
                             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
@@ -362,7 +362,7 @@
                 <div class="grid gap-8 lg:grid-cols-3">
                     {{-- Use Case 1 --}}
                     <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200">
-                        <div class="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1 text-sm font-medium text-emerald-800 mb-4">
+                        <div class="inline-flex items-center gap-2 rounded-full bg-breeze-100 px-3 py-1 text-sm font-medium text-breeze-800 mb-4">
                             Individual
                         </div>
                         <h3 class="text-xl font-bold text-slate-900 mb-4">Individual Client Management</h3>
@@ -391,14 +391,14 @@
                             </div>
                         </div>
 
-                        <div class="mt-6 p-4 bg-emerald-50 rounded-lg border border-emerald-100">
-                            <p class="text-sm text-emerald-800 font-medium">⏱ Efficiency: Reclaim ~2 hours of administrative time per client per week</p>
+                        <div class="mt-6 p-4 bg-breeze-50 rounded-lg border border-breeze-100">
+                            <p class="text-sm text-breeze-800 font-medium">⏱ Efficiency: Reclaim ~2 hours of administrative time per client per week</p>
                         </div>
                     </div>
 
                     {{-- Use Case 2 --}}
                     <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200">
-                        <div class="inline-flex items-center gap-2 rounded-full bg-blue-100 px-3 py-1 text-sm font-medium text-blue-800 mb-4">
+                        <div class="inline-flex items-center gap-2 rounded-full bg-breeze-100 px-3 py-1 text-sm font-medium text-breeze-800 mb-4">
                             Group
                         </div>
                         <h3 class="text-xl font-bold text-slate-900 mb-4">Group Programs</h3>
@@ -427,14 +427,14 @@
                             </div>
                         </div>
 
-                        <div class="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-100">
-                            <p class="text-sm text-blue-800 font-medium">📈 Scalability: Deliver high-quality care to 20+ participants in the time it takes to manage one individual</p>
+                        <div class="mt-6 p-4 bg-breeze-50 rounded-lg border border-breeze-100">
+                            <p class="text-sm text-breeze-800 font-medium">📈 Scalability: Deliver high-quality care to 20+ participants in the time it takes to manage one individual</p>
                         </div>
                     </div>
 
                     {{-- Use Case 3 --}}
                     <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200">
-                        <div class="inline-flex items-center gap-2 rounded-full bg-purple-100 px-3 py-1 text-sm font-medium text-purple-800 mb-4">
+                        <div class="inline-flex items-center gap-2 rounded-full bg-breeze-100 px-3 py-1 text-sm font-medium text-breeze-800 mb-4">
                             Enterprise
                         </div>
                         <h3 class="text-xl font-bold text-slate-900 mb-4">White-Label Partnership</h3>
@@ -442,29 +442,29 @@
 
                         <div class="space-y-3 text-sm">
                             <div class="flex items-start gap-2">
-                                <span class="text-emerald-500">✓</span>
+                                <span class="text-breeze-800">✓</span>
                                 <p class="text-slate-600"><strong>Your brand</strong> — fully branded experience</p>
                             </div>
                             <div class="flex items-start gap-2">
-                                <span class="text-emerald-500">✓</span>
+                                <span class="text-breeze-800">✓</span>
                                 <p class="text-slate-600">Your logo, your colors, your domain</p>
                             </div>
                             <div class="flex items-start gap-2">
-                                <span class="text-emerald-500">✓</span>
+                                <span class="text-breeze-800">✓</span>
                                 <p class="text-slate-600">Same powerful AI backend</p>
                             </div>
                             <div class="flex items-start gap-2">
-                                <span class="text-emerald-500">✓</span>
+                                <span class="text-breeze-800">✓</span>
                                 <p class="text-slate-600">Your clients never see "Acara Plate"</p>
                             </div>
                             <div class="flex items-start gap-2">
-                                <span class="text-emerald-500">✓</span>
+                                <span class="text-breeze-800">✓</span>
                                 <p class="text-slate-600">Set your own pricing and packages</p>
                             </div>
                         </div>
 
-                        <div class="mt-6 p-4 bg-purple-50 rounded-lg border border-purple-100">
-                            <p class="text-sm text-purple-800 font-medium">🏷 Brand Equity: Professionalize your practice with a custom-branded client portal</p>
+                        <div class="mt-6 p-4 bg-breeze-50 rounded-lg border border-breeze-100">
+                            <p class="text-sm text-breeze-800 font-medium">🏷 Brand Equity: Professionalize your practice with a custom-branded client portal</p>
                         </div>
                     </div>
                 </div>
@@ -485,7 +485,7 @@
 
                 <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
                     <div class="bg-slate-50 rounded-xl p-6">
-                        <div class="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center text-emerald-600 mb-4">
+                        <div class="w-10 h-10 bg-breeze-100 rounded-lg flex items-center justify-center text-breeze-800 mb-4">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
@@ -495,7 +495,7 @@
                     </div>
 
                     <div class="bg-slate-50 rounded-xl p-6">
-                        <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600 mb-4">
+                        <div class="w-10 h-10 bg-breeze-100 rounded-lg flex items-center justify-center text-breeze-800 mb-4">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                             </svg>
@@ -505,19 +505,19 @@
                     </div>
 
                     <div class="bg-slate-50 rounded-xl p-6">
-                        <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center text-orange-600 mb-4">
+                        <div class="w-10 h-10 bg-breeze-100 rounded-lg flex items-center justify-center text-breeze-800 mb-4">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                             </svg>
                         </div>
                         <h3 class="text-base font-bold text-slate-900 mb-2">
-                            <a href="{{ route('spike-calculator') }}" class="hover:text-emerald-600">Glucose-Aware Algorithms</a>
+                            <a href="{{ route('spike-calculator') }}" class="hover:text-breeze-800">Glucose-Aware Algorithms</a>
                         </h3>
                         <p class="text-sm text-slate-600">Meal suggestions prioritize low-glycemic options for clients with diabetes.</p>
                     </div>
 
                     <div class="bg-slate-50 rounded-xl p-6">
-                        <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center text-purple-600 mb-4">
+                        <div class="w-10 h-10 bg-breeze-100 rounded-lg flex items-center justify-center text-breeze-800 mb-4">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                             </svg>
@@ -667,7 +667,7 @@
         </section>
 
         {{-- The Vision Section --}}
-        <section class="bg-slate-900 py-16 sm:py-24">
+        <section class="bg-breeze-900 py-16 sm:py-24">
             <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
                 <h2 class="text-3xl font-bold tracking-tight text-white">
                     What We're Building
@@ -682,7 +682,7 @@
         </section>
 
         {{-- Dashboard Preview Section --}}
-        <section class="py-16 sm:py-24 bg-[#FFFBF5]">
+        <section class="py-16 sm:py-24 bg-breeze-50">
             <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
                 <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-100">
                     <div class="p-8 sm:p-12">
@@ -720,17 +720,17 @@
                     Join practitioners who are replacing spreadsheets with AI, and hourly billing with scalable programs.
                 </p>
                 <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
-                    <a href="{{ route('support') }}" class="inline-flex items-center justify-center rounded-lg bg-slate-900 px-8 py-4 text-base font-bold text-white shadow-lg transition-all hover:bg-slate-800">
-                        Request Early Access
-                        <span class="ml-2">→</span>
+                    <a href="{{ route('support') }}" class="market-action">
+                        <span>Request Early Access</span>
+                        <span aria-hidden="true">→</span>
                     </a>
-                    <a href="https://github.com/acara-app/plate" target="_blank" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-8 py-4 text-base font-semibold text-slate-700 shadow-sm transition-all hover:bg-slate-50">
-                        View Source Code
+                    <a href="https://github.com/acara-app/plate" target="_blank" class="market-action market-action-secondary">
+                        <span>View Source Code</span>
                     </a>
                 </div>
                 <p class="mt-4 text-sm text-slate-500">
                     Free for practitioners during beta •
-                    <a href="{{ route('about') }}" class="text-emerald-600 hover:underline">About the approach</a>
+                    <a href="{{ route('about') }}" class="text-breeze-800 hover:underline">About the approach</a>
                 </p>
             </div>
         </section>
@@ -740,60 +740,60 @@
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <h3 class="text-sm font-semibold text-slate-900 uppercase tracking-wide mb-6">Related Tools & Resources</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <a href="{{ route('meal-planner') }}" class="group flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 transition-all hover:border-emerald-300 hover:bg-emerald-50">
-                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 group-hover:bg-emerald-200">
+                    <a href="{{ route('meal-planner') }}" class="group flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 transition-all hover:border-breeze-300 hover:bg-breeze-50">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-breeze-100 text-breeze-800 group-hover:bg-breeze-200">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                             </svg>
                         </span>
                         <div>
-                            <span class="font-medium text-slate-900 group-hover:text-emerald-700">AI Meal Planner</span>
+                            <span class="font-medium text-slate-900 group-hover:text-breeze-800">AI Meal Planner</span>
                             <p class="text-xs text-slate-500">Personalized meal plans</p>
                         </div>
                     </a>
-                    <a href="{{ route('spike-calculator') }}" class="group flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 transition-all hover:border-orange-300 hover:bg-orange-50">
-                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-orange-100 text-orange-600 group-hover:bg-orange-200">
+                    <a href="{{ route('spike-calculator') }}" class="group flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 transition-all hover:border-breeze-300 hover:bg-breeze-50">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-breeze-100 text-breeze-800 group-hover:bg-breeze-200">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                             </svg>
                         </span>
                         <div>
-                            <span class="font-medium text-slate-900 group-hover:text-orange-700">Glucose Response Estimator</span>
+                            <span class="font-medium text-slate-900 group-hover:text-breeze-800">Glucose Response Estimator</span>
                             <p class="text-xs text-slate-500">Check glucose impact</p>
                         </div>
                     </a>
-                    <a href="{{ route('tools.index') }}" class="group flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 transition-all hover:border-blue-300 hover:bg-blue-50">
-                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-600 group-hover:bg-blue-200">
+                    <a href="{{ route('tools.index') }}" class="group flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 transition-all hover:border-breeze-300 hover:bg-breeze-50">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-breeze-100 text-breeze-800 group-hover:bg-breeze-200">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                             </svg>
                         </span>
                         <div>
-                            <span class="font-medium text-slate-900 group-hover:text-blue-700">All Tools</span>
+                            <span class="font-medium text-slate-900 group-hover:text-breeze-800">All Tools</span>
                             <p class="text-xs text-slate-500">Full tool directory</p>
                         </div>
                     </a>
-                    <a href="{{ route('snap-to-track') }}" data-umami-event="snap_to_track_cta_click" data-umami-event-location="for_dietitians_tools" class="group flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 transition-all hover:border-emerald-300 hover:bg-emerald-50">
-                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 group-hover:bg-emerald-200">
+                    <a href="{{ route('snap-to-track') }}" data-umami-event="snap_to_track_cta_click" data-umami-event-location="for_dietitians_tools" class="group flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 transition-all hover:border-breeze-300 hover:bg-breeze-50">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-breeze-100 text-breeze-800 group-hover:bg-breeze-200">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
                                 <circle cx="12" cy="12" r="4" />
                             </svg>
                         </span>
                         <div>
-                            <span class="font-medium text-slate-900 group-hover:text-emerald-700">Calorie and Macro Counter</span>
+                            <span class="font-medium text-slate-900 group-hover:text-breeze-800">Calorie and Macro Counter</span>
                             <p class="text-xs text-slate-500">Estimate a meal from a photo</p>
                         </div>
                     </a>
                 </div>
                 <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <a href="{{ route('ai-nutritionist') }}" class="text-sm text-slate-600 hover:text-emerald-600 transition-colors">
+                    <a href="{{ route('ai-nutritionist') }}" class="text-sm text-slate-600 hover:text-breeze-800 transition-colors">
                         → <span class="font-medium">AI Nutritionist</span> — Analyze meals for glycemic impact
                     </a>
-                    <a href="{{ route('telegram-health-logging') }}" class="text-sm text-slate-600 hover:text-emerald-600 transition-colors">
+                    <a href="{{ route('telegram-health-logging') }}" class="text-sm text-slate-600 hover:text-breeze-800 transition-colors">
                         → <span class="font-medium">Telegram Logging</span> — Client meal tracking via chat
                     </a>
-                    <a href="{{ route('food.index') }}" class="text-sm text-slate-600 hover:text-emerald-600 transition-colors">
+                    <a href="{{ route('food.index') }}" class="text-sm text-slate-600 hover:text-breeze-800 transition-colors">
                         → <span class="font-medium">Food Database</span> — Glycemic index & nutrition facts
                     </a>
                 </div>

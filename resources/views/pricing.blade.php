@@ -26,7 +26,7 @@ $offers = [
 @section('title', 'Pricing: Free Photo Calorie Scans, Starter and Snap Pro | Acara Plate')
 @section('meta_description', "Acara Plate pricing: {$freeScansLabel} with no signup, then {$prices}. Monthly plans, cancel anytime, no overage charges.")
 
-<x-default-layout>
+<x-default-layout class="marketing market-reading">
     <x-json-ld.web-page
         name="Acara Plate pricing"
         description="Free photo calorie scans with no signup, and monthly Starter and Snap Pro plans."
@@ -34,7 +34,7 @@ $offers = [
         :faqs="$faqs"
         :offers="$offers"
     />
-    <div class="mx-auto my-16 max-w-7xl px-6 lg:px-8">
+    <div class="market-story mx-auto my-16 max-w-7xl px-6 lg:px-8">
         <div class="prose prose-slate dark:prose-invert mx-auto max-w-4xl">
             <h1>Pricing</h1>
             <p class="lead">
@@ -42,43 +42,43 @@ $offers = [
             </p>
         </div>
 
-        <div @class(['mx-auto mt-10 grid max-w-5xl gap-6', 'sm:grid-cols-3' => count($plans) === 2, 'sm:grid-cols-2' => count($plans) === 1])>
-            <section aria-labelledby="plan-free" class="flex flex-col rounded-3xl border border-slate-200 p-6 dark:border-slate-700">
+        <div @class(['mx-auto mt-7 grid max-w-5xl gap-7 sm:mt-10', 'md:grid-cols-3' => count($plans) === 2, 'md:grid-cols-2' => count($plans) === 1])>
+            <section aria-labelledby="plan-free" class="market-hero flex flex-col rounded-3xl border border-slate-200 p-5 sm:p-6">
                 <h2 id="plan-free" class="text-lg font-semibold text-slate-900 dark:text-white">{{ __('common.photo_plans.free.name') }}</h2>
                 <p class="mt-4 text-4xl font-bold tracking-tight text-slate-900 dark:text-white">{{ __('common.photo_plans.free.price') }}</p>
                 <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{{ $freeScansLabel }} in total · No daily reset</p>
-                <ul role="list" class="mt-6 flex-1 space-y-3 text-sm text-slate-600 dark:text-slate-300">
+                <ul role="list" class="-mx-5 mt-3 flex-1 divide-y divide-slate-200 text-sm sm:mx-0 sm:space-y-3 sm:divide-none">
                     @foreach ($freeFeatures as $feature)
-                        <li class="flex gap-2"><span aria-hidden="true" class="font-semibold text-emerald-600">✓</span><span>{{ $feature }}</span></li>
+                        <li class="flex items-center gap-2"><span aria-hidden="true" class="market-list-icon grid size-7 shrink-0 place-items-center rounded-full bg-breeze-50 font-semibold text-breeze-900">✓</span><span>{{ $feature }}</span></li>
                     @endforeach
                 </ul>
                 <a
                     href="{{ route('snap-to-track') }}"
                     data-umami-event="snap_to_track_cta_click"
                     data-umami-event-location="pricing_free"
-                    class="mt-8 rounded-full bg-emerald-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-emerald-700"
-                >Try Snap to Track free</a>
+                    class="market-action market-action-secondary mt-8"
+                ><span>Try Snap to Track free</span></a>
             </section>
 
             @foreach ($plans as $plan)
-                <section aria-labelledby="plan-{{ $plan->value }}" class="flex flex-col rounded-3xl border border-slate-200 p-6 dark:border-slate-700">
+                <section aria-labelledby="plan-{{ $plan->value }}" class="flex flex-col rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
                     <h2 id="plan-{{ $plan->value }}" class="text-lg font-semibold text-slate-900 dark:text-white">{{ $plan->productName() }}</h2>
                     <p class="mt-4 flex items-baseline gap-1">
                         <span class="text-4xl font-bold tracking-tight text-slate-900 dark:text-white">{{ $plan->formattedMonthlyPrice() }}</span>
                         <span class="text-sm text-slate-600 dark:text-slate-400">/month</span>
                     </p>
                     <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{{ __('common.photo_plans.'.$plan->value.'.description') }}</p>
-                    <ul role="list" class="mt-6 flex-1 space-y-3 text-sm text-slate-600 dark:text-slate-300">
+                    <ul role="list" class="-mx-5 mt-3 flex-1 divide-y divide-slate-200 text-sm sm:mx-0 sm:space-y-3 sm:divide-none">
                         @foreach ((array) __('common.photo_plans.'.$plan->value.'.features') as $feature)
-                            <li class="flex gap-2"><span aria-hidden="true" class="font-semibold text-emerald-600">✓</span><span>{{ $feature }}</span></li>
+                            <li class="flex items-center gap-2"><span aria-hidden="true" class="market-list-icon grid size-7 shrink-0 place-items-center rounded-full bg-breeze-50 font-semibold text-breeze-900">✓</span><span>{{ $feature }}</span></li>
                         @endforeach
                     </ul>
                     <a
                         href="{{ route('checkout.subscription', ['plan' => $plan->value]) }}"
                         data-umami-event="pricing_plan_click"
                         data-umami-event-plan="{{ $plan->value }}"
-                        class="mt-8 rounded-full bg-slate-900 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
-                    >Get {{ $plan->productName() }}</a>
+                        class="market-action mt-8"
+                    ><span>Get {{ $plan->productName() }}</span></a>
                 </section>
             @endforeach
         </div>
