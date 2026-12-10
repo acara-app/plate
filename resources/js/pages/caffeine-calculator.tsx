@@ -17,16 +17,19 @@ import { ChevronRight, Coffee, Home, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-const PAPER = 'bg-[#F2EBDD]';
-const INK = 'text-[#1A1814]';
-const INK_2 = 'text-[#3D3833]';
-const INK_3 = 'text-[#6E665C]';
-const RULE = 'border-[#D9CFBC]';
-const ACCENT = 'text-[#C4623A]';
+const PAPER = 'bg-breeze-50';
+const INK = 'text-black';
+const SUBTLE = 'text-slate-600';
+const RULE = 'border-slate-200';
+const ACCENT = 'text-breeze-800';
 const FONT_DISPLAY = 'font-bold';
 const FONT_MONO = 'font-mono';
 
-const EYEBROW = cn(FONT_MONO, INK_3, 'text-[11px] tracking-[0.18em] uppercase');
+const EYEBROW = cn(
+    FONT_MONO,
+    SUBTLE,
+    'text-[11px] tracking-[0.18em] uppercase',
+);
 
 interface CaffeineCalculatorPageProps {
     seo: {
@@ -205,13 +208,13 @@ export default function CaffeineCalculator() {
                 />
             </Head>
 
-            <div className={cn('min-h-screen', PAPER, INK)}>
+            <div className={cn('marketing min-h-screen', PAPER, INK)}>
                 <BrewlineHeader />
 
                 <div className="px-4 py-8 md:py-12">
                     <Breadcrumbs seo={seo} />
 
-                    <header className="mx-auto mt-6 max-w-7xl lg:px-8">
+                    <header className="market-hero mx-auto mt-6 max-w-7xl rounded-3xl px-5 py-7 sm:p-10">
                         <h1
                             className={cn(
                                 FONT_DISPLAY,
@@ -223,7 +226,7 @@ export default function CaffeineCalculator() {
                         </h1>
                         <p
                             className={cn(
-                                INK_2,
+                                INK,
                                 'mt-5 max-w-2xl text-base leading-relaxed sm:text-lg',
                             )}
                         >
@@ -361,9 +364,9 @@ function BrewlineHeader() {
     return (
         <header
             className={cn(
-                'sticky top-0 z-50 border-b',
+                'market-nav sticky top-0 z-50 border-b',
                 RULE,
-                'bg-[#F2EBDD]/85 backdrop-blur-md',
+                'bg-breeze-50/85 backdrop-blur-md',
             )}
         >
             <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
@@ -390,16 +393,8 @@ function BrewlineHeader() {
 
                 <div className="flex items-center gap-4">
                     {currentUser ? (
-                        <a
-                            href="/dashboard"
-                            className={cn(
-                                'inline-flex items-center gap-2 rounded-none border bg-[#1A1814] px-5 py-2 text-[#F2EBDD] transition hover:bg-[#3D3833]',
-                                'border-[#1A1814]',
-                                FONT_MONO,
-                                'text-[11px] tracking-[0.16em] uppercase',
-                            )}
-                        >
-                            Dashboard →
+                        <a href="/dashboard" className="market-action">
+                            <span>Dashboard →</span>
                         </a>
                     ) : (
                         <>
@@ -407,22 +402,14 @@ function BrewlineHeader() {
                                 href="/login"
                                 className={cn(
                                     FONT_MONO,
-                                    INK_2,
-                                    'hidden text-[11px] tracking-[0.16em] uppercase transition hover:text-[#1A1814] sm:inline',
+                                    INK,
+                                    'hidden text-[11px] tracking-[0.16em] uppercase transition hover:text-black sm:inline',
                                 )}
                             >
                                 Log in
                             </a>
-                            <a
-                                href="/register"
-                                className={cn(
-                                    'inline-flex items-center gap-2 rounded-none border px-5 py-2 transition hover:bg-[#1A1814] hover:text-[#F2EBDD]',
-                                    'border-[#1A1814] text-[#1A1814]',
-                                    FONT_MONO,
-                                    'text-[11px] tracking-[0.16em] uppercase',
-                                )}
-                            >
-                                Get started →
+                            <a href="/register" className="market-action">
+                                <span>Get started →</span>
                             </a>
                         </>
                     )}
@@ -441,21 +428,21 @@ function Breadcrumbs({ seo }: { seo: CaffeineCalculatorPageProps['seo'] }) {
             className={cn(
                 'mx-auto flex max-w-7xl items-center gap-2',
                 FONT_MONO,
-                INK_3,
+                SUBTLE,
                 'text-[11px] tracking-[0.14em] uppercase lg:px-8',
             )}
         >
             <a
                 href={seo.appUrl}
                 aria-label={t('breadcrumb_home')}
-                className={cn('transition hover:text-[#1A1814]', INK_3)}
+                className={cn('transition hover:text-black', SUBTLE)}
             >
                 <Home className="size-3.5" aria-hidden="true" />
             </a>
             <ChevronRight className="size-3.5" aria-hidden="true" />
             <a
                 href={seo.toolsUrl}
-                className={cn('transition hover:text-[#1A1814]', INK_3)}
+                className={cn('transition hover:text-black', SUBTLE)}
             >
                 {t('breadcrumb_tools')}
             </a>
@@ -502,12 +489,7 @@ function CaffeineReferenceSection({
             >
                 {t('seo_guide_heading')}
             </h2>
-            <p
-                className={cn(
-                    INK_2,
-                    'mt-5 max-w-3xl text-base leading-relaxed',
-                )}
-            >
+            <p className={cn(INK, 'mt-5 max-w-3xl text-base leading-relaxed')}>
                 {t('seo_guide_summary')}
             </p>
 
@@ -515,13 +497,13 @@ function CaffeineReferenceSection({
                 className={cn(
                     'mt-10 grid border-t',
                     RULE,
-                    'sm:grid-cols-3 sm:divide-x sm:divide-[#D9CFBC]',
+                    'sm:grid-cols-3 sm:divide-x sm:divide-slate-200',
                 )}
             >
                 {references.map((reference) => (
                     <article
                         key={reference.kicker}
-                        className="border-b border-[#D9CFBC] px-2 pt-8 pb-10 sm:border-b-0 sm:px-7"
+                        className="border-b border-slate-200 px-2 pt-8 pb-10 sm:border-b-0 sm:px-7"
                     >
                         <div
                             className={cn(
@@ -541,12 +523,7 @@ function CaffeineReferenceSection({
                         >
                             {reference.title}
                         </h3>
-                        <p
-                            className={cn(
-                                INK_2,
-                                'mt-3 text-sm leading-relaxed',
-                            )}
-                        >
+                        <p className={cn(INK, 'mt-3 text-sm leading-relaxed')}>
                             {reference.body}
                         </p>
                     </article>
@@ -563,7 +540,7 @@ function CaffeineReferenceSection({
                     <p className={EYEBROW}>{t('seo_sources_heading')}</p>
                     <p
                         className={cn(
-                            INK_2,
+                            INK,
                             'mt-3 max-w-md text-sm leading-relaxed',
                         )}
                     >
@@ -577,7 +554,7 @@ function CaffeineReferenceSection({
                                 href={source.url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="group flex items-baseline gap-4 py-3 transition hover:bg-[#EBE2D0]"
+                                className="group flex items-baseline gap-4 py-3 transition hover:bg-breeze-100"
                             >
                                 <span
                                     className={cn(
@@ -593,7 +570,7 @@ function CaffeineReferenceSection({
                                     className={cn(
                                         FONT_DISPLAY,
                                         INK,
-                                        'text-lg leading-tight transition group-hover:text-[#C4623A]',
+                                        'text-lg leading-tight transition group-hover:text-breeze-800',
                                     )}
                                 >
                                     {source.label}
@@ -625,7 +602,7 @@ function CaffeineFaqSection({ faqItems }: { faqItems: FaqItem[] }) {
                     >
                         {t('faq_heading')}
                     </h2>
-                    <p className={cn(INK_2, 'mt-3 text-sm leading-relaxed')}>
+                    <p className={cn(INK, 'mt-3 text-sm leading-relaxed')}>
                         {t('faq_intro')}
                     </p>
                 </div>
@@ -637,9 +614,9 @@ function CaffeineFaqSection({ faqItems }: { faqItems: FaqItem[] }) {
                                 key={item.question}
                                 className={cn(
                                     'border-t',
-                                    index === 0 ? 'border-[#1A1814]' : RULE,
+                                    index === 0 ? 'border-breeze-900' : RULE,
                                     index === faqItems.length - 1
-                                        ? 'border-b border-[#D9CFBC]'
+                                        ? 'border-b border-slate-200'
                                         : '',
                                 )}
                             >
@@ -655,7 +632,7 @@ function CaffeineFaqSection({ faqItems }: { faqItems: FaqItem[] }) {
                                         <span
                                             className={cn(
                                                 FONT_MONO,
-                                                INK_3,
+                                                SUBTLE,
                                                 'text-[11px] tracking-[0.14em]',
                                             )}
                                             aria-hidden="true"
@@ -692,7 +669,7 @@ function CaffeineFaqSection({ faqItems }: { faqItems: FaqItem[] }) {
                                     <div className="overflow-hidden">
                                         <p
                                             className={cn(
-                                                INK_2,
+                                                INK,
                                                 'mt-0 mb-6 max-w-prose pl-10 text-sm leading-relaxed',
                                             )}
                                         >
@@ -727,7 +704,7 @@ function CaffeineFooter() {
         <footer className={cn('border-t', RULE, PAPER, 'mt-24 py-20')}>
             <div className="mx-auto flex max-w-7xl flex-col items-center px-4 text-center lg:px-8">
                 <div className="flex w-full items-center gap-6">
-                    <div className={cn('h-px flex-1', 'bg-[#D9CFBC]')} />
+                    <div className={cn('h-px flex-1', 'bg-breeze-300')} />
                     <div className="flex items-center gap-3">
                         <AppLogoIcon className="size-10" aria-hidden="true" />
                         <div className="flex flex-col items-start leading-none">
@@ -745,14 +722,14 @@ function CaffeineFooter() {
                             </span>
                         </div>
                     </div>
-                    <div className={cn('h-px flex-1', 'bg-[#D9CFBC]')} />
+                    <div className={cn('h-px flex-1', 'bg-breeze-300')} />
                 </div>
 
                 <div className="mt-12 space-y-2">
-                    <p className={cn(INK_2, 'text-base leading-relaxed')}>
+                    <p className={cn(INK, 'text-base leading-relaxed')}>
                         {t('footer_tagline_line1')}
                     </p>
-                    <p className={cn(INK_2, 'text-base leading-relaxed')}>
+                    <p className={cn(INK, 'text-base leading-relaxed')}>
                         {t('footer_tagline_line2')}
                     </p>
                 </div>
@@ -761,20 +738,20 @@ function CaffeineFooter() {
                     className={cn(
                         'mt-6 flex items-center gap-3',
                         FONT_MONO,
-                        INK_3,
+                        SUBTLE,
                         'text-[11px] tracking-[0.14em] uppercase',
                     )}
                 >
                     <a
                         href={terms.url()}
-                        className="transition hover:text-[#1A1814]"
+                        className="transition hover:text-black"
                     >
                         {t('footer_terms')}
                     </a>
                     <span aria-hidden="true">·</span>
                     <a
                         href={privacy.url()}
-                        className="transition hover:text-[#1A1814]"
+                        className="transition hover:text-black"
                     >
                         {t('footer_privacy')}
                     </a>
@@ -789,8 +766,8 @@ function CaffeineFooter() {
                                 href={tool.href}
                                 className={cn(
                                     FONT_DISPLAY,
-                                    INK_2,
-                                    'text-lg transition hover:text-[#1A1814]',
+                                    INK,
+                                    'text-lg transition hover:text-black',
                                 )}
                             >
                                 {tool.label}

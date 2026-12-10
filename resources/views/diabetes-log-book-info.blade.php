@@ -62,8 +62,8 @@
 </script>
 @endsection
 
-<x-default-layout>
-    <div class="mx-auto my-16 max-w-7xl px-6 lg:px-8">
+<x-default-layout class="marketing market-reading">
+    <div class="market-story mx-auto my-16 max-w-7xl px-6 lg:px-8">
         {{-- Navigation --}}
         <a
             href="{{ url()->previous() === request()->url() ? '/' : url()->previous() }}"
@@ -87,29 +87,29 @@
                 </p>
 
                 {{-- Primary CTA: The Digital App (The Upsell) --}}
-                <div class="my-10 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900 rounded-2xl p-8 shadow-sm">
+                <div class="my-10 bg-breeze-50 dark:bg-breeze-900/30 border border-breeze-100 dark:border-breeze-900 rounded-2xl p-8 shadow-sm">
                     <div class="flex flex-col md:flex-row items-center gap-6">
                         <div class="flex-1">
-                            <h2 class="text-emerald-900 dark:text-emerald-100 mt-0! text-2xl!">Option 1: The Smart Digital Tracker (Recommended)</h2>
+                            <h2 class="text-breeze-900 dark:text-breeze-100 mt-0! sm:text-2xl!">Option 1: The Smart Digital Tracker (Recommended)</h2>
                             <p class="text-slate-600 dark:text-slate-300 mb-4!">
                                 Don't just log numbers—<strong>solve them</strong>. Acara Plate's digital logbook automatically calculates your averages, estimates your A1C, and correlates your insulin doses with your food.
                             </p>
-                            <ul class="list-none pl-0! space-y-2 text-sm text-emerald-800 dark:text-emerald-200 mb-6">
+                            <ul class="list-none pl-0! space-y-2 text-sm text-breeze-800 dark:text-breeze-200 mb-6">
                                 <li class="flex items-center">
-                                    <svg class="w-5 h-5 mr-2 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    <svg class="w-5 h-5 mr-2 text-breeze-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                                     Auto-Calculate A1C & Averages
                                 </li>
                                 <li class="flex items-center">
-                                    <svg class="w-5 h-5 mr-2 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    <svg class="w-5 h-5 mr-2 text-breeze-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                                     See Glucose Trends (Charts & Graphs)
                                 </li>
                                 <li class="flex items-center">
-                                    <svg class="w-5 h-5 mr-2 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    <svg class="w-5 h-5 mr-2 text-breeze-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                                     Secure Cloud Backup (Never lose data)
                                 </li>
                             </ul>
-                            <a href="/register" class="inline-flex items-center justify-center w-full md:w-auto px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-semibold no-underline shadow-md hover:shadow-lg transition-all">
-                                Start Tracking Free
+                            <a href="/register" class="market-action w-full">
+                                <span>Start Tracking Free</span>
                             </a>
                         </div>
                         {{-- todo: Add a small screenshot of your Dashboard here if available --}}
@@ -117,41 +117,41 @@
                 </div>
 
                 {{-- Option 3: Fully automatic via Apple Health (iOS launch) --}}
-                <div class="my-10 bg-linear-to-br from-blue-50 via-white to-blue-50/40 dark:from-blue-950/30 dark:via-slate-950 dark:to-slate-950 border border-blue-100 dark:border-blue-900/50 rounded-2xl p-8 shadow-sm">
+                <div class="my-10 bg-linear-to-br from-breeze-50 via-white to-breeze-50/40 dark:from-breeze-900/30 dark:via-slate-950 dark:to-slate-950 border border-breeze-100 dark:border-breeze-900/50 rounded-2xl p-8 shadow-sm">
                     <div class="flex flex-col md:flex-row items-start gap-6">
                         <div class="flex-1">
-                            <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 not-prose">
+                            <span class="inline-flex items-center gap-1.5 rounded-full bg-breeze-100 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-breeze-800 dark:bg-breeze-900/40 dark:text-breeze-300 not-prose">
                                 <span class="relative flex h-1.5 w-1.5" aria-hidden="true">
-                                    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-400 opacity-75"></span>
-                                    <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-blue-500"></span>
+                                    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-breeze-400 opacity-75"></span>
+                                    <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-breeze-800"></span>
                                 </span>
                                 New for iPhone users
                             </span>
-                            <h2 class="text-blue-900 dark:text-blue-100 mt-2! text-2xl!">Option 2: Fully Automatic via Apple Health</h2>
+                            <h2 class="text-breeze-900 dark:text-breeze-100 mt-2! sm:text-2xl!">Option 2: Fully Automatic via Apple Health</h2>
                             <p class="text-slate-600 dark:text-slate-300 mb-4!">
                                 If your glucose meter already talks to Apple Health, you don't have to type a single number. <strong>Acara Health Sync</strong> reads every reading from HealthKit and ships it straight to your Plate logbook — encrypted end-to-end, no middleman, no cloud relay.
                             </p>
-                            <ul class="list-none pl-0! space-y-2 text-sm text-blue-900 dark:text-blue-200 mb-6">
+                            <ul class="list-none pl-0! space-y-2 text-sm text-breeze-900 dark:text-breeze-200 mb-6">
                                 <li class="flex items-center">
-                                    <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    <svg class="w-5 h-5 mr-2 text-breeze-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                                     Glucose imports automatically from Apple Health
                                 </li>
                                 <li class="flex items-center">
-                                    <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    <svg class="w-5 h-5 mr-2 text-breeze-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                                     Works with any HealthKit-compatible meter
                                 </li>
                                 <li class="flex items-center">
-                                    <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    <svg class="w-5 h-5 mr-2 text-breeze-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                                     End-to-end AES-256-GCM encryption
                                 </li>
                                 <li class="flex items-center">
-                                    <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    <svg class="w-5 h-5 mr-2 text-breeze-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                                     Free and open source
                                 </li>
                             </ul>
                             <div class="not-prose flex flex-wrap items-center gap-3">
                                 <x-app-store-badge size="md" />
-                                <a href="{{ route('health-sync') }}" class="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 dark:text-blue-400 hover:underline">
+                                <a href="{{ route('health-sync') }}" class="inline-flex items-center gap-1 text-sm font-semibold text-breeze-800 dark:text-breeze-400 hover:underline">
                                     How it works →
                                 </a>
                             </div>
@@ -179,12 +179,12 @@
                         <div class="flex items-center justify-center bg-slate-50 dark:bg-slate-800 rounded-xl p-6">
                             <a
                                 href="{{ route('diabetes-log-book') }}"
-                                class="inline-flex items-center px-6 py-3 bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-600 transition-colors font-medium shadow-sm no-underline"
+                                class="market-action market-action-secondary"
                             >
                                 <svg class="size-5 mr-2 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                                 </svg>
-                                Download PDF Template
+                                <span>Download PDF Template</span>
                             </a>
                         </div>
                     </div>
@@ -205,7 +205,7 @@
                             <tr class="border-b border-slate-200 dark:border-slate-700">
                                 <th class="py-4 font-semibold">Feature</th>
                                 <th class="py-4 font-semibold text-slate-500">Paper Log Book</th>
-                                <th class="py-4 font-bold text-emerald-600">Acara App</th>
+                                <th class="py-4 font-bold text-breeze-800">Acara App</th>
                             </tr>
                         </thead>
                         <tbody class="text-sm">
@@ -233,11 +233,11 @@
                     </table>
                 </div>
 
-                <div class="bg-blue-50 dark:bg-blue-950/50 border-l-4 border-blue-500 p-6 my-8 rounded-r-lg">
-                    <p class="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-2">
+                <div class="bg-breeze-50 dark:bg-breeze-900/50 border-l-4 border-breeze-500 p-6 my-8 rounded-r-lg">
+                    <p class="text-lg font-semibold text-breeze-900 dark:text-breeze-100 mb-2">
                         💡 Pro Tip: The Hybrid Method
                     </p>
-                    <p class="text-blue-800 dark:text-blue-200 mb-0">
+                    <p class="text-breeze-800 dark:text-breeze-200 mb-0">
                         Many users print the PDF for their fridge as a backup, but use the App for daily logging to get the analytics. You can do both!
                     </p>
                 </div>
@@ -252,17 +252,17 @@
                 <div class="not-prose mt-16 border-t border-slate-200 pt-12 dark:border-slate-700">
                     <h2 class="text-center text-2xl font-bold text-slate-900 dark:text-white mb-8">More Tools to Lower Your Spikes</h2>
                     <div class="grid gap-6 sm:grid-cols-3">
-                        <a href="{{ route('spike-calculator') }}" class="group flex flex-col items-center rounded-xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200 transition-all hover:shadow-md hover:ring-emerald-500 dark:bg-slate-800 dark:ring-slate-700 dark:hover:ring-emerald-500">
+                        <a href="{{ route('spike-calculator') }}" class="group flex flex-col items-center rounded-xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200 transition-all hover:shadow-md hover:ring-breeze-500 dark:bg-slate-800 dark:ring-slate-700 dark:hover:ring-breeze-500">
                             <span class="mb-3 text-4xl">⚡️</span>
                             <h3 class="text-lg font-bold text-slate-900 dark:text-white">Spike Calculator</h3>
                             <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Calculate how specific foods will impact your glucose based on your carb ratio.</p>
                         </a>
-                        <a href="{{ route('ai-nutritionist') }}" class="group flex flex-col items-center rounded-xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200 transition-all hover:shadow-md hover:ring-indigo-500 dark:bg-slate-800 dark:ring-slate-700 dark:hover:ring-indigo-500">
+                        <a href="{{ route('ai-nutritionist') }}" class="group flex flex-col items-center rounded-xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200 transition-all hover:shadow-md hover:ring-breeze-500 dark:bg-slate-800 dark:ring-slate-700 dark:hover:ring-breeze-500">
                             <span class="mb-3 text-4xl">🤖</span>
                             <h3 class="text-lg font-bold text-slate-900 dark:text-white">AI Nutritionist</h3>
                             <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Get a personalized 7-day meal plan optimized for diabetes management and gut health.</p>
                         </a>
-                        <a href="{{ route('snap-to-track') }}" data-umami-event="snap_to_track_cta_click" data-umami-event-location="diabetes_log_book_info_tools" class="group flex flex-col items-center rounded-xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200 transition-all hover:shadow-md hover:ring-emerald-500 dark:bg-slate-800 dark:ring-slate-700 dark:hover:ring-emerald-500">
+                        <a href="{{ route('snap-to-track') }}" data-umami-event="snap_to_track_cta_click" data-umami-event-location="diabetes_log_book_info_tools" class="group flex flex-col items-center rounded-xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200 transition-all hover:shadow-md hover:ring-breeze-500 dark:bg-slate-800 dark:ring-slate-700 dark:hover:ring-breeze-500">
                             <span class="mb-3 text-4xl">📸</span>
                             <h3 class="text-lg font-bold text-slate-900 dark:text-white">Count Carbs from a Photo</h3>
                             <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Snap your plate and see the carbs and calories in every food, free to try.</p>

@@ -5,10 +5,10 @@
     'cta' => 'Scan your meal free',
 ])
 
-<section {{ $attributes->class('@container not-prose overflow-hidden rounded-3xl bg-black text-white') }}>
+<section {{ $attributes->class('@container not-prose overflow-hidden rounded-3xl bg-breeze-900 text-white') }}>
     <div class="grid gap-8 p-6 sm:p-10 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] @3xl:items-center @3xl:gap-12">
         <div>
-            <p class="flex items-center gap-2 text-sm font-semibold text-primary">
+            <p class="flex items-center gap-2 text-sm font-semibold text-breeze-300">
                 <svg class="size-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
                     <circle cx="12" cy="12" r="4" />
@@ -22,14 +22,14 @@
                     href="{{ route('snap-to-track') }}"
                     data-umami-event="snap_to_track_cta_click"
                     data-umami-event-location="{{ $location }}"
-                    class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 py-3 text-base font-semibold text-emerald-950 no-underline shadow-lg shadow-primary/20 transition hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                    class="market-action market-action-inverse"
                 >
-                    {{ $cta }}
+                    <span>{{ $cta }}</span>
                     <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                     </svg>
                 </a>
-                <span class="text-sm text-white/55">No signup needed</span>
+                <span class="text-sm text-breeze-100">No signup needed</span>
             </div>
         </div>
         <img

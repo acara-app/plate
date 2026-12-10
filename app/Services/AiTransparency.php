@@ -8,10 +8,10 @@ final class AiTransparency
 {
     public const string LAST_REVIEWED = '2026-11-09';
 
-    public const string SNAP_TO_TRACK_UPDATED = '2026-11-22';
+    public const string SNAP_TO_TRACK_UPDATED = '2026-12-10';
 
     /**
-     * @return list<array{q: string, a: string}>
+     * @return list<array{q: string, a: string, guide?: array{route: string, label: string}}>
      */
     public static function snapToTrackFaqs(): array
     {
@@ -39,6 +39,11 @@ final class AiTransparency
             [
                 'q' => 'Is there a free AI calorie counter?',
                 'a' => 'Yes. Snap to Track is an AI calorie counter you can try for free: take a photo of your meal and it estimates the calories in each food, along with protein, carbs, fat, and fiber. Your first scans need no signup and no card, and a free account lets you save meals to your food log.',
+            ],
+            [
+                'q' => 'Can I run a free calorie tracker on my own computer?',
+                'a' => 'Yes. Acara Plate is free to self-host for personal use. You can track meals, calories and macros, and customize the app to fit your needs. AI providers may charge for photo scans.',
+                'guide' => ['route' => 'self-host', 'label' => 'Acara Plate self-hosting guide'],
             ],
             [
                 'q' => 'Can AI identify food from a picture?',

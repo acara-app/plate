@@ -216,34 +216,34 @@ class extends Component
     <x-json-ld.usda-servings-calculator />
 </x-slot:jsonLd>
 
-<div class="min-h-screen bg-[#F2EBDD] text-[#1A1814]">
-    <x-tools-header theme="cream" />
+<div class="marketing min-h-screen">
+    <x-tools-header />
 
     <div class="px-4 py-8 md:py-12">
         {{-- Editorial breadcrumbs --}}
-        <nav aria-label="Breadcrumb" class="mx-auto flex max-w-7xl items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#6E665C] lg:px-8">
-            <a href="/" aria-label="Home" class="inline-flex items-center transition hover:text-[#1A1814]">
+        <nav aria-label="Breadcrumb" class="mx-auto flex max-w-7xl items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-600 lg:px-8">
+            <a href="/" aria-label="Home" class="inline-flex items-center transition hover:text-black">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="size-3.5" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
                 </svg>
             </a>
             <span aria-hidden="true">›</span>
-            <a href="{{ route('tools.index') }}" class="transition hover:text-[#1A1814]">Tools</a>
+            <a href="{{ route('tools.index') }}" class="transition hover:text-black">Tools</a>
             <span aria-hidden="true">›</span>
-            <span aria-current="page" class="text-[#1A1814]">USDA Servings Calculator</span>
+            <span aria-current="page" class="text-black">USDA Servings Calculator</span>
         </nav>
 
         {{-- Hero --}}
-        <header class="speakable-intro mx-auto mt-6 max-w-7xl lg:px-8">
-            <div class="inline-flex items-center gap-2 border border-[#D9CFBC] bg-[#EBE2D0] px-3 py-1.5">
-                <span class="size-1.5 rounded-full bg-[#C4623A] shadow-[0_0_0_3px_rgba(196,98,58,0.18)]" aria-hidden="true"></span>
-                <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#3D3833]">2025-2030 Dietary Guidelines</span>
+        <header class="market-hero speakable-intro mx-auto mt-6 max-w-7xl rounded-3xl px-5 py-7 sm:p-10">
+            <div class="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1.5">
+                <span class="size-1.5 rounded-full bg-breeze-800 shadow-[0_0_0_3px_rgba(34,197,94,0.18)]" aria-hidden="true"></span>
+                <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-black">2025-2030 Dietary Guidelines</span>
             </div>
 
-            <h1 class="mt-5 max-w-5xl text-balance font-bold text-[clamp(40px,5vw,68px)] leading-[1.02] tracking-[-0.02em] text-[#1A1814]">
+            <h1 class="mt-5 max-w-5xl text-balance font-bold text-[clamp(40px,5vw,68px)] leading-[1.02] tracking-[-0.02em] text-black">
                 USDA 2025-2030 Daily Serving Calculator
             </h1>
-            <p class="mt-4 max-w-2xl text-base leading-relaxed text-[#3D3833] sm:text-lg">
+            <p class="mt-4 max-w-2xl text-base leading-relaxed text-black sm:text-lg">
                 How much should you eat? Slide your daily calories — we map it to USDA serving targets across six food groups and FDA added-sugar caps.
             </p>
         </header>
@@ -252,19 +252,19 @@ class extends Component
         <main class="mx-auto mt-10 grid max-w-7xl gap-6 lg:grid-cols-[0.92fr_1.08fr] lg:gap-10 lg:px-8">
             {{-- Controls (left, sticky on desktop) --}}
             <section class="lg:sticky lg:top-28 lg:self-start">
-                <div class="border border-[#D9CFBC] bg-[#EBE2D0] p-6 sm:p-8">
-                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">Daily intake</p>
+                <div class="rounded-2xl border border-slate-200 bg-breeze-50 p-5 sm:p-8">
+                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">Daily intake</p>
 
                     <div class="mt-4 flex items-end gap-3">
-                        <span class="font-bold text-[clamp(48px,6vw,80px)] leading-[1] tracking-[-0.03em] text-[#1A1814]">
+                        <span class="font-bold text-[clamp(48px,6vw,80px)] leading-[1] tracking-[-0.03em] text-black">
                             {{ number_format($calories) }}
                         </span>
-                        <span class="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">
+                        <span class="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">
                             kcal / day
                         </span>
                     </div>
 
-                    <div class="mt-6 border-t border-[#D9CFBC] pt-6">
+                    <div class="mt-6 border-t border-slate-200 pt-6">
                         <label for="calorie-slider" class="sr-only">Daily calorie intake</label>
                         <input
                             type="range"
@@ -273,24 +273,24 @@ class extends Component
                             max="3200"
                             step="200"
                             wire:model.live="calories"
-                            class="h-1.5 w-full cursor-pointer appearance-none rounded-none bg-[#D9CFBC] accent-[#C4623A] [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:rounded-none [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-[#1A1814] [&::-moz-range-thumb]:bg-[#C4623A] [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-none [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#1A1814] [&::-webkit-slider-thumb]:bg-[#C4623A]"
+                            class="h-1.5 w-full cursor-pointer appearance-none rounded-none bg-breeze-300 accent-breeze-700 [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:rounded-none [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-breeze-900 [&::-moz-range-thumb]:bg-breeze-800 [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-none [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-breeze-900 [&::-webkit-slider-thumb]:bg-breeze-800"
                             aria-label="Daily calorie intake"
                         >
-                        <div class="mt-2 flex justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-[#6E665C]">
+                        <div class="mt-2 flex justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-slate-600">
                             <span>1,000</span>
                             <span>2,000</span>
                             <span>3,200</span>
                         </div>
                     </div>
 
-                    <div class="mt-6 border-t border-[#D9CFBC] pt-6">
+                    <div class="mt-6 border-t border-slate-200 pt-6">
                         <div class="flex items-start justify-between gap-4">
                             <div class="flex-1">
-                                <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">Dietary mode</p>
-                                <p class="mt-1 font-bold text-base text-[#1A1814]">
+                                <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">Dietary mode</p>
+                                <p class="mt-1 font-bold text-base text-black">
                                     {{ $lowCarbMode ? 'Low-Carb adjustment' : 'Standard USDA' }}
                                 </p>
-                                <p class="mt-1 text-xs leading-relaxed text-[#3D3833]">
+                                <p class="mt-1 text-xs leading-relaxed text-black">
                                     @if ($lowCarbMode)
                                         Grains reduced 50%, protein &amp; veggies +25%.
                                     @else
@@ -304,9 +304,9 @@ class extends Component
                                 role="switch"
                                 aria-checked="{{ $lowCarbMode ? 'true' : 'false' }}"
                                 aria-label="Toggle Low-Carb mode"
-                                class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center border border-[#1A1814] transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C4623A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#EBE2D0] {{ $lowCarbMode ? 'bg-[#1A1814]' : 'bg-[#F2EBDD]' }}"
+                                class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center border border-breeze-900 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-breeze-700 focus-visible:ring-offset-2 focus-visible:ring-offset-breeze-100 {{ $lowCarbMode ? 'bg-breeze-900' : 'bg-breeze-50' }}"
                             >
-                                <span class="absolute size-5 transition-transform duration-200 {{ $lowCarbMode ? 'translate-x-[22px] bg-[#F2EBDD]' : 'translate-x-0.5 bg-[#1A1814]' }}"></span>
+                                <span class="absolute size-5 transition-transform duration-200 {{ $lowCarbMode ? 'translate-x-[22px] bg-breeze-50' : 'translate-x-0.5 bg-breeze-900' }}"></span>
                             </button>
                         </div>
                     </div>
@@ -317,57 +317,57 @@ class extends Component
             <section class="space-y-12" wire:loading.class.delay="opacity-50" wire:target="calories, lowCarbMode">
                 {{-- Food groups --}}
                 <div>
-                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">Food groups</p>
-                    <h2 class="mt-3 font-bold text-2xl leading-tight tracking-[-0.02em] text-[#1A1814] sm:text-3xl">
+                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">Food groups</p>
+                    <h2 class="mt-3 font-bold text-2xl leading-tight tracking-[-0.02em] text-black sm:text-3xl">
                         Your daily plate
                     </h2>
-                    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-[#3D3833]">
+                    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-black">
                         Across {{ number_format($calories) }} kcal, the USDA spreads servings between protein, dairy, vegetables, fruits, grains, and fats.
                     </p>
 
                     <div class="mt-6 grid gap-4 sm:grid-cols-2">
                         @foreach ($this->foodGroupData as $groupName => $group)
-                            <article wire:key="food-group-{{ Str::slug($groupName) }}" class="border bg-[#F2EBDD] p-5 sm:p-6 {{ $group['adjusted'] ? 'border-[#C4623A]' : 'border-[#D9CFBC]' }}">
+                            <article wire:key="food-group-{{ Str::slug($groupName) }}" class="border bg-breeze-50 p-5 sm:p-6 {{ $group['adjusted'] ? 'border-breeze-700' : 'border-slate-200' }}">
                                 <div class="flex items-baseline justify-between gap-3">
                                     <div class="flex items-baseline gap-3">
                                         <span class="text-xl leading-none" aria-hidden="true">{{ $group['icon'] }}</span>
-                                        <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">
+                                        <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">
                                             {{ $groupName === 'Whole Grains' ? 'Carbs & Grains' : $groupName }}
                                         </p>
                                     </div>
                                     @if ($group['adjusted'])
-                                        <span class="border border-[#C4623A] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-[#C4623A]">Adjusted</span>
+                                        <span class="border border-breeze-700 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-breeze-800">Adjusted</span>
                                     @endif
                                 </div>
 
                                 <p class="mt-3 flex items-baseline gap-2">
-                                    <span class="font-bold text-3xl leading-none tracking-[-0.02em] text-[#1A1814]">
+                                    <span class="font-bold text-3xl leading-none tracking-[-0.02em] text-black">
                                         @if ($group['min'] === $group['max'])
                                             {{ $group['min'] }}
                                         @else
                                             {{ $group['min'] }}–{{ $group['max'] }}
                                         @endif
                                     </span>
-                                    <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">
+                                    <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">
                                         {{ $group['unit'] }} / day
                                     </span>
                                 </p>
 
-                                <div class="mt-3 h-1 w-full overflow-hidden bg-[#D9CFBC]">
+                                <div class="mt-3 h-1 w-full overflow-hidden bg-breeze-300">
                                     <div
-                                        class="h-full {{ $group['adjusted'] ? 'bg-[#C4623A]' : 'bg-[#1A1814]' }} transition-[width] duration-500"
+                                        class="h-full {{ $group['adjusted'] ? 'bg-breeze-800' : 'bg-breeze-900' }} transition-[width] duration-500"
                                         style="width: {{ $this->getProgressPercentage($group['max']) }}%"
                                     ></div>
                                 </div>
 
-                                <p class="mt-4 text-sm leading-relaxed text-[#3D3833]">
-                                    <span class="font-bold text-[#1A1814]">1 {{ $group['unit'] }}</span> = {{ implode(', ', array_slice($group['examples'], 0, 2)) }}
+                                <p class="mt-4 text-sm leading-relaxed text-black">
+                                    <span class="font-bold text-black">1 {{ $group['unit'] }}</span> = {{ implode(', ', array_slice($group['examples'], 0, 2)) }}
                                 </p>
 
                                 @if ($group['diabeticTip'] && $lowCarbMode)
-                                    <div class="mt-4 border-l-2 border-[#C4623A] pl-3">
-                                        <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#C4623A]">Tip</p>
-                                        <p class="mt-1 text-xs leading-relaxed text-[#3D3833]">{{ $group['diabeticTip'] }}</p>
+                                    <div class="mt-4 border-l-2 border-breeze-700 pl-3">
+                                        <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-breeze-800">Tip</p>
+                                        <p class="mt-1 text-xs leading-relaxed text-black">{{ $group['diabeticTip'] }}</p>
                                     </div>
                                 @endif
                             </article>
@@ -375,18 +375,18 @@ class extends Component
                     </div>
 
                     {{-- Diabetic note --}}
-                    <aside class="speakable-how-it-works mt-6 grid gap-4 border-t border-[#D9CFBC] pt-6 sm:grid-cols-[auto_1fr] sm:gap-6">
-                        <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#C4623A]">For Type 2 diabetics</p>
+                    <aside class="speakable-how-it-works mt-6 grid gap-4 border-t border-slate-200 pt-6 sm:grid-cols-[auto_1fr] sm:gap-6">
+                        <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-breeze-800">For Type 2 diabetics</p>
                         <div>
-                            <p class="text-sm leading-relaxed text-[#3D3833]">
-                                The USDA recommends <strong class="font-bold text-[#1A1814]">{{ $this->foodGroupData['Whole Grains']['min'] ?? 2 }}–{{ $this->foodGroupData['Whole Grains']['max'] ?? 4 }} servings of grains</strong> for a {{ number_format($calories) }}-calorie diet. For people managing blood sugar, that range can drive spikes.
+                            <p class="text-sm leading-relaxed text-black">
+                                The USDA recommends <strong class="font-bold text-black">{{ $this->foodGroupData['Whole Grains']['min'] ?? 2 }}–{{ $this->foodGroupData['Whole Grains']['max'] ?? 4 }} servings of grains</strong> for a {{ number_format($calories) }}-calorie diet. For people managing blood sugar, that range can drive spikes.
                             </p>
                             <p class="mt-2 text-sm leading-relaxed">
                                 @if ($lowCarbMode)
-                                    <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#C4623A]">Low-Carb mode is on</span>
-                                    <span class="text-[#3D3833]">— grain servings reduced 50%, protein &amp; veggies bumped 25%.</span>
+                                    <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-breeze-800">Low-Carb mode is on</span>
+                                    <span class="text-black">— grain servings reduced 50%, protein &amp; veggies bumped 25%.</span>
                                 @else
-                                    <button wire:click="toggleLowCarbMode" class="font-bold text-[#C4623A] underline decoration-[#C4623A]/40 underline-offset-4 transition hover:decoration-[#C4623A]">
+                                    <button wire:click="toggleLowCarbMode" class="font-bold text-breeze-800 underline decoration-breeze-700/40 underline-offset-4 transition hover:decoration-breeze-700">
                                         Enable Low-Carb mode →
                                     </button>
                                 @endif
@@ -397,34 +397,34 @@ class extends Component
 
                 {{-- FDA Sugar Limits --}}
                 <div>
-                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">FDA added-sugar caps</p>
-                    <h2 class="mt-3 font-bold text-2xl leading-tight tracking-[-0.02em] text-[#1A1814] sm:text-3xl">
+                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">FDA added-sugar caps</p>
+                    <h2 class="mt-3 font-bold text-2xl leading-tight tracking-[-0.02em] text-black sm:text-3xl">
                         The "Healthy" label thresholds.
                     </h2>
-                    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-[#3D3833]">
+                    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-black">
                         The maximum added sugar a food can carry to claim "Healthy" on its label, sorted by how much the rule allows.
                     </p>
 
-                    <dl class="mt-6 border-t border-[#D9CFBC]" wire:loading.class.delay="opacity-50" wire:target="calories">
+                    <dl class="mt-6 border-t border-slate-200" wire:loading.class.delay="opacity-50" wire:target="calories">
                         @foreach ($this->sugarLimitData as $category => $limit)
-                            <div wire:key="sugar-limit-{{ Str::slug($category) }}" class="grid grid-cols-[auto_1fr_auto] items-center gap-4 border-b border-[#D9CFBC] py-4">
+                            <div wire:key="sugar-limit-{{ Str::slug($category) }}" class="grid grid-cols-[auto_1fr_auto] items-center gap-4 border-b border-slate-200 py-4">
                                 <span class="text-xl leading-none" aria-hidden="true">{{ $limit['icon'] }}</span>
                                 <dt>
-                                    <p class="font-bold text-sm leading-tight text-[#1A1814]">{{ $category }}</p>
-                                    <p class="mt-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#6E665C]">
+                                    <p class="font-bold text-sm leading-tight text-black">{{ $category }}</p>
+                                    <p class="mt-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-600">
                                         per {{ $limit['equivalent'] }}
                                     </p>
                                 </dt>
-                                <dd class="border border-[#C4623A]/60 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.16em] text-[#1A1814]">
+                                <dd class="border border-breeze-700/60 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.16em] text-black">
                                     Max {{ $limit['limit'] }}g
                                 </dd>
                             </div>
                         @endforeach
                     </dl>
 
-                    <blockquote class="mt-6 border-l-4 border-[#C4623A] py-2 pl-6">
-                        <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#C4623A]">How to use</p>
-                        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#1A1814]">
+                    <blockquote class="mt-6 border-l-4 border-breeze-700 py-2 pl-6">
+                        <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-breeze-800">How to use</p>
+                        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-black">
                             Check the nutrition label. Does your yogurt have more than 2.5&nbsp;g added sugar per ⅔&nbsp;cup? If yes, it exceeds the 2030 guideline for "healthy" foods. No label? Snap your plate with our <x-snap-link location="usda_servings_how_to">picture calorie counter</x-snap-link>.
                         </p>
                     </blockquote>
@@ -434,12 +434,12 @@ class extends Component
 
         {{-- Field manual / about --}}
         <section class="mx-auto mt-24 max-w-7xl lg:px-8">
-            <div class="grid gap-6 border-t border-[#D9CFBC] pt-10 sm:grid-cols-[1fr_2fr] sm:gap-12">
+            <div class="grid gap-6 border-t border-slate-200 pt-10 sm:grid-cols-[1fr_2fr] sm:gap-12">
                 <div>
-                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">Field manual</p>
+                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">Field manual</p>
                 </div>
-                <p class="max-w-3xl text-base leading-relaxed text-[#3D3833] sm:text-lg">
-                    The <strong class="font-bold text-[#1A1814]">USDA 2025-2030 Dietary Guidelines</strong> are the official, science-based recommendations Americans see referenced on packaging, school menus, and clinic posters. Updated every five years by the USDA and HHS, they translate the latest nutrition research into daily-serving targets across calorie levels — this calculator just maps those tables to your number.
+                <p class="max-w-3xl text-base leading-relaxed text-black sm:text-lg">
+                    The <strong class="font-bold text-black">USDA 2025-2030 Dietary Guidelines</strong> are the official, science-based recommendations Americans see referenced on packaging, school menus, and clinic posters. Updated every five years by the USDA and HHS, they translate the latest nutrition research into daily-serving targets across calorie levels — this calculator just maps those tables to your number.
                 </p>
             </div>
         </section>
@@ -452,22 +452,22 @@ class extends Component
 
         {{-- CTA: Personalized meal plan --}}
         <section class="mx-auto mt-16 max-w-7xl lg:px-8">
-            <article class="border border-[#1A1814] bg-[#1A1814] p-8 text-[#F2EBDD] sm:p-12">
-                <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#C4623A]">From plate to plan</p>
+            <article class="rounded-2xl bg-breeze-900 p-5 text-breeze-50 sm:p-12">
+                <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-breeze-300">From plate to plan</p>
                 <div class="mt-3 grid gap-8 sm:grid-cols-[2fr_1fr] sm:items-center">
                     <div>
                         <h2 class="font-bold text-2xl leading-tight tracking-[-0.02em] sm:text-3xl">
                             Ready for a personalized meal plan?
                         </h2>
-                        <p class="mt-3 max-w-xl text-sm leading-relaxed text-[#F2EBDD]/80 sm:text-base">
+                        <p class="mt-3 max-w-xl text-sm leading-relaxed text-breeze-50/80 sm:text-base">
                             Get AI-generated, diabetic-friendly meals built around these guidelines, your goals, and what you actually like to eat.
                         </p>
                     </div>
                     <a
                         href="{{ route('register') }}"
-                        class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-none bg-[#C4623A] px-6 text-base font-semibold text-[#F2EBDD] transition hover:bg-[#A04A28]"
+                        class="market-action market-action-inverse w-full"
                     >
-                        Create free account
+                        <span>Create free account</span>
                         <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                         </svg>
@@ -480,11 +480,11 @@ class extends Component
         <section class="mx-auto mt-24 max-w-7xl lg:px-8" aria-labelledby="faq-heading">
             <div class="grid gap-12 sm:grid-cols-[1fr_2fr]">
                 <div>
-                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">FAQ</p>
-                    <h2 id="faq-heading" class="mt-4 font-bold text-[clamp(28px,3.4vw,44px)] leading-[1.05] tracking-[-0.02em] text-[#1A1814]">
+                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">FAQ</p>
+                    <h2 id="faq-heading" class="mt-4 font-bold text-[clamp(28px,3.4vw,44px)] leading-[1.05] tracking-[-0.02em] text-black">
                         Frequently Asked Questions
                     </h2>
-                    <p class="mt-3 max-w-sm text-sm leading-relaxed text-[#3D3833]">
+                    <p class="mt-3 max-w-sm text-sm leading-relaxed text-black">
                         Quick context for using the calculator as a planning aid — not a replacement for your dietitian.
                     </p>
                 </div>
@@ -513,23 +513,23 @@ class extends Component
 
                     @foreach ($faqs as $index => $faq)
                         @php $position = $index + 1; @endphp
-                        <div class="border-t {{ $loop->first ? 'border-[#1A1814]' : 'border-[#D9CFBC]' }} {{ $loop->last ? 'border-b border-[#D9CFBC]' : '' }}">
+                        <div class="border-t {{ $loop->first ? 'border-breeze-900' : 'border-slate-200' }} {{ $loop->last ? 'border-b border-slate-200' : '' }}">
                             <button
                                 type="button"
                                 @click="openFaq = openFaq === {{ $position }} ? null : {{ $position }}"
                                 :aria-expanded="openFaq === {{ $position }} ? 'true' : 'false'"
-                                class="flex w-full items-baseline justify-between gap-4 py-5 text-left transition hover:text-[#1A1814]"
+                                class="flex w-full items-baseline justify-between gap-4 py-5 text-left transition hover:text-black"
                             >
                                 <div class="flex items-baseline gap-4">
-                                    <span class="font-mono text-[11px] tracking-[0.14em] text-[#6E665C]" aria-hidden="true">
+                                    <span class="font-mono text-[11px] tracking-[0.14em] text-slate-600" aria-hidden="true">
                                         {{ str_pad((string) $position, 2, '0', STR_PAD_LEFT) }}
                                     </span>
-                                    <span class="font-bold text-lg leading-tight tracking-[-0.01em] text-[#1A1814] sm:text-xl">
+                                    <span class="font-bold text-lg leading-tight tracking-[-0.01em] text-black sm:text-xl">
                                         {{ $faq['q'] }}
                                     </span>
                                 </div>
                                 <svg
-                                    class="mt-1 size-5 shrink-0 text-[#C4623A] transition-transform duration-200"
+                                    class="mt-1 size-5 shrink-0 text-breeze-800 transition-transform duration-200"
                                     :class="{ 'rotate-45': openFaq === {{ $position }} }"
                                     fill="none"
                                     viewBox="0 0 24 24"
@@ -541,7 +541,7 @@ class extends Component
                                 </svg>
                             </button>
                             <div x-show="openFaq === {{ $position }}" x-collapse class="overflow-hidden">
-                                <p class="mb-6 max-w-prose pl-10 text-sm leading-relaxed text-[#3D3833]">
+                                <p class="mb-6 max-w-prose pl-10 text-sm leading-relaxed text-black">
                                     {{ $faq['a'] }}
                                 </p>
                             </div>
@@ -555,20 +555,20 @@ class extends Component
         <section class="mx-auto mt-24 max-w-7xl lg:px-8">
             <a
                 href="{{ route('tools.index') }}"
-                class="group flex flex-col gap-4 border-t border-[#1A1814] pt-8 sm:flex-row sm:items-baseline sm:justify-between"
+                class="group flex flex-col gap-4 border-t border-breeze-900 pt-8 sm:flex-row sm:items-baseline sm:justify-between"
             >
                 <div>
-                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">Explore More Free Tools</p>
-                    <h2 class="mt-3 font-bold text-2xl leading-tight tracking-[-0.01em] text-[#1A1814] transition-colors group-hover:text-[#C4623A]">
+                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">Explore More Free Tools</p>
+                    <h2 class="mt-3 font-bold text-2xl leading-tight tracking-[-0.01em] text-black transition-colors group-hover:text-breeze-800">
                         View all free tools →
                     </h2>
                 </div>
-                <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-[#6E665C]">
+                <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-600">
                     Calculators · Trackers · Planners
                 </span>
             </a>
         </section>
     </div>
 
-    <x-footer class="bg-[#F2EBDD]! border-[#D9CFBC]!" />
+    <x-footer />
 </div>

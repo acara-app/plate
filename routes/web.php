@@ -22,6 +22,7 @@ Route::get('/{locale}/terms-of-service', Web\ShowLegalPageController::class)
     ->name('terms.locale');
 Route::view('/about', 'about')->name('about');
 Route::view('/support', 'support')->name('support');
+Route::view('/self-host', 'self-host')->name('self-host');
 Route::view('/ai-accuracy', 'ai-accuracy')->name('ai-accuracy');
 Route::get('/pricing', Web\ShowPricingController::class)->name('pricing');
 Route::get('/snap-to-track-vs-cal-ai', [Web\CalAiComparisonController::class, 'compare'])->name('snap-to-track-vs-cal-ai');

@@ -9,14 +9,14 @@ $faqs = [
 @section('title', 'Cal AI Alternatives: 6 Photo Calorie Counters Compared (2026) | Acara Plate')
 @section('meta_description', "Compare six Cal AI alternatives on free photo scans, prices and who each app suits. Try Snap to Track in your browser. {$monthlyPricing}")
 
-<x-default-layout>
+<x-default-layout class="marketing market-reading">
     <x-json-ld.web-page
         name="Cal AI alternatives"
         description="Six photo calorie counters compared as alternatives to Cal AI: free options, prices and who each app suits."
         date-modified="2026-12-01"
         :faqs="$faqs"
     />
-    <div class="mx-auto my-16 max-w-7xl px-6 lg:px-8">
+    <div class="market-story mx-auto my-16 max-w-7xl px-6 lg:px-8">
         <div class="prose prose-slate dark:prose-invert mx-auto max-w-4xl">
             <h1>Cal AI alternatives</h1>
 

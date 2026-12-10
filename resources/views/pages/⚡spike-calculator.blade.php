@@ -95,34 +95,34 @@ class extends Component
     @endif
 @endpush
 
-<div class="min-h-screen bg-[#F2EBDD] text-[#1A1814]">
-    <x-tools-header theme="cream" />
+<div class="marketing min-h-screen">
+    <x-tools-header />
 
     <div class="px-4 py-8 md:py-12">
         {{-- Editorial breadcrumbs --}}
-        <nav aria-label="Breadcrumb" class="mx-auto flex max-w-7xl items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#6E665C] lg:px-8">
-            <a href="/" aria-label="Home" class="inline-flex items-center transition hover:text-[#1A1814]">
+        <nav aria-label="Breadcrumb" class="mx-auto flex max-w-7xl items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-600 lg:px-8">
+            <a href="/" aria-label="Home" class="inline-flex items-center transition hover:text-black">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="size-3.5" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
                 </svg>
             </a>
             <span aria-hidden="true">›</span>
-            <a href="{{ route('tools.index') }}" class="transition hover:text-[#1A1814]">Tools</a>
+            <a href="{{ route('tools.index') }}" class="transition hover:text-black">Tools</a>
             <span aria-hidden="true">›</span>
-            <span aria-current="page" class="text-[#1A1814]">Spike Checker</span>
+            <span aria-current="page" class="text-black">Spike Checker</span>
         </nav>
 
         {{-- Hero --}}
-        <header class="mx-auto mt-8 max-w-7xl lg:px-8">
-            <div class="inline-flex items-center gap-2 border border-[#D9CFBC] bg-[#EBE2D0] px-3 py-1.5">
-                <span class="size-1.5 rounded-full bg-[#C4623A] shadow-[0_0_0_3px_rgba(196,98,58,0.18)]" aria-hidden="true"></span>
-                <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#3D3833]">Free AI-powered glucose spike checker</span>
+        <header class="market-hero mx-auto mt-6 max-w-7xl rounded-3xl px-5 py-7 sm:p-10">
+            <div class="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1.5">
+                <span class="size-1.5 rounded-full bg-breeze-800 shadow-[0_0_0_3px_rgba(34,197,94,0.18)]" aria-hidden="true"></span>
+                <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-black">Free AI-powered glucose spike checker</span>
             </div>
 
-            <h1 class="mt-6 max-w-4xl text-balance font-bold text-[clamp(40px,5vw,68px)] leading-[1.02] tracking-[-0.02em] text-[#1A1814]">
+            <h1 class="mt-6 max-w-4xl text-balance font-bold text-[clamp(40px,5vw,68px)] leading-[1.02] tracking-[-0.02em] text-black">
                 Which Foods Spike Your Blood Sugar?
             </h1>
-            <p class="mt-5 max-w-2xl text-base leading-relaxed text-[#3D3833] sm:text-lg">
+            <p class="mt-5 max-w-2xl text-base leading-relaxed text-black sm:text-lg">
                 Type any food—a sandwich, a smoothie, a bowl of pho. We'll estimate the glucose hit in seconds and hand back a swap that's gentler on your blood sugar.
             </p>
         </header>
@@ -130,24 +130,24 @@ class extends Component
         {{-- Form + Result --}}
         <main class="mx-auto mt-10 grid max-w-7xl gap-6 lg:grid-cols-[0.92fr_1.08fr] lg:px-8">
             {{-- Form panel --}}
-            <section class="border border-[#D9CFBC] bg-[#EBE2D0] p-6 sm:p-8">
+            <section class="rounded-2xl border border-slate-200 bg-breeze-50 p-5 sm:p-8">
                 <div class="flex items-center justify-between gap-4 pb-5">
-                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">Spike check</p>
-                    <span class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">
-                        <span class="size-1.5 rounded-full bg-emerald-600" aria-hidden="true"></span>
+                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">Spike check</p>
+                    <span class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">
+                        <span class="size-1.5 rounded-full bg-breeze-800" aria-hidden="true"></span>
                         Live
                     </span>
                 </div>
 
                 <form wire:submit="predict" class="space-y-7">
                     {{-- Food field --}}
-                    <div class="space-y-3 border-t border-[#D9CFBC] pt-6">
+                    <div class="space-y-3 border-t border-slate-200 pt-6">
                         <div class="flex items-baseline justify-between gap-3">
-                            <label for="food" class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">
+                            <label for="food" class="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">
                                 Food or meal
                             </label>
                             @error('food')
-                                <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-[#B5482E]">{{ $message }}</span>
+                                <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-breeze-800">{{ $message }}</span>
                             @enderror
                         </div>
                         <div class="relative">
@@ -156,7 +156,7 @@ class extends Component
                                 type="text"
                                 wire:model.live.debounce.150ms="food"
                                 placeholder="e.g. white rice, chocolate cake, or grilled salmon"
-                                class="h-12 w-full rounded-none border border-[#D9CFBC] bg-[#F2EBDD] px-4 text-base text-[#1A1814] outline-none transition placeholder:text-[#6E665C] focus:border-[#1A1814] focus:ring-2 focus:ring-[#1A1814]/15"
+                                class="h-11 w-full rounded-xl border border-breeze-800 bg-white px-4 text-base text-black outline-none transition placeholder:text-slate-600 focus:border-breeze-900 focus:ring-2 focus:ring-breeze-900/15"
                                 @disabled($loading)
                             >
                         </div>
@@ -164,16 +164,16 @@ class extends Component
 
                     {{-- Examples --}}
                     @if (!$result && !$loading && !$error)
-                        <div class="space-y-3 border-t border-[#D9CFBC] pt-6">
-                            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">Not sure what to check? Pick one:</p>
+                        <div class="space-y-3 border-t border-slate-200 pt-6">
+                            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">Not sure what to check? Pick one:</p>
                             <div class="flex flex-wrap gap-2">
                                 @foreach (['White rice with chicken', 'Overnight oats with berries', 'Chocolate chip cookie', 'Grilled salmon with quinoa'] as $example)
                                     <button
                                         type="button"
                                         wire:click="setExample('{{ $example }}')"
-                                        class="rounded-none border px-3.5 py-2 text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A1814]/30 {{ trim($food) === $example ? 'border-[#1A1814] bg-[#1A1814] text-[#F2EBDD]' : 'border-[#D9CFBC] bg-[#F2EBDD] text-[#3D3833] hover:border-[#1A1814]/40' }}"
+                                        class="market-choice border text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-breeze-900/30 {{ trim($food) === $example ? 'border-breeze-900 bg-breeze-900 text-breeze-50' : 'border-slate-200 bg-white text-black hover:border-breeze-900/40' }}"
                                     >
-                                        {{ $example }}
+                                        <span>{{ $example }}</span>
                                     </button>
                                 @endforeach
                             </div>
@@ -181,7 +181,7 @@ class extends Component
                     @endif
 
                     @if (App::environment(['production', 'testing']))
-                        <div class="border-t border-[#D9CFBC] pt-6">
+                        <div class="border-t border-slate-200 pt-6">
                             <x-turnstile wire:model="turnstileToken" data-theme="auto" />
                         </div>
                     @endif
@@ -190,25 +190,25 @@ class extends Component
                         type="submit"
                         data-umami-event="spike_calculator_submit"
                         data-umami-event-location="main_form"
-                        class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-none bg-[#1A1814] px-6 text-base font-semibold text-[#F2EBDD] transition hover:bg-[#3D3833] focus:outline-none focus:ring-2 focus:ring-[#1A1814] focus:ring-offset-2 focus:ring-offset-[#EBE2D0] disabled:cursor-not-allowed disabled:opacity-50"
+                        class="market-action w-full disabled:cursor-not-allowed disabled:opacity-50"
                         @disabled($loading || trim($food) === '')
                     >
-                        <span wire:loading.remove wire:target="predict" class="inline-flex items-center gap-2">
-                            Check this food
+                        <span wire:loading.remove wire:target="predict" class="inline-flex items-center">
+                            <span class="px-1">Check this food</span>
                             <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                             </svg>
                         </span>
-                        <span wire:loading wire:target="predict" class="inline-flex items-center gap-2">
+                        <span wire:loading wire:target="predict" class="inline-flex items-center">
                             <svg class="size-4 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                             </svg>
-                            Looking that up…
+                            <span class="px-1">Looking that up…</span>
                         </span>
                     </button>
 
-                    <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#6E665C]">
+                    <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-600">
                         Estimates only · Not medical advice
                     </p>
                 </form>
@@ -217,20 +217,20 @@ class extends Component
             {{-- Result panel --}}
             <section aria-live="polite" aria-label="Spike check result" class="flex flex-col">
                 @if ($error)
-                    <div class="border border-[#B5482E]/40 bg-[#B5482E]/5 p-6 sm:p-8">
-                        <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#B5482E]">Hit a snag</p>
-                        <p class="mt-3 text-sm leading-relaxed text-[#3D3833]">{{ $error }}</p>
+                    <div class="border border-breeze-800/40 bg-breeze-800/5 p-6 sm:p-8">
+                        <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-breeze-800">Hit a snag</p>
+                        <p class="mt-3 text-sm leading-relaxed text-black">{{ $error }}</p>
                     </div>
                 @elseif ($loading)
                     <div class="flex flex-col gap-4">
-                        <div class="border border-[#D9CFBC] bg-[#F2EBDD] p-6">
-                            <div class="h-3 w-28 animate-pulse bg-[#D9CFBC]"></div>
-                            <div class="mt-6 h-12 w-3/4 animate-pulse bg-[#D9CFBC]"></div>
-                            <div class="mt-3 h-3 w-full animate-pulse bg-[#EBE2D0]"></div>
-                            <div class="mt-2 h-3 w-2/3 animate-pulse bg-[#EBE2D0]"></div>
+                        <div class="border border-slate-200 bg-breeze-50 p-6">
+                            <div class="h-3 w-28 animate-pulse bg-breeze-300"></div>
+                            <div class="mt-6 h-12 w-3/4 animate-pulse bg-breeze-300"></div>
+                            <div class="mt-3 h-3 w-full animate-pulse bg-breeze-100"></div>
+                            <div class="mt-2 h-3 w-2/3 animate-pulse bg-breeze-100"></div>
                         </div>
-                        <div class="h-28 animate-pulse border border-[#D9CFBC] bg-[#F2EBDD]"></div>
-                        <div class="h-44 animate-pulse border border-[#D9CFBC] bg-[#F2EBDD]"></div>
+                        <div class="h-28 animate-pulse border border-slate-200 bg-breeze-50"></div>
+                        <div class="h-44 animate-pulse border border-slate-200 bg-breeze-50"></div>
                     </div>
                 @elseif ($result)
                     @php
@@ -247,12 +247,12 @@ class extends Component
                         class="flex flex-col gap-4 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-200"
                     >
                         {{-- Headline result --}}
-                        <article class="border border-[#D9CFBC] bg-[#F2EBDD] p-6 sm:p-8">
+                        <article class="border border-slate-200 bg-breeze-50 p-6 sm:p-8">
                             <div class="flex items-baseline justify-between gap-4">
-                                <p class="truncate font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">
+                                <p class="truncate font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">
                                     Reading · &ldquo;{{ $result['food'] }}&rdquo;
                                 </p>
-                                <span class="shrink-0 font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">
+                                <span class="shrink-0 font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">
                                     GL {{ $result['estimatedGlycemicLoad'] }}
                                 </span>
                             </div>
@@ -260,7 +260,7 @@ class extends Component
                                 <span class="font-bold text-[clamp(56px,7vw,96px)] leading-[1] tracking-[-0.03em]" style="color: {{ $riskColor }}">
                                     {{ $riskLevel->label() }}
                                 </span>
-                                <span class="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">
+                                <span class="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">
                                     spike risk
                                 </span>
                             </div>
@@ -268,16 +268,16 @@ class extends Component
                             <div class="mt-7">
                                 <div class="relative h-3" role="img" aria-label="Risk gauge: {{ $riskLevel->label() }}">
                                     <div class="flex h-full overflow-hidden">
-                                        <div class="h-full w-1/3 bg-emerald-600"></div>
+                                        <div class="h-full w-1/3 bg-breeze-800"></div>
                                         <div class="h-full w-1/3 bg-amber-500"></div>
                                         <div class="h-full w-1/3 bg-red-600"></div>
                                     </div>
                                     <div
-                                        class="absolute top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 border-2 border-[#1A1814] bg-[#F2EBDD] transition-[left] duration-700"
+                                        class="absolute top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 border-2 border-breeze-900 bg-breeze-50 transition-[left] duration-700"
                                         style="left: {{ $riskLevel->gaugePercentage() }}%"
                                     ></div>
                                 </div>
-                                <div class="mt-2 flex justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-[#6E665C]">
+                                <div class="mt-2 flex justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-slate-600">
                                     <span>Low</span>
                                     <span>Medium</span>
                                     <span>High</span>
@@ -286,16 +286,16 @@ class extends Component
                         </article>
 
                         {{-- Why --}}
-                        <article class="border border-[#D9CFBC] bg-[#F2EBDD] p-6">
-                            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">Here is why</p>
-                            <p class="mt-3 text-sm leading-relaxed text-[#3D3833]">{{ $result['explanation'] }}</p>
+                        <article class="border border-slate-200 bg-breeze-50 p-6">
+                            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">Here is why</p>
+                            <p class="mt-3 text-sm leading-relaxed text-black">{{ $result['explanation'] }}</p>
                         </article>
 
                         {{-- Smart fix --}}
-                        <article class="border border-[#1A1814] bg-[#1A1814] p-6 text-[#F2EBDD]">
+                        <article class="border border-breeze-900 bg-breeze-900 p-6 text-breeze-50">
                             <div class="flex items-baseline justify-between gap-3">
-                                <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#C4623A]">Try this instead</p>
-                                <span class="shrink-0 border border-[#C4623A] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#C4623A]">
+                                <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-breeze-300">Try this instead</p>
+                                <span class="shrink-0 border border-breeze-700 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-breeze-300">
                                     about {{ $result['spikeReductionPercentage'] }}% lower
                                 </span>
                             </div>
@@ -306,45 +306,45 @@ class extends Component
                             <button
                                 type="button"
                                 x-on:click="document.getElementById('food')?.focus()"
-                                class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-none border border-[#1A1814] bg-[#F2EBDD] px-6 text-sm font-semibold text-[#1A1814] transition hover:bg-[#1A1814] hover:text-[#F2EBDD]"
+                                class="market-action market-action-secondary w-full"
                             >
-                                Run another check
+                                <span>Run another check</span>
                                 <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                                 </svg>
                             </button>
                         @else
-                            <article class="border border-[#D9CFBC] bg-[#EBE2D0] p-6 sm:p-8">
-                                <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">Next move</p>
-                                <h3 class="mt-3 font-bold text-2xl leading-tight tracking-[-0.02em] text-[#1A1814]">
+                            <article class="rounded-2xl border border-slate-200 bg-breeze-50 p-5 sm:p-8">
+                                <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">Next move</p>
+                                <h3 class="mt-3 font-bold text-2xl leading-tight tracking-[-0.02em] text-black">
                                     Turn this spike check into advice Acara remembers.
                                 </h3>
-                                <p class="mt-3 text-sm leading-relaxed text-[#3D3833]">
+                                <p class="mt-3 text-sm leading-relaxed text-black">
                                     Save your goals, food preferences, and low-spike swaps so future meal ideas build on what you have already checked.
                                 </p>
                                 <a
                                     href="{{ route('register') }}"
-                                    class="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-none bg-[#C4623A] px-6 text-base font-semibold text-[#F2EBDD] transition hover:bg-[#A04A28]"
+                                    class="market-action mt-5 w-full"
                                 >
-                                    Get my free meal plan
+                                    <span>Get my free meal plan</span>
                                     <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                                     </svg>
                                 </a>
-                                <p class="mt-3 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-[#6E665C]">
+                                <p class="mt-3 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-slate-600">
                                     Free · No credit card · Takes 30 seconds
                                 </p>
                             </article>
                         @endauth
                     </div>
                 @else
-                    <div class="flex h-full min-h-[420px] items-center justify-center border-2 border-dashed border-[#D9CFBC] p-10 text-center">
+                    <div class="flex h-full min-h-[420px] items-center justify-center border-2 border-dashed border-slate-200 p-10 text-center">
                         <div class="max-w-sm">
-                            <span class="mx-auto block size-2 rounded-full bg-[#C4623A]" aria-hidden="true"></span>
-                            <h2 class="mt-5 font-bold text-2xl leading-tight tracking-[-0.02em] text-[#1A1814]">
+                            <span class="mx-auto block size-2 rounded-full bg-breeze-800" aria-hidden="true"></span>
+                            <h2 class="mt-5 font-bold text-2xl leading-tight tracking-[-0.02em] text-black">
                                 Your reading shows up here.
                             </h2>
-                            <p class="mt-3 text-sm leading-relaxed text-[#3D3833]">
+                            <p class="mt-3 text-sm leading-relaxed text-black">
                                 Drop a food on the left and we'll plot it on the Low–Medium–High scale, then suggest a swap that lands lower.
                             </p>
                         </div>
@@ -355,44 +355,44 @@ class extends Component
 
         {{-- Method --}}
         <section class="mx-auto mt-24 max-w-7xl lg:px-8" aria-labelledby="how-it-works-heading">
-            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">How the checker works</p>
-            <h2 id="how-it-works-heading" class="mt-4 max-w-3xl font-bold text-[clamp(28px,3.4vw,44px)] leading-[1.05] tracking-[-0.02em] text-[#1A1814]">
+            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">How the checker works</p>
+            <h2 id="how-it-works-heading" class="mt-4 max-w-3xl font-bold text-[clamp(28px,3.4vw,44px)] leading-[1.05] tracking-[-0.02em] text-black">
                 Three steps from food to forecast.
             </h2>
-            <p class="mt-5 max-w-3xl text-base leading-relaxed text-[#3D3833]">
+            <p class="mt-5 max-w-3xl text-base leading-relaxed text-black">
                 We pair USDA carb, fiber, and protein data with diabetic safety guidelines to estimate how a food is likely to move blood sugar—then suggest a swap that's easier on it.
             </p>
 
-            <div class="mt-10 grid border-t border-[#D9CFBC] sm:grid-cols-3 sm:divide-x sm:divide-[#D9CFBC]">
-                <article class="border-b border-[#D9CFBC] px-2 pt-8 pb-10 sm:border-b-0 sm:px-7">
-                    <div class="font-bold text-5xl italic leading-none text-[#C4623A]">A</div>
-                    <h3 class="mt-4 font-bold text-xl leading-tight tracking-[-0.01em] text-[#1A1814]">You name the food</h3>
-                    <p class="speakable-how-it-works mt-3 text-sm leading-relaxed text-[#3D3833]">
+            <div class="mt-10 grid border-t border-slate-200 sm:grid-cols-3 sm:divide-x sm:divide-slate-200">
+                <article class="border-b border-slate-200 px-2 pt-8 pb-10 sm:border-b-0 sm:px-7">
+                    <div class="font-bold text-5xl italic leading-none text-breeze-800">A</div>
+                    <h3 class="mt-4 font-bold text-xl leading-tight tracking-[-0.01em] text-black">You name the food</h3>
+                    <p class="speakable-how-it-works mt-3 text-sm leading-relaxed text-black">
                         "Two slices of pizza," "a banana with peanut butter"—plain English works. Our free tool parses portion and ingredients, then weighs carbs, fiber, protein, and fat to predict how quickly your body will digest it. Not sure what's on the plate? Try our <x-snap-link location="spike_calculator_how_it_works">AI food scanner</x-snap-link>.
                     </p>
                 </article>
-                <article class="border-b border-[#D9CFBC] px-2 pt-8 pb-10 sm:border-b-0 sm:px-7">
-                    <div class="font-bold text-5xl italic leading-none text-[#C4623A]">B</div>
-                    <h3 class="mt-4 font-bold text-xl leading-tight tracking-[-0.01em] text-[#1A1814]">We model the spike</h3>
-                    <p class="speakable-how-it-works mt-3 text-sm leading-relaxed text-[#3D3833]">
+                <article class="border-b border-slate-200 px-2 pt-8 pb-10 sm:border-b-0 sm:px-7">
+                    <div class="font-bold text-5xl italic leading-none text-breeze-800">B</div>
+                    <h3 class="mt-4 font-bold text-xl leading-tight tracking-[-0.01em] text-black">We model the spike</h3>
+                    <p class="speakable-how-it-works mt-3 text-sm leading-relaxed text-black">
                         Carbs, fiber, fat, and protein each pull glucose differently. We weight them against USDA nutrition data and diabetic safety guidelines to land on a Low, Medium, or High glycemic risk.
                     </p>
                 </article>
                 <article class="px-2 pt-8 pb-10 sm:px-7">
-                    <div class="font-bold text-5xl italic leading-none text-[#C4623A]">C</div>
-                    <h3 class="mt-4 font-bold text-xl leading-tight tracking-[-0.01em] text-[#1A1814]">You get a smart swap</h3>
-                    <p class="speakable-how-it-works mt-3 text-sm leading-relaxed text-[#3D3833]">
+                    <div class="font-bold text-5xl italic leading-none text-breeze-800">C</div>
+                    <h3 class="mt-4 font-bold text-xl leading-tight tracking-[-0.01em] text-black">You get a smart swap</h3>
+                    <p class="speakable-how-it-works mt-3 text-sm leading-relaxed text-black">
                         A diabetes-friendly alternative—plus an estimate of how much gentler it is on your blood sugar. Useful for Type 2 diabetes meal planning and pre-diabetes management.
                     </p>
                 </article>
             </div>
 
-            <aside class="mt-12 grid gap-8 border-t border-[#D9CFBC] pt-10 sm:grid-cols-[2fr_3fr]">
+            <aside class="mt-12 grid gap-8 border-t border-slate-200 pt-10 sm:grid-cols-[2fr_3fr]">
                 <div>
-                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">Field guide, not a meter</p>
+                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">Field guide, not a meter</p>
                 </div>
-                <p class="text-sm leading-relaxed text-[#3D3833]">
-                    <strong class="font-bold text-[#1A1814]">These are AI estimates.</strong> Real responses vary with portion size, what you ate before, sleep, and stress. Use this to plan—not to replace your CGM or your clinician.
+                <p class="text-sm leading-relaxed text-black">
+                    <strong class="font-bold text-black">These are AI estimates.</strong> Real responses vary with portion size, what you ate before, sleep, and stress. Use this to plan—not to replace your CGM or your clinician.
                 </p>
             </aside>
         </section>
@@ -407,11 +407,11 @@ class extends Component
         <section class="mx-auto mt-24 max-w-7xl lg:px-8" aria-labelledby="faq-heading">
             <div class="grid gap-12 sm:grid-cols-[1fr_2fr]">
                 <div>
-                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">FAQ</p>
-                    <h2 id="faq-heading" class="mt-4 font-bold text-[clamp(28px,3.4vw,44px)] leading-[1.05] tracking-[-0.02em] text-[#1A1814]">
+                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">FAQ</p>
+                    <h2 id="faq-heading" class="mt-4 font-bold text-[clamp(28px,3.4vw,44px)] leading-[1.05] tracking-[-0.02em] text-black">
                         Frequently Asked Questions
                     </h2>
-                    <p class="mt-3 text-sm leading-relaxed text-[#3D3833]">
+                    <p class="mt-3 text-sm leading-relaxed text-black">
                         Quick context for using the checker as a planning aid—not a replacement for your meter or clinician.
                     </p>
                 </div>
@@ -430,23 +430,23 @@ class extends Component
 
                     @foreach ($faqs as $index => $faq)
                         @php $position = $index + 1; @endphp
-                        <div class="border-t {{ $loop->first ? 'border-[#1A1814]' : 'border-[#D9CFBC]' }} {{ $loop->last ? 'border-b border-[#D9CFBC]' : '' }}">
+                        <div class="border-t {{ $loop->first ? 'border-breeze-900' : 'border-slate-200' }} {{ $loop->last ? 'border-b border-slate-200' : '' }}">
                             <button
                                 type="button"
                                 @click="openFaq = openFaq === {{ $position }} ? null : {{ $position }}"
                                 :aria-expanded="openFaq === {{ $position }} ? 'true' : 'false'"
-                                class="flex w-full items-baseline justify-between gap-4 py-5 text-left transition hover:text-[#1A1814]"
+                                class="flex w-full items-baseline justify-between gap-4 py-5 text-left transition hover:text-black"
                             >
                                 <div class="flex items-baseline gap-4">
-                                    <span class="font-mono text-[11px] tracking-[0.14em] text-[#6E665C]" aria-hidden="true">
+                                    <span class="font-mono text-[11px] tracking-[0.14em] text-slate-600" aria-hidden="true">
                                         {{ str_pad((string) $position, 2, '0', STR_PAD_LEFT) }}
                                     </span>
-                                    <span class="font-bold text-lg leading-tight tracking-[-0.01em] text-[#1A1814] sm:text-xl {{ $faq['speakable'] ?? '' }}">
+                                    <span class="font-bold text-lg leading-tight tracking-[-0.01em] text-black sm:text-xl {{ $faq['speakable'] ?? '' }}">
                                         {{ $faq['q'] }}
                                     </span>
                                 </div>
                                 <svg
-                                    class="mt-1 size-5 shrink-0 text-[#C4623A] transition-transform duration-200"
+                                    class="mt-1 size-5 shrink-0 text-breeze-800 transition-transform duration-200"
                                     :class="{ 'rotate-45': openFaq === {{ $position }} }"
                                     fill="none"
                                     viewBox="0 0 24 24"
@@ -462,7 +462,7 @@ class extends Component
                                 x-collapse
                                 class="overflow-hidden"
                             >
-                                <p class="mb-6 max-w-prose pl-10 text-sm leading-relaxed text-[#3D3833] {{ $faq['speakable'] ?? '' }}">
+                                <p class="mb-6 max-w-prose pl-10 text-sm leading-relaxed text-black {{ $faq['speakable'] ?? '' }}">
                                     {{ $faq['a'] }}
                                 </p>
                             </div>
@@ -474,29 +474,29 @@ class extends Component
 
         {{-- Altani CTA --}}
         <section class="mx-auto mt-24 max-w-7xl lg:px-8">
-            <div class="flex flex-col items-center gap-8 border border-[#D9CFBC] bg-[#EBE2D0] p-8 text-center sm:flex-row sm:items-center sm:gap-10 sm:p-12 sm:text-left">
+            <div class="flex flex-col items-center gap-8 border border-slate-200 bg-breeze-100 p-8 text-center sm:flex-row sm:items-center sm:gap-10 sm:p-12 sm:text-left">
                 <div class="shrink-0">
                     <img
                         src="https://pub-plate-assets.acara.app/images/altani_with_hand_on_chin_considering_expression_thought-1024.webp"
                         alt="Altani, your personal AI health coach"
                         loading="lazy"
-                        class="h-28 w-28 border border-[#D9CFBC] object-cover sm:h-32 sm:w-32"
+                        class="h-28 w-28 border border-slate-200 object-cover sm:h-32 sm:w-32"
                     >
                 </div>
                 <div class="flex-1">
-                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">Meet Altani</p>
-                    <h3 class="mt-3 font-bold text-2xl leading-tight tracking-[-0.02em] text-[#1A1814] sm:text-3xl">
+                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">Meet Altani</p>
+                    <h3 class="mt-3 font-bold text-2xl leading-tight tracking-[-0.02em] text-black sm:text-3xl">
                         Spike checks are just the start.
                     </h3>
-                    <p class="mt-3 max-w-xl text-sm leading-relaxed text-[#3D3833] sm:text-base">
+                    <p class="mt-3 max-w-xl text-sm leading-relaxed text-black sm:text-base">
                         Acara can remember your low-spike swaps, food preferences, and goals so each check becomes part of your bigger nutrition plan.
                     </p>
                     <div class="mt-6">
                         <a
                             href="/register"
-                            class="inline-flex items-center gap-2 rounded-none border border-[#1A1814] px-6 py-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[#1A1814] transition hover:bg-[#1A1814] hover:text-[#F2EBDD]"
+                            class="market-action"
                         >
-                            Ask Acara What To Eat Next →
+                            <span>Ask Acara What To Eat Next →</span>
                         </a>
                     </div>
                 </div>
@@ -507,20 +507,20 @@ class extends Component
         <section class="mx-auto mt-16 max-w-7xl lg:px-8">
             <a
                 href="{{ route('tools.index') }}"
-                class="group flex flex-col gap-4 border-t border-[#1A1814] pt-8 sm:flex-row sm:items-baseline sm:justify-between"
+                class="group flex flex-col gap-4 border-t border-breeze-900 pt-8 sm:flex-row sm:items-baseline sm:justify-between"
             >
                 <div>
-                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E665C]">More free tools</p>
-                    <h2 class="mt-3 font-bold text-2xl leading-tight tracking-[-0.01em] text-[#1A1814] transition-colors group-hover:text-[#C4623A]">
+                    <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">More free tools</p>
+                    <h2 class="mt-3 font-bold text-2xl leading-tight tracking-[-0.01em] text-black transition-colors group-hover:text-breeze-800">
                         Explore the full toolkit →
                     </h2>
                 </div>
-                <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-[#6E665C]">
+                <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-600">
                     Calculators · Trackers · Planners
                 </span>
             </a>
         </section>
     </div>
 
-    <x-footer class="bg-[#F2EBDD]! border-[#D9CFBC]!" />
+    <x-footer />
 </div>

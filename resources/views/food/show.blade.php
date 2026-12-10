@@ -130,24 +130,23 @@
 </script>
 @endsection
 
-<x-default-layout>
-    <header class="sticky top-0 z-50 w-full py-4 px-4 sm:px-6 lg:px-8 flex justify-between items-center bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-100 dark:border-slate-800">
-        <a href="/" class="flex items-center gap-2 text-xl font-bold text-slate-900 dark:text-white">
+<x-default-layout class="marketing market-reading">
+    <header class="market-nav sticky top-0 z-50 flex items-center justify-between px-3 py-2 backdrop-blur-md sm:px-6 sm:py-3 lg:px-8">
+        <a href="/" class="flex items-center gap-2 text-base font-bold sm:text-xl text-slate-900 dark:text-white">
             <span class="text-2xl" role="img" aria-label="strawberry">🍓</span>
             <span>Acara Plate</span>
         </a>
-        <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2 sm:gap-4">
             <a href="{{ route('login') }}" class="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Log in</a>
             <a
                 href="{{ route('register') }}"
-                class="rounded-full bg-slate-900 dark:bg-white px-5 py-2 text-sm font-semibold text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 transition-all"
-            >
-                Get Started
+                class="market-action">
+                <span>Get Started</span>
             </a>
         </div>
     </header>
 
-    <div class="mx-auto my-16 max-w-4xl px-6 lg:px-8">
+    <div class="market-story mx-auto my-16 max-w-4xl px-6 lg:px-8">
         <nav aria-label="Breadcrumb" class="mb-8">
             <ol class="flex items-center space-x-2 text-sm text-slate-500 dark:text-slate-400">
                 {{-- Home Icon - Always visible --}}
@@ -241,7 +240,7 @@
                 @if($glycemicLoad)
                 @php
                     $glBadgeColors = [
-                        'low' => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800',
+                        'low' => 'bg-breeze-100 text-breeze-800 dark:bg-breeze-900 dark:text-breeze-200 border-breeze-200 dark:border-breeze-800',
                         'medium' => 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200 border-amber-200 dark:border-amber-800',
                         'high' => 'bg-rose-100 text-rose-800 dark:bg-rose-900 dark:text-rose-200 border-rose-200 dark:border-rose-800',
                     ];
@@ -319,11 +318,11 @@
 
             {{-- Diabetic Insight --}}
             <div class="prose prose-slate dark:prose-invert max-w-none mb-10 speakable-intro">
-                <div class="bg-blue-50 dark:bg-blue-950 border-l-4 border-blue-500 p-6 rounded-r-lg">
-                    <p class="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-2">
+                <div class="bg-breeze-50 dark:bg-breeze-900 border-l-4 border-breeze-500 p-6 rounded-r-lg">
+                    <p class="text-lg font-semibold text-breeze-900 dark:text-breeze-100 mb-2">
                         💡 Diabetic Safety Assessment
                     </p>
-                    <p class="text-blue-800 dark:text-blue-200 mb-0">
+                    <p class="text-breeze-800 dark:text-breeze-200 mb-0">
                         {{ $diabeticInsight }}
                     </p>
                 </div>
@@ -434,12 +433,12 @@
                     href="{{ route('spike-calculator') }}"
                     data-umami-event="food_spike_cta_click"
                     data-umami-event-location="food_show"
-                    class="inline-flex items-center px-8 py-4 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-semibold text-lg shadow-lg hover:shadow-xl"
+                    class="market-action"
                 >
                     <svg class="size-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                     </svg>
-                    Calculate My Spike →
+                    <span>Calculate My Spike →</span>
                 </a>
             </div>
 

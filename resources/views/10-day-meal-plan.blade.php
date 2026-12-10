@@ -2,7 +2,7 @@
 @section('meta_description', 'Get a complete 10-day meal plan with breakfast, lunch, dinner, and snacks. Designed for
     Type 2 diabetes and prediabetes management. Start eating better today!')
 
-    <x-default-layout>
+    <x-default-layout class="marketing">
     <x-tools-header />
 
     @section('head')
@@ -80,7 +80,7 @@
 
     <div class="mx-auto my-8 max-w-4xl px-4 sm:px-6 lg:px-8">
         {{-- Hero Section --}}
-        <header class="text-center mb-8 speakable-intro">
+        <header class="market-hero rounded-3xl px-5 py-7 sm:p-12 text-center mb-8 speakable-intro">
             <h1 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
                 10-Day Meal Plan
             </h1>
@@ -93,15 +93,15 @@
             </p>
             <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <a href="{{ route('register') }}"
-                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 py-3 text-base font-semibold text-white shadow-lg transition-all duration-300 hover:bg-slate-800 hover:shadow-xl">
-                    Get Personalized Meal Plans
+                    class="market-action">
+                    <span>Get Personalized Meal Plans</span>
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M13 7l5 5m0 0l-5 5m5-5H6" />
                     </svg>
                 </a>
                 <a href="{{ route('spike-calculator') }}"
-                    class="inline-flex items-center gap-2 text-sm font-medium text-emerald-600 hover:text-emerald-700 transition-colors">
+                    class="inline-flex items-center gap-2 text-sm font-medium text-breeze-800 hover:text-breeze-900 transition-colors">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -116,9 +116,9 @@
             <div class="flex overflow-x-auto gap-2 pb-2 scrollbar-thin" id="day-tabs">
                 @for ($day = 1; $day <= 10; $day++)
                     <button onclick="showDay({{ $day }})" id="tab-{{ $day }}"
-                        class="day-tab shrink-0 px-4 py-2.5 rounded-full text-sm font-medium transition-all duration-200 {{ $day === 1 ? 'bg-emerald-600 text-white shadow-md hover:bg-emerald-500' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50' }}"
+                        class="market-choice day-tab shrink-0 px-4 py-2.5 rounded-full text-sm font-medium transition-all duration-200 {{ $day === 1 ? 'bg-breeze-800 text-white shadow-md hover:bg-breeze-900' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50' }}"
                         aria-selected="{{ $day === 1 ? 'true' : 'false' }}" role="tab">
-                        Day {{ $day }}
+                        <span>Day {{ $day }}</span>
                     </button>
                 @endfor
             </div>
@@ -274,19 +274,19 @@
                         @foreach ($mealTypes as $mealKey => $mealInfo)
                             @php
                                 $colorClasses = [
-                                    'emerald' => 'border-l-emerald-500 bg-emerald-50/50',
+                                    'emerald' => 'border-l-emerald-500 bg-breeze-50/50',
                                     'amber' => 'border-l-amber-500 bg-amber-50/50',
-                                    'teal' => 'border-l-teal-500 bg-teal-50/50',
-                                    'orange' => 'border-l-orange-500 bg-orange-50/50',
-                                    'purple' => 'border-l-purple-500 bg-purple-50/50',
+                                    'teal' => 'border-l-teal-500 bg-breeze-50/50',
+                                    'orange' => 'border-l-orange-500 bg-breeze-50/50',
+                                    'purple' => 'border-l-purple-500 bg-breeze-50/50',
                                     'slate' => 'border-l-slate-400 bg-slate-50/50',
                                 ];
                                 $textColors = [
-                                    'emerald' => 'text-emerald-700',
+                                    'emerald' => 'text-breeze-800',
                                     'amber' => 'text-amber-700',
-                                    'teal' => 'text-teal-700',
-                                    'orange' => 'text-orange-700',
-                                    'purple' => 'text-purple-700',
+                                    'teal' => 'text-breeze-800',
+                                    'orange' => 'text-breeze-800',
+                                    'purple' => 'text-breeze-800',
                                     'slate' => 'text-slate-700',
                                 ];
                             @endphp
@@ -317,16 +317,16 @@
                     {{-- Mid-page CTA (show after Day 5) --}}
                     @if ($day === 5)
                         <div
-                            class="mt-6 rounded-2xl bg-linear-to-r from-orange-500 to-amber-500 p-6 text-white shadow-lg">
+                            class="mt-6 rounded-2xl bg-linear-to-r from-breeze-500 to-amber-500 p-6 text-white shadow-lg">
                             <div class="flex flex-col sm:flex-row items-center gap-4">
                                 <div class="flex-1 text-center sm:text-left">
                                     <h3 class="text-lg font-bold">Wondering if a food will spike your blood sugar?</h3>
-                                    <p class="mt-1 text-orange-100 text-sm">Check any food instantly with our free Spike
+                                    <p class="mt-1 text-breeze-100 text-sm">Check any food instantly with our free Spike
                                         Calculator.</p>
                                 </div>
                                 <a href="{{ route('spike-calculator') }}"
-                                    class="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-orange-600 shadow-md transition-all hover:bg-orange-50">
-                                    Try Spike Calculator
+                                    class="market-action market-action-secondary">
+                                    <span>Try Spike Calculator</span>
                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -340,10 +340,10 @@
         </div>
 
         {{-- Snap to Track Promo --}}
-        <section class="mt-10 rounded-2xl bg-slate-900 p-6 text-white shadow-xl">
+        <section class="mt-10 rounded-2xl bg-breeze-900 p-6 text-white shadow-xl">
             <div class="flex flex-col sm:flex-row items-center gap-6">
-                <div class="shrink-0 flex items-center justify-center h-16 w-16 rounded-full bg-blue-500/20">
-                    <svg class="h-8 w-8 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div class="shrink-0 flex items-center justify-center h-16 w-16 rounded-full bg-breeze-800/20">
+                    <svg class="h-8 w-8 text-breeze-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -352,13 +352,13 @@
                 </div>
                 <div class="flex-1 text-center sm:text-left">
                     <h2 class="text-xl font-bold">Swapped a meal?</h2>
-                    <p class="mt-1 text-slate-400">Check it with our <x-snap-link location="ten_day_meal_plan_promo" class="text-white">photo calorie counter</x-snap-link>: snap the plate and see the calories, carbs, protein, and fat, no typing required.</p>
+                    <p class="mt-1 text-breeze-50">Check it with our <x-snap-link location="ten_day_meal_plan_promo" class="text-white">photo calorie counter</x-snap-link>: snap the plate and see the calories, carbs, protein, and fat, no typing required.</p>
                 </div>
                 <a href="{{ route('snap-to-track') }}"
                     data-umami-event="snap_to_track_cta_click"
                     data-umami-event-location="ten_day_meal_plan_promo"
-                    class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-lg transition-all hover:bg-blue-500">
-                    Try Snap to Track
+                    class="market-action market-action-inverse">
+                    <span>Try Snap to Track</span>
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -374,7 +374,7 @@
                     <h3 class="font-semibold text-slate-900">Need to track your glucose readings?</h3>
                     <p class="mt-1 text-sm text-slate-600">Download our free printable <a
                             href="{{ route('diabetes-log-book') }}"
-                            class="text-emerald-600 font-medium hover:underline">Diabetes Log Book</a> to monitor your
+                            class="text-breeze-800 font-medium hover:underline">Diabetes Log Book</a> to monitor your
                         blood sugar levels daily.</p>
                 </div>
             </div>
@@ -382,15 +382,15 @@
 
         {{-- Bottom CTA --}}
         <section class="mt-10 text-center">
-            <div class="rounded-2xl bg-linear-to-br from-emerald-50 to-teal-50 border border-emerald-200 p-8">
+            <div class="rounded-2xl bg-linear-to-br from-breeze-50 to-breeze-50 border border-breeze-200 p-8">
                 <h2 class="text-2xl font-bold text-slate-900">Ready for Personalized Meal Plans?</h2>
                 <p class="mt-2 text-slate-600 max-w-xl mx-auto">
                     Get AI-powered meal plans tailored to your glucose levels, dietary preferences, and health goals.
                 </p>
                 <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-4">
                     <a href="{{ route('register') }}"
-                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-8 py-4 text-base font-bold text-white shadow-lg transition-all hover:bg-emerald-500 hover:shadow-xl">
-                        Start Your Free Plan
+                        class="market-action">
+                        <span>Start Your Free Plan</span>
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -406,59 +406,59 @@
             <h3 class="text-sm font-semibold text-slate-900 uppercase tracking-wide mb-4">Free Diabetes Tools & Resources</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <a href="{{ route('meal-planner') }}"
-                    class="group flex items-center gap-3 rounded-lg border border-slate-200 p-4 transition-all hover:border-emerald-300 hover:bg-emerald-50">
+                    class="group flex items-center gap-3 rounded-lg border border-slate-200 p-4 transition-all hover:border-breeze-300 hover:bg-breeze-50">
                     <span
-                        class="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 group-hover:bg-emerald-200">
+                        class="flex h-10 w-10 items-center justify-center rounded-full bg-breeze-100 text-breeze-800 group-hover:bg-breeze-200">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
                         </svg>
                     </span>
                     <div>
-                        <span class="font-medium text-slate-900 group-hover:text-emerald-700">AI Meal Planner</span>
+                        <span class="font-medium text-slate-900 group-hover:text-breeze-800">AI Meal Planner</span>
                         <p class="text-xs text-slate-500">Custom 7-day plans</p>
                     </div>
                 </a>
                 <a href="{{ route('spike-calculator') }}"
-                    class="group flex items-center gap-3 rounded-lg border border-slate-200 p-4 transition-all hover:border-orange-300 hover:bg-orange-50">
+                    class="group flex items-center gap-3 rounded-lg border border-slate-200 p-4 transition-all hover:border-breeze-300 hover:bg-breeze-50">
                     <span
-                        class="flex h-10 w-10 items-center justify-center rounded-full bg-orange-100 text-orange-600 group-hover:bg-orange-200">
+                        class="flex h-10 w-10 items-center justify-center rounded-full bg-breeze-100 text-breeze-800 group-hover:bg-breeze-200">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
                     </span>
                     <div>
-                        <span class="font-medium text-slate-900 group-hover:text-orange-700">Spike Calculator</span>
+                        <span class="font-medium text-slate-900 group-hover:text-breeze-800">Spike Calculator</span>
                         <p class="text-xs text-slate-500">Check glucose impact</p>
                     </div>
                 </a>
                 <a href="{{ route('snap-to-track') }}"
                     data-umami-event="snap_to_track_cta_click"
                     data-umami-event-location="ten_day_meal_plan_tools"
-                    class="group flex items-center gap-3 rounded-lg border border-slate-200 p-4 transition-all hover:border-blue-300 hover:bg-blue-50">
+                    class="group flex items-center gap-3 rounded-lg border border-slate-200 p-4 transition-all hover:border-breeze-300 hover:bg-breeze-50">
                     <span
-                        class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-600 group-hover:bg-blue-200">
+                        class="flex h-10 w-10 items-center justify-center rounded-full bg-breeze-100 text-breeze-800 group-hover:bg-breeze-200">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                         </svg>
                     </span>
                     <div>
-                        <span class="font-medium text-slate-900 group-hover:text-blue-700">Snap to Track</span>
+                        <span class="font-medium text-slate-900 group-hover:text-breeze-800">Snap to Track</span>
                         <p class="text-xs text-slate-500">Photo food logging</p>
                     </div>
                 </a>
                 <a href="{{ route('diabetes-log-book') }}"
-                    class="group flex items-center gap-3 rounded-lg border border-slate-200 p-4 transition-all hover:border-emerald-300 hover:bg-emerald-50">
+                    class="group flex items-center gap-3 rounded-lg border border-slate-200 p-4 transition-all hover:border-breeze-300 hover:bg-breeze-50">
                     <span
-                        class="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 group-hover:bg-emerald-200">
+                        class="flex h-10 w-10 items-center justify-center rounded-full bg-breeze-100 text-breeze-800 group-hover:bg-breeze-200">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
                     </span>
                     <div>
-                        <span class="font-medium text-slate-900 group-hover:text-emerald-700">Diabetes Log Book</span>
+                        <span class="font-medium text-slate-900 group-hover:text-breeze-800">Diabetes Log Book</span>
                         <p class="text-xs text-slate-500">Track glucose levels</p>
                     </div>
                 </a>
@@ -466,7 +466,7 @@
         </nav>
 
         {{-- MNT Educational Section --}}
-        <section class="mt-10 rounded-xl border border-emerald-200 bg-emerald-50/30 p-6">
+        <section class="mt-10 rounded-xl border border-breeze-200 bg-breeze-50/30 p-6">
             <h2 class="text-xl font-bold text-slate-900 mb-3">About Medical Nutrition Therapy (MNT) for Diabetes</h2>
             <div class="prose prose-slate max-w-none text-sm text-slate-700 space-y-3">
                 <p>
@@ -500,14 +500,14 @@
             document.getElementById('day-' + day).classList.remove('hidden');
 
             document.querySelectorAll('.day-tab').forEach(tab => {
-                tab.classList.remove('bg-emerald-600', 'text-white', 'shadow-md', 'hover:bg-emerald-500');
+                tab.classList.remove('bg-breeze-800', 'text-white', 'shadow-md', 'hover:bg-breeze-900');
                 tab.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200', 'hover:bg-slate-50');
                 tab.setAttribute('aria-selected', 'false');
             });
 
             const activeTab = document.getElementById('tab-' + day);
             activeTab.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200', 'hover:bg-slate-50');
-            activeTab.classList.add('bg-emerald-600', 'text-white', 'shadow-md', 'hover:bg-emerald-500');
+            activeTab.classList.add('bg-breeze-800', 'text-white', 'shadow-md', 'hover:bg-breeze-900');
             activeTab.setAttribute('aria-selected', 'true');
 
             activeTab.scrollIntoView({
