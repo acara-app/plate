@@ -1,6 +1,6 @@
-![Acara Plate - Health AI Agent Platform](public/banner-acara-plate.webp)
+![Acara Plate - Self-hosted meal, calorie and health tracker](public/banner-acara-plate.webp)
 
-# Acara Plate: Open-Source Health AI Agent Platform
+# Acara Plate: Self-Hosted Meal, Calorie and Health Tracker
 
 [![License: O'Saasy](https://img.shields.io/badge/License-O'Saasy-blue.svg)](LICENSE)
 [![Tests](https://github.com/acara-app/plate/actions/workflows/tests.yml/badge.svg)](https://github.com/acara-app/plate/actions/workflows/tests.yml)
@@ -8,7 +8,15 @@
 
 **[Try Acara Plate](https://plate.acara.app/)** | **[Read What Acara Is](https://plate.acara.app/post/what-is-acara)** | **[Get Acara Health Sync on the App Store](https://apps.apple.com/us/app/acara-health-sync/id6761504525)**
 
-Acara Plate is a self-hostable health AI agent platform for asking health questions, connecting personal health data, tracking daily signals, and turning that context into practical guidance. Nutrition, diabetes support, meal planning, coaching, scanning, the Telegram chat interface, and Apple Health sync are features inside the broader Acara health AI system.
+Acara Plate is a meal, calorie and health tracker you run on your own computer or server. Log meals with their calories and macros, plus water, sleep, exercise, glucose, medications and vitals, and keep that data where you choose.
+
+- **Logbook**, your daily diary, works without an AI key.
+- **Snap to Track** photo meal analysis and chat with **Acara**, the AI health coach, use an API key from an AI provider you connect yourself.
+- **License:** source-available under the [O'Saasy License](LICENSE). You can read, change and self-host the code, but you can't offer it to others as a competing hosted service.
+
+Plate also includes meal planning, a Telegram chat interface and Apple Health sync through the companion iOS app.
+
+New to self-hosting? The [self-hosting guide](https://plate.acara.app/self-host) walks you through a local install with an AI coding agent, step by step.
 
 > [!IMPORTANT]
 > Acara Plate is informational and educational software, not a medical device. It does not diagnose, treat, or replace a physician, registered dietitian, diabetes educator, or emergency care. Verify AI-generated nutrition guidance before using it for health decisions.
@@ -43,7 +51,7 @@ Inside Plate, the AI agent acts as a health assistant that can:
 
 | Project               | Purpose                                                                                                                               |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| **Acara Plate**       | The open-source, self-hostable Laravel web app, PWA, health AI agent, health data platform, and API backend.                          |
+| **Acara Plate**       | The source-available, self-hostable Laravel web app, PWA, health AI agent, health data platform, and API backend.                     |
 | **Acara Health Sync** | Native iOS companion app that reads Apple Health with permission and sends encrypted health data directly to a user's Plate instance. |
 | **Acara Core**        | Premium Acara Cloud and private modules, including long-running semantic memory for preferences, goals, relationships, and context. It is not required for community Plate installs. |
 
@@ -52,6 +60,7 @@ Inside Plate, the AI agent acts as a health assistant that can:
 Use these if you want to understand the public product before reading code:
 
 - [Acara Plate home](https://plate.acara.app/)
+- [Self-hosting guide](https://plate.acara.app/self-host)
 - [What Is Acara Health AI?](https://plate.acara.app/post/what-is-acara)
 - [AI Nutritionist](https://plate.acara.app/ai-nutritionist)
 - [AI Health Coach](https://plate.acara.app/ai-health-coach)
@@ -73,13 +82,13 @@ Core stack:
 - Laravel Sanctum, Fortify, Cashier, Socialite, Wayfinder, and Livewire
 - Inertia React 19
 - Tailwind CSS 4
-- PostgreSQL for app data, cache, queues, and sessions
-- Laravel Reverb for WebSocket broadcasting (Redis is used only where required, such as resumable AI streaming)
+- SQLite for local installs and PostgreSQL with pgvector for hosted deployments; the database also stores cache and sessions
+- Redis for the default job queue and resumable AI streaming, with Laravel Reverb for WebSocket broadcasting
 - Pest, PHPStan, Pint, Rector, TypeScript, Prettier, and oxlint for quality checks
 
 ## Architecture
 
-The architecture is shaped by three constraints: agent responses take tens of seconds of model and tool calls, clients expect token-level streaming while they wait, and a privacy-first health product has to stay simple enough for one person to self-host. Plate answers them with a deliberate monolith built around a single hard boundary — synchronous request handling versus asynchronous agent execution. The web tier does the minimum on-request (authenticate, persist, enqueue) and stays stateless; queue workers absorb all AI-provider latency and stream results back over WebSockets; PostgreSQL holds every fact the system depends on, keeping health data transactionally consistent. Every infrastructure role — queue, cache, WebSockets, object storage — is a Laravel driver binding, which is why the same codebase runs unchanged from a laptop to a managed platform.
+The architecture is shaped by three constraints: agent responses take tens of seconds of model and tool calls, clients expect token-level streaming while they wait, and a privacy-first health product has to stay simple enough for one person to self-host. Plate answers them with a deliberate monolith built around a single hard boundary — synchronous request handling versus asynchronous agent execution. The web tier does the minimum on-request (authenticate, persist, enqueue) and stays stateless; queue workers absorb all AI-provider latency and stream results back over WebSockets; the database (SQLite locally, PostgreSQL when hosted) holds every fact the system depends on, keeping health data transactionally consistent. Every infrastructure role — queue, cache, WebSockets, object storage — is a Laravel driver binding, which is why the same codebase runs unchanged from a laptop to a managed platform.
 
 ```mermaid
 flowchart LR
@@ -136,11 +145,11 @@ How a chat message moves through the system:
 1. The client sends the message over HTTPS to the web tier, which authenticates the request, persists the conversation, and enqueues an AI job so long-running agent work never blocks a web request.
 2. A queue worker runs the agent loop — health context assembly, tool calls, model requests — and broadcasts tokens, reasoning, and tool events over WebSockets as they stream.
 3. The browser renders the stream live, and the cache keeps resumable stream state so a dropped connection replays instead of losing the response. Telegram users reach the same agent through bot API replies.
-4. PostgreSQL remains the single source of truth for conversations and health entries, while object storage holds uploaded food photos and benchmark datasets.
+4. The database remains the single source of truth for conversations and health entries, while object storage holds uploaded food photos and benchmark datasets.
 
 Design principles:
 
-- The web tier is stateless, so replicas scale horizontally (or to zero) without session affinity; all state lives in PostgreSQL, the cache, and object storage.
+- The web tier is stateless, so replicas scale horizontally (or to zero) without session affinity; all state lives in the database, the cache, and object storage.
 - AI work is async-first: every model call runs on the queue, which isolates provider latency and lets workers scale independently of web traffic.
 - Realtime is push-based over WebSockets rather than polling, with an event-replay fallback when a socket cannot connect.
 - Infrastructure roles are swappable bindings: the queue backend, cache, WebSocket server, and object store are configured through Laravel drivers, so deployments differ by configuration, not code.
@@ -160,7 +169,8 @@ Configure only the services you plan to use:
 ```env
 APP_URL=http://localhost
 
-# Choose the AI providers you want to enable.
+# Optional: Logbook works without an AI key.
+# Add a provider key to use Acara chat and Snap to Track photo analysis.
 OPENAI_API_KEY=
 ANTHROPIC_API_KEY=
 GEMINI_API_KEY=
@@ -173,7 +183,7 @@ TELEGRAM_WEBHOOK_DOMAIN="${APP_URL}"
 HEALTH_SYNC_APP_STORE_URL=https://apps.apple.com/us/app/acara-health-sync/id6761504525
 ```
 
-Start Redis with Docker for the real-time AI streaming features (no Herd Pro needed). PostgreSQL/pgvector run independently, so they are not in `docker-compose.yml`:
+Start Redis (job queue and AI streaming) and RustFS (S3-compatible photo storage) with Docker (no Herd Pro needed). The local database is SQLite, so you don't need a database server. For hosting, run PostgreSQL with pgvector separately; it is not in `docker-compose.yml`:
 
 ```bash
 docker compose up -d
@@ -204,10 +214,10 @@ composer lint
 
 The public repository should stay community-safe:
 
-- Do not require `acara-app/plate-core` for `main`.
+- Do not require `acara-app/acara-core` for `main`.
 - Do not import private package namespaces in public app code.
 - Keep public extension contracts and null implementations in this repository so the app can boot without premium modules.
-- Use the private Plate Core package only in Acara private or Cloud deployments.
+- Use the private Acara Core package only in Acara private or Cloud deployments.
 
 If you are working on the public app, install from `main` and treat premium behavior as optional integration surface, not a required dependency.
 
@@ -266,7 +276,7 @@ Good first areas to inspect:
 
 ## License
 
-Acara Plate is released under the [O'Saasy License](LICENSE). It supports source review, modification, and self-hosting, with restrictions on offering the software as a competing hosted SaaS product.
+Acara Plate is source-available under the [O'Saasy License](LICENSE). You can read, modify, and self-host the code, but you can't offer it to third parties as a competing hosted or SaaS product.
 
 ## Medical Disclaimer
 

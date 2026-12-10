@@ -54,8 +54,8 @@
 </script>
 @endsection
 
-<x-default-layout>
-    <div class="mx-auto my-16 max-w-7xl px-6 lg:px-8">
+<x-default-layout class="marketing market-reading">
+    <div class="market-story mx-auto my-16 max-w-7xl px-6 lg:px-8">
         <a
             href="{{ url()->previous() === request()->url() ? '/' : url()->previous() }}"
             class="-mt-10 mb-12 flex items-center text-slate-600 dark:text-slate-400 hover:underline z-50 relative"
@@ -74,11 +74,11 @@
             {{-- Two-way comparison: native iOS vs PWA --}}
             <div class="mx-auto mt-10 grid max-w-4xl gap-6 not-prose md:grid-cols-2">
                 {{-- Native iOS app --}}
-                <div class="relative overflow-hidden rounded-2xl border border-emerald-200 bg-linear-to-br from-emerald-50 via-white to-white p-6 shadow-sm dark:border-emerald-900/50 dark:from-emerald-950/30 dark:via-slate-950 dark:to-slate-950">
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
+                <div class="relative overflow-hidden rounded-2xl border border-breeze-200 bg-linear-to-br from-breeze-50 via-white to-white p-6 shadow-sm dark:border-breeze-900/50 dark:from-breeze-900/30 dark:via-slate-950 dark:to-slate-950">
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-breeze-100 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-breeze-800 dark:bg-breeze-900/40 dark:text-breeze-300">
                         <span class="relative flex h-1.5 w-1.5" aria-hidden="true">
-                            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                            <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-breeze-400 opacity-75"></span>
+                            <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-breeze-800"></span>
                         </span>
                         Native iOS — Now available
                     </span>
@@ -88,19 +88,19 @@
                     </p>
                     <ul class="mt-4 space-y-1.5 text-sm text-slate-700 dark:text-slate-300">
                         <li class="flex items-start gap-2">
-                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-breeze-800 dark:text-breeze-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                             </svg>
                             Automatic Apple Health sync
                         </li>
                         <li class="flex items-start gap-2">
-                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-breeze-800 dark:text-breeze-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                             </svg>
                             End-to-end AES-256-GCM encryption
                         </li>
                         <li class="flex items-start gap-2">
-                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-breeze-800 dark:text-breeze-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                             </svg>
                             Free &amp; open source
@@ -113,7 +113,7 @@
                 </div>
 
                 {{-- Progressive Web App --}}
-                <div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+                <div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-breeze-900">
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                         Any device — Browser install
                     </span>
@@ -142,8 +142,8 @@
                         </li>
                     </ul>
                     <div class="mt-5">
-                        <a href="#pwa-instructions" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-all hover:-translate-y-0.5 hover:bg-slate-50 hover:shadow dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
-                            See install steps
+                        <a href="#pwa-instructions" class="market-action market-action-secondary">
+                            <span>See install steps</span>
                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
                             </svg>

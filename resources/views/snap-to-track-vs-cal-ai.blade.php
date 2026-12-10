@@ -11,14 +11,14 @@ $faqs = [
 @section('title', 'Snap to Track vs Cal AI: Price, Free Scans and Features | Acara Plate')
 @section('meta_description', "Compare Snap to Track and Cal AI on meal photo scans, prices and platforms. With Snap to Track, you can try a scan without signing up. {$monthlyPricing}")
 
-<x-default-layout>
+<x-default-layout class="marketing market-reading">
     <x-json-ld.web-page
         name="Snap to Track vs Cal AI"
         description="A side-by-side comparison of Snap to Track and Cal AI: price, free scans, platforms, logging methods and who each app suits."
         date-modified="2026-12-01"
         :faqs="$faqs"
     />
-    <div class="mx-auto my-16 max-w-7xl px-6 lg:px-8">
+    <div class="market-story mx-auto my-16 max-w-7xl px-6 lg:px-8">
         <div class="prose prose-slate dark:prose-invert mx-auto max-w-4xl">
             <h1>Snap to Track vs Cal AI</h1>
 

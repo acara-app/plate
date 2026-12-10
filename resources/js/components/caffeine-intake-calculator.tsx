@@ -54,12 +54,12 @@ export default function CaffeineIntakeCalculator({
             aria-labelledby="caffeine-intake"
             className="mx-auto mt-8 max-w-7xl lg:px-8"
         >
-            <div className="grid gap-8 border border-[#D9CFBC] bg-[#EBE2D0] p-6 md:grid-cols-2 md:p-8">
+            <div className="grid gap-7 rounded-2xl border border-slate-200 bg-breeze-50 p-5 md:grid-cols-2 md:p-8">
                 <div>
                     <h2 id="caffeine-intake" className="text-2xl font-bold">
                         {t('intake_title')}
                     </h2>
-                    <p className="mt-2 text-sm leading-relaxed text-[#3D3833]">
+                    <p className="mt-2 text-sm leading-relaxed text-black">
                         {t('intake_intro')}
                     </p>
                     <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -97,11 +97,11 @@ export default function CaffeineIntakeCalculator({
                                                 [field]: event.target.value,
                                             })
                                         }
-                                        className="mt-1 w-full border border-[#6E665C] bg-[#F2EBDD] px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A1814] aria-invalid:border-[#8E2E19]"
+                                        className="mt-1 h-11 w-full rounded-xl border border-breeze-800 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-breeze-900 aria-invalid:border-[#8E2E19]"
                                     />
                                     <p
                                         id={hintId}
-                                        className="mt-1 text-sm text-[#3D3833]"
+                                        className="mt-1 text-sm text-black"
                                     >
                                         {t(hints[field])}
                                     </p>
@@ -117,16 +117,16 @@ export default function CaffeineIntakeCalculator({
                             );
                         })}
                     </div>
-                    <p className="mt-5 text-sm text-[#3D3833]">
+                    <p className="mt-5 text-sm text-black">
                         {t('intake_local_only')}
                     </p>
                 </div>
 
-                <div className="border-t border-[#D9CFBC] pt-6 md:border-t-0 md:border-l md:pt-0 md:pl-8">
+                <div className="border-t border-slate-200 pt-6 md:border-t-0 md:border-l md:pt-0 md:pl-8">
                     <h3 className="text-xl font-bold">
                         {t('intake_results_title')}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#3D3833]">
+                    <p className="mt-2 text-sm leading-relaxed text-black">
                         {t('intake_comparison_scope')}
                     </p>
                     <div aria-live="polite" aria-atomic="true" className="mt-5">
