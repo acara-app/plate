@@ -183,11 +183,26 @@ TELEGRAM_WEBHOOK_DOMAIN="${APP_URL}"
 HEALTH_SYNC_APP_STORE_URL=https://apps.apple.com/us/app/acara-health-sync/id6761504525
 ```
 
-Start Redis (job queue and AI streaming) and RustFS (S3-compatible photo storage) with Docker (no Herd Pro needed). The local database is SQLite, so you don't need a database server. For hosting, run PostgreSQL with pgvector separately; it is not in `docker-compose.yml`:
+The job queue and AI streaming need a Redis-compatible server, and meal photos need S3-compatible storage. Locally these are Valkey and RustFS, running natively, so you need neither Docker nor Herd Pro. The local database is SQLite, so you don't need a database server. For hosting, run PostgreSQL with pgvector separately.
+
+On macOS, install them once. One Valkey and one RustFS serve all your projects:
 
 ```bash
-docker compose up -d
+brew install valkey rustfs/homebrew-tap/rustfs rustfs-cli
+brew services start valkey                        # 127.0.0.1:6379
+rustfs server --address 127.0.0.1:9000 ~/rustfs   # keep running; credentials rustfsadmin / rustfsadmin
 ```
+
+Then create the buckets named in `.env`, once:
+
+```bash
+rc alias set local http://localhost:9000 rustfsadmin rustfsadmin
+rc mb local/plate-private
+rc mb local/plate-public
+rc anonymous set download local/plate-public
+```
+
+On Linux, or to keep using containers, `docker compose up -d` starts Redis and RustFS instead.
 
 Run the development processes (app server, queue worker, Vite, logs, and the Reverb WebSocket server):
 
