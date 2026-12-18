@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\PhotoPlan;
+use App\Models\User;
 use App\Services\Billing\PhotoPlanCatalog;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\Helpers\FakeGuestCheckout;
@@ -68,3 +69,36 @@ it('lets a guest choose another plan if their pricing offer is withdrawn before 
 
     expect($checkout->sessions)->toBeEmpty();
 })->with(['off sale' => false, 'removed from the catalog' => true]);
+
+it('opens the one-time checkout from either pricing table', function (bool $member): void {
+    sellPhotoPlans();
+    sellPhotoPlans(PhotoPlan::SnapPro);
+    $checkout = FakeGuestCheckout::install();
+    $checkout->failNextWith = 409;
+
+    if ($member) {
+        $this->actingAs(User::factory()->create(['privacy_version' => config('acara.privacy_policy_version')])->refresh());
+    }
+
+    $page = visit(route($member ? 'checkout.subscription' : 'pricing', absolute: false))
+        ->resize(390, 844)
+        ->assertSee('Free scans')
+        ->assertSeeIn('h2:has-text("15 scans")', '15 scans')
+        ->assertSee('Starter')
+        ->assertSee('Snap Pro')
+        ->assertScript('document.documentElement.scrollWidth <= innerWidth')
+        ->click('Get 15 scans for $1.99');
+
+    if (! $member) {
+        $page->assertSeeIn('#selected-plan-heading', '15 scans')
+            ->assertSee('US$1.99 — One-time payment')
+            ->assertDontSee('/month')
+            ->click('Continue to payment');
+    }
+
+    $page->assertSee(__('common.checkout_subscription.photo_plan.checkout_error'))
+        ->assertNoJavaScriptErrors();
+
+    expect($checkout->sessions)->toHaveCount(1)
+        ->and($checkout->sessions[0]['price'])->toBe('price_scan_pack');
+})->with(['in the app' => true, 'public pricing' => false]);

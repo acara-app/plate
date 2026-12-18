@@ -209,6 +209,18 @@ final class ReportSnapFunnelCommand extends Command
 
     private function renderPurchases(SnapFunnelReportData $report): void
     {
+        $this->table(['One-time 15-scan packs', 'Count'], [
+            ['Paid in this period', $report->scanPacks['paid']],
+            ['  repeat orders', $report->scanPacks['repeat']],
+            ['Refunded in this period', $report->scanPacks['refunded']],
+        ]);
+
+        $stages = [];
+        foreach ($report->scanPacks['by_free_scans_used'] as $used => $stage) {
+            $stages[] = [$used, $stage['viewers'], $stage['paid']];
+        }
+        $this->table(['Free scans used', 'Pack viewers (journeys)', 'Packs paid (by checkout start)'], $stages);
+
         $rows = [['Paid in this period', $report->purchases['paid']]];
 
         foreach ($report->purchases['claimed'] as $method => $count) {

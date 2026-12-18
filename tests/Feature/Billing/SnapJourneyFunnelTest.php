@@ -49,7 +49,7 @@ beforeEach(function (): void {
     Queue::fake([ProcessPhotoAnalysis::class]);
 });
 
-function offerStarterInSnapJourney(SubscriptionProduct $starter, int $used): void
+function setSnapJourneyAllowance(SubscriptionProduct $starter, int $used): void
 {
     app()->instance(ManagesPhotoAnalyses::class, new readonly class($starter, $used) implements ManagesPhotoAnalyses
     {
@@ -141,11 +141,10 @@ it('follows a member who signs in before paying from a selected photo to a payme
     app()->call([new ProcessPhotoAnalysis(PhotoAnalysisRequest::query()->sole()->id), 'handle']);
     $scanner->call('refreshAnalysis')->assertRedirect(route('snap-to-track.result'));
 
-    offerStarterInSnapJourney($starter, used: 2);
+    setSnapJourneyAllowance($starter, used: 1);
     Livewire::test('pages::snap-to-track-result')
         ->call('offerViewed', 'result')
-        ->call('signInForPlan')
-        ->assertRedirect(route('checkout.start', ['product' => $starter->id, 'returning' => 1]));
+        ->assertSeeHtml('href="'.route('pricing').'"');
 
     $this->get(route('checkout.start', ['product' => $starter->id, 'returning' => 1]))->assertRedirect(route('login'));
     $this->post(route('login.store'), ['email' => 'snap-member@example.com', 'password' => 'password'])
@@ -198,7 +197,7 @@ it('keeps the device and campaign of a guest whose session expired while the pag
         ->acquisition_source->toBe('newsletter');
 });
 
-it('lets a guest buy Starter from the result and activate it from the emailed link', function (): void {
+it('lets a guest choose Starter on pricing after viewing the pack and activate from the emailed link', function (): void {
     Notification::fake();
     $checkout = FakeGuestCheckout::install();
     $starter = sellPhotoPlans();
@@ -206,11 +205,12 @@ it('lets a guest buy Starter from the result and activate it from the emailed li
     AnalysisDraft::factory()->create(['token_hash' => AnalysisDraft::hashToken($draft)]);
     session()->put('snap_to_track.analysis_guest_id', (string) Str::uuid());
     session()->put('snap_to_track.result', ['draft' => $draft, 'request_id' => (string) Str::uuid()]);
-    offerStarterInSnapJourney($starter, used: 2);
+    setSnapJourneyAllowance($starter, used: 1);
 
-    Livewire::test('pages::snap-to-track-result')
-        ->call('upgrade', 'result')
-        ->assertRedirect('https://checkout.stripe.com/c/pay/cs_test_guest_1');
+    Livewire::test('pages::snap-to-track-result')->call('offerViewed', 'result');
+    $this->withCookie('photo_guest', session('snap_to_track.analysis_guest_id'))->post(route('checkout.subscription.store'), [
+        'product_id' => $starter->id, 'billing_interval' => 'monthly', 'placement' => 'pricing',
+    ])->assertRedirect('https://checkout.stripe.com/c/pay/cs_test_guest_1');
     sendSignedStripeWebhook(paidGuestPurchaseWebhook($checkout->subscriptionMetadata()))->assertSuccessful();
     sendSignedStripeWebhook(paidGuestPurchaseWebhook($checkout->subscriptionMetadata()))->assertSuccessful();
 
@@ -244,7 +244,7 @@ it('lets a guest buy Starter from the result and activate it from the emailed li
             SnapFunnelStage::PurchaseClaimed->value => 1,
         ])
         ->and($report['payments'])->toMatchArray(['live' => 1, 'attributed' => 1])
-        ->and(SnapAnalyticsEvent::query()->whereIn('name', [SnapFunnelStage::UpgradeClicked->value, SnapFunnelStage::CheckoutStarted->value])->pluck('properties')->pluck('free_scans_used')->all())->toBe([2, 2]);
+        ->and(SnapAnalyticsEvent::query()->whereIn('name', [SnapFunnelStage::UpgradeClicked->value, SnapFunnelStage::CheckoutStarted->value])->pluck('properties')->pluck('free_scans_used')->all())->toBe([1, 1]);
 });
 
 it('attributes a guest payment to the pricing offer only after Stripe confirms the invoice', function (): void {
@@ -279,15 +279,15 @@ it('attributes a guest payment to the pricing offer only after Stripe confirms t
 });
 
 it('shows an abandoned guest checkout from the limit wall without inventing a payment', function (): void {
-    FakeGuestCheckout::install();
+    $checkout = FakeGuestCheckout::install();
     $starter = sellPhotoPlans();
     $guest = (string) Str::uuid();
     session()->put('snap_to_track.analysis_guest_id', $guest);
-    offerStarterInSnapJourney($starter, used: 2);
+    setSnapJourneyAllowance($starter, used: 2);
 
     Livewire::test('pages::snap-to-track')->call('upgrade')->assertRedirect('https://checkout.stripe.com/c/pay/cs_test_guest_1');
     $this->withCookie('photo_guest', $guest)->withoutVite()
-        ->get(route('snap-to-track.purchase', ['checkout' => 'cancelled']))
+        ->get($checkout->sessions[0]['cancel_url'])
         ->assertSee('Your checkout is waiting');
 
     $report = snapFunnelReport(['--by' => 'placement']);
@@ -325,7 +325,7 @@ it('records the free save path from the guest result', function (): void {
     AnalysisDraft::factory()->create(['token_hash' => AnalysisDraft::hashToken($draft)]);
     session()->put('snap_to_track.analysis_guest_id', (string) Str::uuid());
     session()->put('snap_to_track.result', ['draft' => $draft, 'request_id' => (string) Str::uuid()]);
-    offerStarterInSnapJourney($starter, used: 1);
+    setSnapJourneyAllowance($starter, used: 1);
 
     Livewire::test('pages::snap-to-track-result')->call('save', 'register')->assertRedirect(route('register'));
 
@@ -417,7 +417,7 @@ it('prints the funnel and the stage definitions', function (): void {
 
 it('counts a single result checkout despite repeated impressions and clicks', function (): void {
     FakeGuestCheckout::install();
-    offerStarterInSnapJourney(sellPhotoPlans(), used: 1);
+    setSnapJourneyAllowance(sellPhotoPlans(), used: 1);
     $token = Str::random(64);
     AnalysisDraft::factory()->create(['token_hash' => AnalysisDraft::hashToken($token)]);
     session()->put('snap_to_track.analysis_guest_id', (string) Str::uuid());
@@ -438,7 +438,7 @@ it('counts a single result checkout despite repeated impressions and clicks', fu
 });
 
 it('excludes internal, test payment and unfinished journeys from result card conversion', function (): void {
-    $view = [SnapFunnelStage::OfferViewed, ['placement' => 'result']];
+    $view = [SnapFunnelStage::OfferViewed, ['placement' => 'result', 'plan' => '15-scans', 'free_scans_used' => 1]];
     $checkout = [SnapFunnelStage::CheckoutStarted, ['placement' => 'result']];
     snapJourneyWithEvents([$view]);
     snapJourneyWithEvents([$view, $checkout], ['internal' => true]);
@@ -447,5 +447,6 @@ it('excludes internal, test payment and unfinished journeys from result card con
 
     $report = snapFunnelReport(['--days' => 30]);
 
-    expect($report['result_offer'])->toBe(['viewers' => 1, 'checkouts' => 0]);
+    expect($report['result_offer'])->toBe(['viewers' => 1, 'checkouts' => 0])
+        ->and($report['scan_packs']['by_free_scans_used'][1]['viewers'])->toBe(2);
 });

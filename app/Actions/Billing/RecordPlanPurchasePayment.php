@@ -25,7 +25,7 @@ final readonly class RecordPlanPurchasePayment
             return;
         }
 
-        $recorded = PlanPurchase::query()->whereKey($purchaseId)->whereNull('paid_at')->update([
+        $recorded = PlanPurchase::query()->whereKey($purchaseId)->whereNotNull('subscription_product_id')->whereNull('paid_at')->update([
             'stripe_customer_id' => $customer,
             'stripe_subscription_id' => $subscription,
             'email' => is_string($email) ? Str::lower(mb_trim($email)) : null,

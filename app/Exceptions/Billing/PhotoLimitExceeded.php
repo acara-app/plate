@@ -12,9 +12,12 @@ final class PhotoLimitExceeded extends RuntimeException
 {
     public function __construct(public readonly PhotoEntitlement $entitlement)
     {
-        parent::__construct($entitlement->mode === 'trial'
-            ? 'Your free photo scans have been used. Choose a plan to analyze another photo.'
-            : 'Your photo allowance is used up. It resets at '.$entitlement->resetsAt.'.');
+        parent::__construct(match ($entitlement->mode) {
+            'linked' => 'Log in to use your paid meal scans.',
+            'pack' => 'Your meal scans have been used up.',
+            'trial' => 'Your free photo scans have been used. Choose a plan to analyze another photo.',
+            default => 'Your photo allowance is used up. It resets at '.$entitlement->resetsAt.'.',
+        });
     }
 
     public function render(): JsonResponse

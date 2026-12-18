@@ -10,6 +10,8 @@ use Stripe\Subscription;
 
 interface ManagesGuestCheckout
 {
+    public function scanPackPriceId(): string;
+
     /** @param array<string, string> $metadata */
     public function open(string $idempotencyKey, string $priceId, string $reference, string $successUrl, string $cancelUrl, array $metadata, string $submitMessage): GuestCheckoutSession;
 

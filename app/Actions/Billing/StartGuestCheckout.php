@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace App\Actions\Billing;
 
 use App\Contracts\Billing\ManagesGuestCheckout;
+use App\Contracts\Billing\ManagesPhotoAnalyses;
 use App\Contracts\Billing\OffersSubscriptions;
 use App\Data\Billing\GuestCheckoutSession;
 use App\Enums\PhotoPlan;
 use App\Enums\SnapFunnelStage;
 use App\Models\PlanPurchase;
+use App\Models\SnapPhotoAccount;
 use App\Models\SubscriptionProduct;
 use App\Services\Billing\PhotoPlanCatalog;
 use App\Services\Billing\SnapFunnel;
+use App\Services\Billing\StripeBilling;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
@@ -26,6 +29,7 @@ use Throwable;
 final readonly class StartGuestCheckout
 {
     public function __construct(
+        private ManagesPhotoAnalyses $analyses,
         private PhotoPlanCatalog $catalog,
         private ManagesGuestCheckout $checkout,
         private SnapFunnel $funnel,
@@ -33,35 +37,60 @@ final readonly class StartGuestCheckout
         private OffersSubscriptions $offers,
     ) {}
 
-    public function handle(string $guestId, string $placement, ?int $freeScansUsed = null, ?SubscriptionProduct $product = null): string
+    public function handle(string $guestId, string $placement, ?int $freeScansUsed = null, ?SubscriptionProduct $product = null, bool $scanPack = false): string
     {
         $guestHash = hash('sha256', $guestId);
         $lock = Cache::lock('guest-checkout:'.$guestHash, 15);
         $lock->block(10);
 
         try {
-            $latest = PlanPurchase::with('product')->where('guest_hash', $guestHash)->whereNull('cancelled_at')->latest('id')->first();
+            $trialId = null;
+            if ($scanPack) {
+                $fromPricing = $placement === 'pricing';
+                if ($fromPricing && auth()->guest() && $this->analyses->enabled()) {
+                    SnapPhotoAccount::query()->insertOrIgnore(['subject' => "guest:{$guestId}"]);
+                }
 
-            $url = $this->resume($latest, $product, $freeScansUsed);
+                $allowance = $this->analyses->entitlement(auth()->user(), $guestId);
+                if (! $allowance->offersScanPack($fromPricing)) {
+                    return route('snap-to-track');
+                }
+
+                $trialId = $allowance->trialId;
+                $freeScansUsed = $allowance->freeScansUsed();
+                if ($fromPricing) {
+                    $this->funnel->recordOffer('pricing:scan-pack', $placement, PlanPurchase::SCAN_PACK, $freeScansUsed, clicked: true);
+                }
+            }
+
+            $latest = PlanPurchase::with('product')->where('guest_hash', $guestHash)->whereNull('cancelled_at')
+                ->when($scanPack,
+                    fn (Builder $query): Builder => $query->scanPacks()->whereNull('claimed_at'),
+                    fn (Builder $query): Builder => $query->whereNotNull('subscription_product_id'))
+                ->latest('id')->first();
+
+            $url = $this->resume($latest, $product);
 
             if ($url !== null) {
                 return $url;
             }
 
-            $product ??= $this->catalog->product(PhotoPlan::Starter->productName());
-            throw_unless($product instanceof SubscriptionProduct && $product->price > 0 && filled($product->stripe_price_id) && $this->offers->available($product), RuntimeException::class, 'This plan is not on sale.');
+            if (! $scanPack) {
+                $product ??= $this->catalog->product(PhotoPlan::Starter->productName());
+                throw_unless($product instanceof SubscriptionProduct && $product->price > 0 && filled($product->stripe_price_id) && $this->offers->available($product), RuntimeException::class, 'This plan is not on sale.');
+            }
 
             if ($latest instanceof PlanPurchase && ! $this->expireUnpaidCheckout($latest)) {
                 return route('snap-to-track.purchase');
             }
 
-            return $this->openSession($this->createPurchase($guestHash, $placement, $product), $freeScansUsed);
+            return $this->openSession($this->createPurchase($guestHash, $placement, $product, $trialId, $freeScansUsed));
         } finally {
             $lock->release();
         }
     }
 
-    private function resume(?PlanPurchase $purchase, ?SubscriptionProduct $product, ?int $freeScansUsed): ?string
+    private function resume(?PlanPurchase $purchase, ?SubscriptionProduct $product): ?string
     {
         if (! $purchase instanceof PlanPurchase) {
             return null;
@@ -73,7 +102,9 @@ final readonly class StartGuestCheckout
             return route('snap-to-track.purchase');
         }
 
-        $sameProduct = $product instanceof SubscriptionProduct ? $purchase->subscription_product_id === $product->id : $purchase->product->name === PhotoPlan::Starter->productName();
+        $sameProduct = $product instanceof SubscriptionProduct
+            ? $purchase->subscription_product_id === $product->id
+            : $purchase->isScanPack() || $purchase->productName() === PhotoPlan::Starter->productName();
 
         if (! $sameProduct) {
             return null;
@@ -81,7 +112,7 @@ final readonly class StartGuestCheckout
 
         return match (true) {
             $purchase->canReopenCheckout() => $purchase->checkout_url,
-            $purchase->isOpeningCheckout() => $this->openSession($purchase, $freeScansUsed),
+            $purchase->isOpeningCheckout() => $this->openSession($purchase),
             default => null,
         };
     }
@@ -89,7 +120,7 @@ final readonly class StartGuestCheckout
     private function expireUnpaidCheckout(PlanPurchase $purchase): bool
     {
         if ($purchase->isOpeningCheckout()) {
-            $this->openSession($purchase, null);
+            $this->openSession($purchase);
         }
 
         if ($purchase->stripe_checkout_session_id !== null && ! $this->checkout->expireIfOpen($purchase->stripe_checkout_session_id)) {
@@ -104,7 +135,7 @@ final readonly class StartGuestCheckout
         return true;
     }
 
-    private function createPurchase(string $guestHash, string $placement, SubscriptionProduct $product): PlanPurchase
+    private function createPurchase(string $guestHash, string $placement, ?SubscriptionProduct $product, ?int $trialId, ?int $freeScansUsed): PlanPurchase
     {
         $limiter = 'guest-checkout:'.request()->ip();
 
@@ -112,19 +143,25 @@ final readonly class StartGuestCheckout
         RateLimiter::hit($limiter);
 
         return PlanPurchase::query()->create([
-            'subscription_product_id' => $product->id,
-            'stripe_price_id' => $product->stripe_price_id,
-            'snap_journey_id' => $this->funnel->checkoutMetadata(null)['snap_journey'] ?? null,
+            'subscription_product_id' => $product?->id,
+            'scan_trial_id' => $trialId,
+            'free_scans_used' => $freeScansUsed,
+            'livemode' => $product === null ? StripeBilling::liveMode() : null,
+            'stripe_price_id' => $product instanceof SubscriptionProduct ? $product->stripe_price_id : $this->checkout->scanPackPriceId(),
+            'snap_journey_id' => $this->funnel->checkoutMetadata(auth()->user())['snap_journey'] ?? null,
             'guest_hash' => $guestHash,
             'placement' => $placement,
         ]);
     }
 
-    private function openSession(PlanPurchase $purchase, ?int $freeScansUsed): string
+    private function openSession(PlanPurchase $purchase): string
     {
-        $product = $purchase->product;
-        $type = Str::slug($product->name);
-        $returnParameters = $purchase->placement === 'pricing' ? ['purchase' => $purchase->id] : [];
+        $name = $purchase->productName();
+        $type = Str::slug($name);
+        $metadata = $purchase->isScanPack()
+            ? ['scan_pack' => $purchase->id, 'price_id' => $purchase->stripe_price_id]
+            : ['plan_purchase' => $purchase->id, 'name' => $type, 'type' => $type];
+        $returnParameters = $purchase->placement === 'pricing' || $purchase->isScanPack() ? ['purchase' => $purchase->id] : [];
 
         try {
             $session = $this->checkout->open(
@@ -133,7 +170,7 @@ final readonly class StartGuestCheckout
                 $purchase->id,
                 route('snap-to-track.purchase', ['checkout' => 'success', ...$returnParameters]),
                 route('snap-to-track.purchase', ['checkout' => 'cancelled', ...$returnParameters]),
-                array_filter(['plan_purchase' => $purchase->id, 'product_name' => $product->name, 'snap_journey' => $purchase->snap_journey_id, 'name' => $type, 'type' => $type]),
+                array_filter([...$metadata, 'product_name' => $name, 'snap_journey' => $purchase->snap_journey_id]),
                 "We'll email your activation link to the address above. Please make sure it's correct.",
             );
         } catch (ApiErrorException $apiErrorException) {
@@ -148,10 +185,10 @@ final readonly class StartGuestCheckout
         throw_if($purchase->refresh()->isCancelled(), RuntimeException::class, 'The checkout has changed. Please try again.');
         $this->session->put('snap_to_track.purchase', $purchase->id);
         $this->funnel->record(SnapFunnelStage::CheckoutStarted, $purchase->id, [
-            'plan' => SnapFunnel::plan($product->name),
-            'interval' => 'monthly',
+            'plan' => SnapFunnel::plan($name),
+            'interval' => $purchase->isScanPack() ? 'once' : 'monthly',
             'placement' => $purchase->placement,
-            'free_scans_used' => $freeScansUsed,
+            'free_scans_used' => $purchase->free_scans_used,
         ]);
 
         return $session->url;

@@ -35,7 +35,7 @@ final readonly class SnapFunnel
         rescue(function () use ($stage, $key, $properties, $user): void {
             $user ??= $this->currentUser();
 
-            $this->recordFor($user, $this->currentGuestHash(), $stage, $key, $properties, startsJourney: ! $user instanceof User);
+            $this->recordFor($user, $this->currentGuestHash(), $stage, $key, $properties, startsJourney: ! $user instanceof User || $stage === SnapFunnelStage::OfferViewed);
         });
     }
 
@@ -58,6 +58,9 @@ final readonly class SnapFunnel
     public function recordOffer(string $key, string $placement, ?string $productName, ?int $freeScansUsed, bool $clicked = false): void
     {
         $offer = ['placement' => $placement, 'plan' => self::plan($productName), 'free_scans_used' => $freeScansUsed];
+        if ($productName === PlanPurchase::SCAN_PACK) {
+            $offer['live'] = StripeBilling::liveMode();
+        }
         $this->record(SnapFunnelStage::OfferViewed, $key, $offer);
 
         if ($clicked) {
@@ -70,6 +73,24 @@ final readonly class SnapFunnel
     {
         rescue(function () use ($invoice, $live): void {
             $this->writeFirstPayment($invoice, $live);
+        });
+    }
+
+    public function recordScanPackPayment(PlanPurchase $purchase): void
+    {
+        rescue(function () use ($purchase): void {
+            if (in_array($purchase->email, config()->array('sponsors.admin_emails'), true)) {
+                $purchase->journey()->update(['internal' => true]);
+            }
+
+            $this->write($purchase->snap_journey_id, SnapFunnelStage::FirstPayment, SnapFunnelStage::FirstPayment->value.":{$purchase->stripe_payment_intent_id}", [
+                'plan' => self::plan(PlanPurchase::SCAN_PACK),
+                'placement' => $purchase->placement,
+                'free_scans_used' => $purchase->free_scans_used,
+                'amount' => PlanPurchase::SCAN_PACK_CENTS,
+                'currency' => 'usd',
+                'live' => $purchase->livemode,
+            ]);
         });
     }
 

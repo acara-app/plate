@@ -6,14 +6,14 @@ use App\Enums\PhotoPlan;
 use Dom\Element;
 use Dom\HTMLDocument;
 
-it('lists the free scans and every plan on sale with its monthly price', function (): void {
+it('lists free scans, the one-time pack and the monthly plans in order', function (): void {
     sellPhotoPlans();
     sellPhotoPlans(PhotoPlan::SnapPro);
 
     $response = $this->get(route('pricing'))
         ->assertSuccessful()
         ->assertSee('2 free scans in total')
-        ->assertSeeInOrder(['Starter', 'US$2.99', 'Snap Pro', 'US$9.00']);
+        ->assertSeeTextInOrder(['Free scans', '15 scans', 'US$1.99', 'once', 'Get 15 scans for $1.99', 'Starter', 'US$2.99', 'Snap Pro', 'US$9.00']);
 
     $page = HTMLDocument::createFromString((string) $response->getContent(), LIBXML_NOERROR);
     $schema = collect($page->querySelectorAll('script[type="application/ld+json"]'))
@@ -21,7 +21,8 @@ it('lists the free scans and every plan on sale with its monthly price', functio
         ->firstWhere('@type', 'SoftwareApplication');
     $offers = collect($schema['offers'])->pluck('url', 'name');
 
-    expect($offers->get('Free scans'))->toBe(route('snap-to-track'));
+    expect($offers->get('Free scans'))->toBe(route('snap-to-track'))
+        ->and($offers->get('15 scans'))->toBe(route('checkout.subscription', ['plan' => 'scan-pack']));
 
     foreach (['starter' => 'Starter', 'snap-pro' => 'Snap Pro'] as $slug => $name) {
         $url = route('checkout.subscription', ['plan' => $slug]);

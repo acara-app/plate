@@ -51,6 +51,9 @@ interface PendingMeal {
 interface Props {
     isGuest: boolean;
     fromPricing: boolean;
+    showPack: boolean;
+    packSelected: boolean;
+    freeScansRemaining: number | null;
     paymentPending: boolean;
     checkoutCancelled: boolean;
     emailVerified: boolean;
@@ -73,7 +76,7 @@ const navLink = `inline-flex min-h-11 items-center ${press}`;
 
 const getBreadcrumbs = (t: (key: string) => string): BreadcrumbItem[] => [
     {
-        title: t('checkout_subscription.breadcrumb'),
+        title: t('user_menu.pricing'),
         href: checkout.subscription().url,
     },
 ];
@@ -82,6 +85,9 @@ export default function CashierSubscription({
     products,
     isGuest,
     fromPricing,
+    showPack,
+    packSelected,
+    freeScansRemaining,
     paymentPending,
     checkoutCancelled,
     emailVerified,
@@ -94,6 +100,7 @@ export default function CashierSubscription({
     hasIncompletePayment,
     incompletePaymentUrl,
 }: Props) {
+    const [packError, setPackError] = useState<string>();
     const [isSubscribing, setIsSubscribing] = useState(false);
     const [checkoutError, setCheckoutError] = useState<{
         productId: number;
@@ -103,13 +110,66 @@ export default function CashierSubscription({
 
     const Layout = isGuest ? GuestPricingLayout : AppLayout;
     const selectedPlan =
+        packSelected ||
         (isGuest && !fromPricing) ||
         paymentPending ||
         planActive ||
         currentSubscription
             ? undefined
             : products.find((product) => product.id === selectedProductId);
-    const comparisonProducts = fromPricing && selectedPlan ? [] : products;
+    const comparing = !packSelected && !(fromPricing && selectedPlan);
+    const comparisonProducts = comparing ? products : [];
+    const showFree = comparing && freeScansRemaining !== null;
+    const offerPack = showPack && !paymentPending && comparing;
+    const columns =
+        comparisonProducts.length + Number(showFree) + Number(offerPack);
+
+    function handleScanPack() {
+        if (isSubscribing) {
+            return;
+        }
+
+        setIsSubscribing(true);
+        setPackError(undefined);
+        setCheckoutError(null);
+        window.umami?.track('pricing_checkout_click', {
+            audience: isGuest ? 'guest' : 'member',
+            plan: '15-scans',
+            interval: 'once',
+            placement: 'pricing',
+        });
+        router.post(
+            checkout.scanPack(),
+            {},
+            {
+                preserveScroll: 'errors',
+                onError: (errors) =>
+                    setPackError(errors.checkout ?? Object.values(errors)[0]),
+                onFinish: () => setIsSubscribing(false),
+            },
+        );
+    }
+
+    const packButton = (
+        <>
+            <Button
+                onClick={handleScanPack}
+                disabled={isSubscribing}
+                className={planButton}
+            >
+                {isSubscribing
+                    ? t('checkout_subscription.processing')
+                    : t(
+                          packSelected
+                              ? 'photo_plans.checkout.pay'
+                              : 'photo_plans.pack.cta',
+                      )}
+            </Button>
+            {packError && (
+                <InputError role="alert" className="mt-2" message={packError} />
+            )}
+        </>
+    );
 
     useEffect(() => {
         if (continueToMeal && meal?.save_url) {
@@ -123,6 +183,7 @@ export default function CashierSubscription({
         }
 
         setCheckoutError(null);
+        setPackError(undefined);
         const selection = {
             product_id: product.id,
             ...(fromPricing && { placement: 'pricing' }),
@@ -150,9 +211,15 @@ export default function CashierSubscription({
 
     return (
         <Layout breadcrumbs={getBreadcrumbs(t)}>
-            <Head title={t('checkout_subscription.title')} />
+            <Head
+                title={t(
+                    showFree || showPack
+                        ? 'user_menu.pricing'
+                        : 'checkout_subscription.title',
+                )}
+            />
 
-            <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+            <div className="@container mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
                 <div className="space-y-8">
                     {paymentPending && (
                         <div className="space-y-2">
@@ -193,6 +260,32 @@ export default function CashierSubscription({
                                 </>
                             )}
                         </div>
+                    )}
+                    {packSelected && (
+                        <section
+                            aria-labelledby="selected-plan-heading"
+                            className="mx-auto max-w-md space-y-4 rounded-2xl border bg-card p-6 text-center"
+                        >
+                            <h1
+                                id="selected-plan-heading"
+                                className="text-2xl font-semibold"
+                            >
+                                {t('photo_plans.pack.name')}
+                            </h1>
+                            <p className="text-lg font-medium">
+                                {t('photo_plans.pack.price')}
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                                {t('photo_plans.pack.terms')}
+                            </p>
+                            {packButton}
+                            <a
+                                href={pricing.url()}
+                                className="block text-sm underline underline-offset-4"
+                            >
+                                {t('photo_plans.pack.pricing')}
+                            </a>
+                        </section>
                     )}
                     {selectedPlan && (
                         <section
@@ -424,13 +517,63 @@ export default function CashierSubscription({
                                 message={checkoutError.message}
                             />
                         )}
+                    {(showFree || offerPack) && (
+                        <h1 className="text-3xl font-semibold tracking-tight">
+                            {t('user_menu.pricing')}
+                        </h1>
+                    )}
                     <div
                         className={clsx(
-                            'grid grid-cols-1 gap-6',
-                            products.length === 2 && 'md:grid-cols-2',
-                            products.length > 2 && 'md:grid-cols-3',
+                            'grid grid-cols-1 gap-5 empty:hidden',
+                            columns > 1 && '@min-[34rem]:grid-cols-2',
+                            columns === 3 && '@min-[48rem]:grid-cols-3',
+                            columns === 4 && '@min-[60rem]:grid-cols-4',
                         )}
                     >
+                        {showFree && (
+                            <ScanOption
+                                kind="free"
+                                description={
+                                    freeScansRemaining > 0
+                                        ? t('photo_plans.free.remaining', {
+                                              count: freeScansRemaining,
+                                          })
+                                        : t('photo_plans.free.used')
+                                }
+                            >
+                                {freeScansRemaining > 0 ? (
+                                    <Button
+                                        asChild
+                                        variant="outline"
+                                        className={planButton}
+                                    >
+                                        {isGuest ? (
+                                            <a href={snapToTrack.url()}>
+                                                Snap to Track
+                                            </a>
+                                        ) : (
+                                            <Link
+                                                href={ShowSnapToTrackController()}
+                                            >
+                                                Snap to Track
+                                            </Link>
+                                        )}
+                                    </Button>
+                                ) : (
+                                    <p className="text-sm text-muted-foreground">
+                                        {t('photo_plans.pack.free_used')}
+                                    </p>
+                                )}
+                            </ScanOption>
+                        )}
+                        {offerPack && (
+                            <ScanOption
+                                kind="pack"
+                                description={t('photo_plans.pack.description')}
+                            >
+                                {packButton}
+                            </ScanOption>
+                        )}
                         {comparisonProducts.map((product) => (
                             <div
                                 key={product.id}
@@ -465,7 +608,7 @@ export default function CashierSubscription({
                                     <div className="mb-4">
                                         {product.coming_soon ? (
                                             <div>
-                                                <div className="text-3xl font-bold text-gray-900 dark:text-gray-100">
+                                                <div className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
                                                     {t(
                                                         'checkout_subscription.custom_pricing',
                                                     )}
@@ -477,7 +620,7 @@ export default function CashierSubscription({
                                                 </div>
                                             </div>
                                         ) : (
-                                            <div className="text-3xl font-bold text-gray-900 dark:text-gray-100">
+                                            <div className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
                                                 {product.formatted_price}
                                                 <span className="text-sm font-normal text-gray-500 dark:text-gray-400">
                                                     {t(
@@ -523,6 +666,14 @@ export default function CashierSubscription({
                                             </Button>
                                         ) : (
                                             <>
+                                                <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
+                                                    {t(
+                                                        'photo_plans.checkout.monthly_terms',
+                                                        {
+                                                            price: product.formatted_price,
+                                                        },
+                                                    )}
+                                                </p>
                                                 <Button
                                                     onClick={() =>
                                                         handleSubscribe(product)
@@ -564,14 +715,6 @@ export default function CashierSubscription({
                                                     />
                                                 )}
 
-                                                <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-                                                    {t(
-                                                        'photo_plans.checkout.monthly_terms',
-                                                        {
-                                                            price: product.formatted_price,
-                                                        },
-                                                    )}
-                                                </p>
                                                 {!product.stripe_price_id && (
                                                     <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
                                                         {t(
@@ -625,6 +768,60 @@ export default function CashierSubscription({
                 </div>
             </div>
         </Layout>
+    );
+}
+
+function ScanOption({
+    kind,
+    description,
+    children,
+}: {
+    kind: 'free' | 'pack';
+    description: string;
+    children: ReactNode;
+}) {
+    const { t } = useTranslation('common');
+    const pack = kind === 'pack';
+    const features = t(`photo_plans.${kind}.features`, {
+        returnObjects: true,
+    }) as string[];
+
+    return (
+        <section
+            className={clsx(
+                'flex min-w-0 flex-col rounded-lg border bg-card p-4 text-center sm:p-6',
+                pack && 'border-primary/60',
+            )}
+        >
+            <h2 className="mb-2 text-xl font-semibold">
+                {t(`photo_plans.${kind}.name`)}
+            </h2>
+            <p className="mb-4 text-3xl font-bold tracking-tight">
+                {t(pack ? 'photo_plans.pack.amount' : 'photo_plans.free.price')}
+                {pack && (
+                    <span className="ml-1 text-sm font-normal text-muted-foreground">
+                        {t('photo_plans.pack.once')}
+                    </span>
+                )}
+            </p>
+            <div className="mb-4 flex-1 text-left text-sm text-gray-600 dark:text-gray-400">
+                <p className="mb-3 font-medium">{description}</p>
+                <ul className="space-y-2">
+                    {features.map((feature) => (
+                        <li key={feature} className="flex items-start">
+                            <span
+                                aria-hidden="true"
+                                className="mt-0.5 mr-2 shrink-0 text-green-500 dark:text-green-400"
+                            >
+                                ✓
+                            </span>
+                            {feature}
+                        </li>
+                    ))}
+                </ul>
+            </div>
+            {children}
+        </section>
     );
 }
 
