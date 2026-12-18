@@ -16,7 +16,7 @@ final readonly class AnalysisDraftResolutionData
 
     public function previewAnalysis(): ?FoodAnalysisData
     {
-        if ($this->draft === null) {
+        if (! $this->draft instanceof AnalysisDraft) {
             return null;
         }
 

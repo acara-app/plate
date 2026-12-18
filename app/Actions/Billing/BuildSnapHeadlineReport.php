@@ -19,9 +19,12 @@ final readonly class BuildSnapHeadlineReport
         $start = SnapHeadlineExperiment::startsAt();
         $end = $start?->addDays(SnapHeadlineExperiment::ENROLLMENT_DAYS);
         $final = $end?->addDays(SnapHeadlineExperiment::FOLLOW_UP_DAYS);
-        $arms = ['A' => new SnapHeadlineArm, 'B' => new SnapHeadlineArm];
+        $arms = [
+            SnapHeadlineExperiment::CONTROL => new SnapHeadlineArm,
+            SnapHeadlineExperiment::PERSONALIZED => new SnapHeadlineArm,
+        ];
 
-        if ($start !== null && $end !== null && ! $start->isFuture()) {
+        if ($start instanceof CarbonImmutable && $end !== null && ! $start->isFuture()) {
             $journeys = SnapJourney::query()->where('internal', false)
                 ->whereHas('events', fn (Builder $query) => $query->where('name', SnapFunnelStage::HeadlineExposed->value)
                     ->where('created_at', '>=', $start)->where('created_at', '<', $end))
@@ -37,14 +40,15 @@ final readonly class BuildSnapHeadlineReport
             enrollmentEndsAt: $end?->toIso8601String(),
             decisionAt: $final?->toIso8601String(),
             minimumPerArm: SnapHeadlineExperiment::MINIMUM_PER_ARM,
-            rule: 'Fixed 84 days plus 7 days follow-up. Two-sided pooled proportion test at 5%, designed for 0.5% to 1.5% at 80% power. No early winner.',
+            effectiveSamples: array_map(fn (SnapHeadlineArm $arm): float => round($arm->effectiveSample(), 2), $arms),
+            rule: 'Fixed '.SnapHeadlineExperiment::ENROLLMENT_DAYS.' days plus '.SnapHeadlineExperiment::FOLLOW_UP_DAYS.' days follow-up. Two-sided pooled proportion test at 5% with repeat journeys weighted as fully correlated per guest, designed for 0.5% to 1.5% at 80% power. No early winner. Verify delivery of checkout.session.completed on the active Stripe webhook before interpreting completions.',
             decision: match (true) {
-                $start === null => 'disabled',
+                ! $start instanceof CarbonImmutable => 'disabled',
                 $start->isFuture() => 'scheduled',
                 $final?->isFuture() => 'pending',
-                default => SnapHeadlineExperiment::decision($arms['A'], $arms['B']),
+                default => SnapHeadlineExperiment::decision($arms[SnapHeadlineExperiment::CONTROL], $arms[SnapHeadlineExperiment::PERSONALIZED]),
             },
-            arms: ['A' => $arms['A']->metrics(), 'B' => $arms['B']->metrics()],
+            arms: array_map(fn (SnapHeadlineArm $arm): array => $arm->metrics(), $arms),
         );
     }
 
@@ -53,7 +57,10 @@ final readonly class BuildSnapHeadlineReport
     {
         $expires = $journey->started_at->addDays(SnapHeadlineExperiment::FOLLOW_UP_DAYS);
         $arm = null;
-        $clicked = $completed = $saved = $paid = false;
+        $clicked = false;
+        $completed = false;
+        $saved = false;
+        $paid = false;
         $purchases = [];
 
         foreach ($journey->events->sortBy([['created_at', 'asc'], ['id', 'asc']]) as $event) {
@@ -69,7 +76,7 @@ final readonly class BuildSnapHeadlineReport
 
             $result = ($properties['placement'] ?? null) === 'result';
             $variant = $properties['headline_arm'] ?? null;
-            if ($stage === SnapFunnelStage::HeadlineExposed && $result && $event->created_at->lt($end) && in_array($variant, ['A', 'B'], true)) {
+            if ($stage === SnapFunnelStage::HeadlineExposed && $result && $event->created_at->lt($end) && is_string($variant) && isset($arms[$variant])) {
                 if ($arm !== null && $arm !== $variant) {
                     return;
                 }
@@ -111,7 +118,7 @@ final readonly class BuildSnapHeadlineReport
         }
 
         $counts = $arms[$arm];
-        $counts->viewers++;
+        $counts->expose($journey->guest_hash ?? $journey->id);
         $counts->clicks += (int) $clicked;
         $counts->checkouts += (int) ($purchases !== []);
         $counts->completions += (int) $completed;

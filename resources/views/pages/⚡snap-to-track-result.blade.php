@@ -86,7 +86,7 @@ class extends Component
         $this->analysis = $analysis->toArray();
         if (auth()->guest()) {
             $this->headlineArm = SnapHeadlineExperiment::assign($this->guestId(), $analysis->totalCalories);
-            if (SnapHeadlineExperiment::enrolling()) {
+            if ($this->headlineArm !== null || SnapHeadlineExperiment::enrolling()) {
                 $this->headlineLocale = request()->getPreferredLanguage(LanguageUtil::keys());
             }
         }
@@ -130,7 +130,7 @@ class extends Component
         $this->redirect(route($intent));
     }
 
-    public function upgrade(PrepareSnapToTrackUpgrade $prepareUpgrade, StartGuestCheckout $startCheckout, SnapFunnel $funnel, string $placement = 'result'): void
+    public function upgrade(PrepareSnapToTrackUpgrade $prepareUpgrade, StartGuestCheckout $startCheckout, SnapFunnel $funnel, string $placement = 'result', bool $cardSeen = false): void
     {
         $offer = $this->offerForPlacement($placement);
 
@@ -140,6 +140,10 @@ class extends Component
 
         $freeScansUsed = $this->photoAllowance->freeScansUsed();
         $arm = $placement === 'result' ? $this->headlineArm : null;
+        if ($cardSeen && $arm !== null) {
+            $this->recordHeadlineExposure($funnel);
+        }
+
         $funnel->recordOffer("{$placement}:{$this->resultKey()}", $placement, $offer->name, $freeScansUsed, clicked: true, headlineArm: $arm);
         $guestId = $this->guestId();
 
@@ -179,15 +183,20 @@ class extends Component
 
         if ($offer !== null) {
             if ($placement === 'result' && $this->headlineArm !== null) {
-                $funnel->record(SnapFunnelStage::HeadlineExposed, 'v1', [
-                    'placement' => 'result',
-                    'headline_arm' => $this->headlineArm,
-                    'locale' => $this->headlineLocale,
-                ]);
+                $this->recordHeadlineExposure($funnel);
             }
 
             $funnel->recordOffer("{$placement}:{$this->resultKey()}", $placement, $offer->name, $this->photoAllowance->freeScansUsed());
         }
+    }
+
+    private function recordHeadlineExposure(SnapFunnel $funnel): void
+    {
+        $funnel->record(SnapFunnelStage::HeadlineExposed, 'v1', [
+            'placement' => 'result',
+            'headline_arm' => $this->headlineArm,
+            'locale' => $this->headlineLocale,
+        ]);
     }
 
     private function offerForPlacement(string $placement): ?PhotoOffer

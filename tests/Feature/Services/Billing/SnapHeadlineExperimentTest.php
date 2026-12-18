@@ -21,13 +21,14 @@ it('enrolls only during the fixed UTC window', function (?string $date, bool $ac
     '84 days elapsed' => ['2027-01-01', false],
 ]);
 
-it('requires enough journeys, checkout starts and evidence to declare a winner', function (int $visitors, int $a, int $b, string $expected): void {
+it('requires enough journeys, checkout starts and evidence to declare a winner', function (int $controlViewers, int $controlCheckouts, int $personalizedCheckouts, string $expected): void {
     $control = new SnapHeadlineArm;
-    $control->viewers = $visitors;
-    $control->checkouts = $a;
+    $control->viewers = $controlViewers;
+    $control->checkouts = $controlCheckouts;
+
     $personalized = new SnapHeadlineArm;
     $personalized->viewers = 2000;
-    $personalized->checkouts = $b;
+    $personalized->checkouts = $personalizedCheckouts;
 
     expect(SnapHeadlineExperiment::decision($control, $personalized))->toBe($expected);
 })->with([
