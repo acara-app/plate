@@ -33,7 +33,7 @@ final readonly class StartGuestCheckout
         private OffersSubscriptions $offers,
     ) {}
 
-    public function handle(string $guestId, string $placement, ?int $freeScansUsed = null, ?SubscriptionProduct $product = null): string
+    public function handle(string $guestId, string $placement, ?int $freeScansUsed = null, ?SubscriptionProduct $product = null, ?string $headlineArm = null): string
     {
         $guestHash = hash('sha256', $guestId);
         $lock = Cache::lock('guest-checkout:'.$guestHash, 15);
@@ -42,7 +42,7 @@ final readonly class StartGuestCheckout
         try {
             $latest = PlanPurchase::with('product')->where('guest_hash', $guestHash)->whereNull('cancelled_at')->latest('id')->first();
 
-            $url = $this->resume($latest, $product, $freeScansUsed);
+            $url = $this->resume($latest, $product, $freeScansUsed, $headlineArm);
 
             if ($url !== null) {
                 return $url;
@@ -55,13 +55,13 @@ final readonly class StartGuestCheckout
                 return route('snap-to-track.purchase');
             }
 
-            return $this->openSession($this->createPurchase($guestHash, $placement, $product), $freeScansUsed);
+            return $this->openSession($this->createPurchase($guestHash, $placement, $product), $freeScansUsed, $headlineArm);
         } finally {
             $lock->release();
         }
     }
 
-    private function resume(?PlanPurchase $purchase, ?SubscriptionProduct $product, ?int $freeScansUsed): ?string
+    private function resume(?PlanPurchase $purchase, ?SubscriptionProduct $product, ?int $freeScansUsed, ?string $headlineArm): ?string
     {
         if (! $purchase instanceof PlanPurchase) {
             return null;
@@ -81,7 +81,7 @@ final readonly class StartGuestCheckout
 
         return match (true) {
             $purchase->canReopenCheckout() => $purchase->checkout_url,
-            $purchase->isOpeningCheckout() => $this->openSession($purchase, $freeScansUsed),
+            $purchase->isOpeningCheckout() => $this->openSession($purchase, $freeScansUsed, $headlineArm),
             default => null,
         };
     }
@@ -120,7 +120,7 @@ final readonly class StartGuestCheckout
         ]);
     }
 
-    private function openSession(PlanPurchase $purchase, ?int $freeScansUsed): string
+    private function openSession(PlanPurchase $purchase, ?int $freeScansUsed, ?string $headlineArm = null): string
     {
         $product = $purchase->product;
         $type = Str::slug($product->name);
@@ -152,6 +152,10 @@ final readonly class StartGuestCheckout
             'interval' => 'monthly',
             'placement' => $purchase->placement,
             'free_scans_used' => $freeScansUsed,
+            ...($purchase->placement === 'result' && $headlineArm !== null ? [
+                'headline_arm' => $headlineArm,
+                'purchase_id' => $purchase->id,
+            ] : []),
         ]);
 
         return $session->url;

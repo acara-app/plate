@@ -1406,6 +1406,7 @@ return [
                 'Voyez combien de calories il vous reste aujourd’hui.',
                 'Recevez des conseils personnalisés de votre coach IA.',
             ],
+            'calorie_heading' => 'Comment intégrer ce repas de :calories calories à votre journée ?',
             'start_tracking' => 'Commencer à suivre mes repas',
             'cta' => 'Continuer avec {{name}} — {{price}}/mois',
             'terms' => 'Renouvellement mensuel jusqu’à résiliation, depuis les paramètres de facturation. Aucun frais de dépassement.',
