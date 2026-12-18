@@ -138,7 +138,7 @@ it('offers Free and Starter after the first scan and counts the sheet and the pl
 
     Livewire::test('pages::snap-to-track-result')
         ->assertSeeInOrder([
-            'Know if you’re eating right every day.',
+            'How does this 490-calorie meal fit into your day?',
             'Track every meal with a photo.',
             'See how many calories you have left today.',
             'Get personalized advice from your AI coach.',
@@ -243,48 +243,24 @@ it('sends a signed-in member to the plan page when they upgrade', function (int 
         ->assertRedirect(route('checkout.start', ['product' => 7]));
 })->with(['first scan' => 1, 'last free scan' => 2]);
 
-it('keeps the headline assignment while each meal supplies its own displayed calories', function (string $guest, string $arm): void {
-    config(['acara.snap.headline_start' => today()->subDay()->toDateString()]);
-    sellPhotoPlans();
+it('updates the offer to match each meal’s displayed calorie total', function (): void {
     stubResultPhotoAllowance(used: 1);
-    session()->put('snap_to_track.analysis_guest_id', $guest);
     guestResultDraft();
-
-    $headline = $arm === 'A' ? 'Know if you’re eating right every day.' : 'How does this 490-calorie meal fit into your day?';
-    Livewire::test('pages::snap-to-track-result')->assertSee($headline)->call('offerViewed', 'result_bar');
-    $this->assertDatabaseMissing('snap_analytics_events', ['name' => SnapFunnelStage::HeadlineExposed->value]);
-    Livewire::test('pages::snap-to-track-result')->assertSee($headline)->call('offerViewed', 'result');
+    Livewire::test('pages::snap-to-track-result')->assertSee('How does this 490-calorie meal fit into your day?');
 
     $payload = AnalysisDraft::query()->sole()->payload;
     guestResultDraft(['payload' => [...$payload, 'total_calories' => 1089.6]]);
-    session()->put('snap_to_track.result.request_id', 'another-meal');
+
     Livewire::test('pages::snap-to-track-result')
-        ->assertSeeInOrder(['1,090 kcal', $arm === 'A' ? $headline : 'How does this 1,090-calorie meal fit into your day?', 'Track every meal with a photo.', 'Start tracking my meals'])
-        ->call('offerViewed', 'result');
+        ->assertSeeInOrder(['1,090 kcal', 'How does this 1,090-calorie meal fit into your day?', 'Track every meal with a photo.', 'Start tracking my meals']);
+});
 
-    $exposure = SnapAnalyticsEvent::query()->where('name', SnapFunnelStage::HeadlineExposed->value)->sole();
-    expect($exposure->properties)->toMatchArray(['placement' => 'result', 'headline_arm' => $arm]);
-})->with([
-    'control' => ['00000000-0000-4000-8000-000000000001', 'A'],
-    'personalized' => ['00000000-0000-4000-8000-000000000000', 'B'],
-]);
-
-it('keeps the original offer outside the experiment for unusable meal estimates', function (string $guest, ?float $calories): void {
-    config(['acara.snap.headline_start' => today()->subDay()->toDateString()]);
-    sellPhotoPlans();
+it('keeps the original offer for unusable meal estimates', function (?float $calories): void {
     stubResultPhotoAllowance(used: 2);
-    session()->put('snap_to_track.analysis_guest_id', $guest);
     $payload = AnalysisDraft::factory()->make()->payload;
     guestResultDraft(['payload' => [...$payload, 'total_calories' => $calories]]);
 
     Livewire::test('pages::snap-to-track-result')
         ->assertSee('Know if you’re eating right every day.')
-        ->assertSet('headlineArm', null)
-        ->call('offerViewed', 'result');
-
-    $this->assertDatabaseMissing('snap_analytics_events', ['name' => SnapFunnelStage::HeadlineExposed->value]);
-})->with([
-    'missing in control' => ['00000000-0000-4000-8000-000000000001', null],
-    'rounds to zero in personalized' => ['00000000-0000-4000-8000-000000000000', 0.4],
-    'negative' => ['00000000-0000-4000-8000-000000000000', -1.0],
-]);
+        ->assertDontSee('-calorie meal');
+})->with([null, 0.4, -1.0]);
