@@ -16,10 +16,7 @@
                 <p class="self-start rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">{{ __('common.photo_plans.free.used') }}</p>
             @endif
             <h2 id="result-offer-heading" class="text-2xl font-semibold tracking-tight text-balance">{{ __('common.photo_plans.offer.heading') }}</h2>
-            <p class="text-sm leading-relaxed text-muted-foreground">
-                {{ __('common.photo_plans.offer.save_note') }}
-                {!! e(strtr(__('common.photo_plans.offer.body'), ['@{{name}}' => $offer->name])) !!}
-            </p>
+            <p class="text-sm leading-relaxed text-muted-foreground">{{ __('common.photo_plans.offer.save_note') }}</p>
         </div>
 
         <ul class="flex flex-col gap-3">
@@ -38,23 +35,27 @@
             x-intersect:leave="actionsOnScreen.offer = false"
             class="flex flex-col gap-2"
         >
+            <p id="result-offer-price" class="text-center text-sm font-semibold">
+                {{ $offer->name }} · {{ $offer->formattedPrice }}{{ __('common.checkout_subscription.per_month') }}
+            </p>
             <x-snap-result.button
+                aria-describedby="result-offer-price result-offer-renewal"
                 variant="plan"
                 wire:click="upgrade('result')"
                 wire:loading.attr="disabled"
                 wire:target="save,upgrade,signInForPlan"
                 x-on:click="window.acaraTrack?.('snap_to_track_upgrade_click', {{ Js::from($properties) }})"
             >
-                {!! e(strtr(__('common.photo_plans.offer.get_plan'), ['@{{name}}' => $offer->name, '@{{price}}' => $offer->formattedPrice])) !!}
+                {{ __('common.photo_plans.offer.start_tracking') }}
             </x-snap-result.button>
             @error('checkout')
                 <p role="alert" class="text-center text-sm text-destructive">{{ $message }}</p>
             @enderror
             <div class="flex flex-col gap-1 text-center leading-relaxed">
+                <p id="result-offer-renewal" class="text-xs text-muted-foreground">{{ __('common.photo_plans.offer.renewal') }}</p>
                 @guest
                     <p class="text-sm font-medium">{{ __('common.photo_plans.offer.no_account') }}</p>
                 @endguest
-                <p class="text-xs text-muted-foreground">{{ __('common.photo_plans.offer.renewal') }}</p>
             </div>
             @guest
                 <button

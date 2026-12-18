@@ -332,6 +332,21 @@ it('records the free save path from the guest result', function (): void {
     expect(snapFunnelSteps(snapFunnelReport(), 'save'))->toBe([1, 1, 0, 0]);
 });
 
+it('counts each completed journey once when checkout follows a view of the result card', function (): void {
+    $view = [SnapFunnelStage::OfferViewed, ['placement' => 'result']];
+    $checkout = [SnapFunnelStage::CheckoutStarted, ['placement' => 'result']];
+    snapJourneyWithEvents([$view, $view, $checkout, $checkout]);
+    snapJourneyWithEvents([$view, [SnapFunnelStage::CheckoutStarted, ['placement' => 'result_bar']]]);
+    snapJourneyWithEvents([$checkout, $view]);
+    snapJourneyWithEvents([[SnapFunnelStage::OfferViewed, ['placement' => 'result_bar']], $checkout]);
+    snapJourneyWithEvents([$view, $checkout], ['expires_at' => now()->addDay()]);
+
+    $report = snapFunnelReport(['--days' => 30]);
+
+    expect($report['result_offer'])->toBe(['viewers' => 3, 'checkouts' => 1]);
+    $this->artisan('snap:funnel-report', ['--days' => 30])->expectsOutputToContain('1 of 3 viewers opened checkout (33.33%)')->assertSuccessful();
+});
+
 it('reports conversion and checkouts by placement only for journeys past their window', function (): void {
     $result = [SnapFunnelStage::ResultViewed];
     $paidLater = [SnapFunnelStage::FirstPayment, ['live' => true], now()->subDays(2)];
