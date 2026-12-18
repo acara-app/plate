@@ -57,6 +57,11 @@ final class FakeGuestCheckout implements ManagesGuestCheckout
         return $fake;
     }
 
+    public function scanPackPriceId(): string
+    {
+        return 'price_scan_pack';
+    }
+
     public function open(string $idempotencyKey, string $priceId, string $reference, string $successUrl, string $cancelUrl, array $metadata, string $submitMessage): GuestCheckoutSession
     {
         $beforeOpen = $this->beforeOpen;

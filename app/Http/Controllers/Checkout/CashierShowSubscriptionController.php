@@ -10,6 +10,7 @@ use App\Contracts\Billing\OffersSubscriptions;
 use App\Contracts\Services\StripeServiceContract;
 use App\Data\Billing\PhotoAnalysisContext;
 use App\Enums\SnapFunnelStage;
+use App\Models\PlanPurchase;
 use App\Models\SubscriptionProduct;
 use App\Services\Billing\SnapFunnel;
 use Illuminate\Http\Request;
@@ -72,8 +73,15 @@ final readonly class CashierShowSubscriptionController
         $fromPricing = $request->routeIs('checkout.subscription') && $request->query->has('plan');
         $allowance = resolve(ManagesPhotoAnalyses::class)->entitlement($user, PhotoAnalysisContext::guestId($request));
 
-        if ($fromPricing) {
-            $slug = $request->query('plan');
+        $showPack = $currentSubscription === null && $allowance->offersScanPack(fromPricing: true);
+        $slug = $request->query('plan');
+        $packSelected = $fromPricing && $slug === 'scan-pack';
+
+        if ($packSelected) {
+            abort_unless($showPack, 404);
+            $request->session()->forget('checkout.selected_product');
+            $this->funnel->recordOffer('pricing:scan-pack', 'pricing', PlanPurchase::SCAN_PACK, $allowance->freeScansUsed());
+        } elseif ($fromPricing) {
             $product = is_string($slug) && $slug !== '' ? $availableProducts->firstWhere('plan', $slug) : null;
             abort_unless($product instanceof SubscriptionProduct, 404);
 
@@ -111,6 +119,9 @@ final readonly class CashierShowSubscriptionController
 
         return Inertia::render('checkout/show-subscription-product', [
             'products' => $availableProducts,
+            'showPack' => $showPack,
+            'packSelected' => $packSelected,
+            'freeScansRemaining' => $allowance->mode === 'trial' && $currentSubscription === null ? $allowance->remaining : null,
             'fromPricing' => $fromPricing,
             'isGuest' => $user === null,
             'paymentPending' => $paymentPending,

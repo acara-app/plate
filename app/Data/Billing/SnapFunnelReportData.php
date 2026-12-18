@@ -17,6 +17,7 @@ final class SnapFunnelReportData extends Data
      * @param  array{journeys: int, paid: int}  $conversion
      * @param  array{viewers: int, checkouts: int}  $resultOffer
      * @param  array<string, array{checkouts: int, payments: int}>  $placements
+     * @param  array{paid: int, repeat: int, refunded: int, by_free_scans_used: array<int, array{viewers: int, paid: int}>}  $scanPacks
      * @param  array{paid: int, claimed: array<string, int>, cancelled: int, open: int}  $purchases
      * @param  array{waiting: array<string, int>, support: array<string, int>}  $openPurchases
      * @param  list<string>  $notes
@@ -38,6 +39,7 @@ final class SnapFunnelReportData extends Data
         public array $conversion,
         public array $resultOffer,
         public array $placements,
+        public array $scanPacks,
         public array $purchases,
         public array $openPurchases,
         public array $notes,

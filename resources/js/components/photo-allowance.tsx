@@ -10,6 +10,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { snapToTrack } from '@/routes';
 import checkout from '@/routes/checkout';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
@@ -139,6 +140,17 @@ export function PhotoAllowanceCard({
                             ).toLocaleString(),
                         })}
                     </p>
+                )}
+                {allowance.mode === 'pack' && allowance.exhausted && (
+                    <Button
+                        asChild
+                        variant="outline"
+                        className="h-auto min-h-11 w-full rounded-full text-center whitespace-normal text-foreground"
+                    >
+                        <a href={snapToTrack.url()}>
+                            {t('photo_plans.pack.cta')}
+                        </a>
+                    </Button>
                 )}
                 {showOffer && offer && (
                     <div
