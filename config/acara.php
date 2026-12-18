@@ -43,6 +43,7 @@ return [
         'free_trial_scans' => 2,
         'cost_alert_usd' => 0.03,
         'journey_days' => 7,
+        'headline_start' => env('SNAP_HEADLINE_START'),
         'guest_cookie_days' => 365,
     ],
 

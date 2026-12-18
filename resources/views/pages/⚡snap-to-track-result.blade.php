@@ -15,6 +15,8 @@ use App\Enums\DietType;
 use App\Enums\PhotoPlan;
 use App\Enums\SnapFunnelStage;
 use App\Services\Billing\SnapFunnel;
+use App\Services\Billing\SnapHeadlineExperiment;
+use App\Utilities\LanguageUtil;
 use Livewire\Attributes\Async;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -46,6 +48,12 @@ class extends Component
     #[Locked]
     public ?string $draftToken = null;
 
+    #[Locked]
+    public ?string $headlineArm = null;
+
+    #[Locked]
+    public ?string $headlineLocale = null;
+
     public function mount(RestoreAnalysisDraftAction $restore, SnapFunnel $funnel): void
     {
         $token = $this->resultDraftToken();
@@ -64,7 +72,7 @@ class extends Component
             return;
         }
 
-        $analysis = $resolution->status === AnalysisDraftStatus::Restored ? $resolution->analysis() : null;
+        $analysis = $resolution->status === AnalysisDraftStatus::Restored ? $resolution->previewAnalysis() : null;
 
         if ($analysis === null) {
             session()->forget('snap_to_track.result');
@@ -76,6 +84,12 @@ class extends Component
         $requestId = session('snap_to_track.result.request_id');
         $this->draftToken = $token;
         $this->analysis = $analysis->toArray();
+        if (auth()->guest()) {
+            $this->headlineArm = SnapHeadlineExperiment::assign($this->guestId(), $analysis->totalCalories);
+            if (SnapHeadlineExperiment::enrolling()) {
+                $this->headlineLocale = request()->getPreferredLanguage(LanguageUtil::keys());
+            }
+        }
         $this->analysisRequestId = is_string($requestId) ? $requestId : null;
         $this->analyzedAt = $resolution->draft?->created_at->toIso8601String();
         $funnel->record(SnapFunnelStage::ResultViewed, $this->resultKey());
@@ -125,7 +139,8 @@ class extends Component
         }
 
         $freeScansUsed = $this->photoAllowance->freeScansUsed();
-        $funnel->recordOffer("{$placement}:{$this->resultKey()}", $placement, $offer->name, $freeScansUsed, clicked: true);
+        $arm = $placement === 'result' ? $this->headlineArm : null;
+        $funnel->recordOffer("{$placement}:{$this->resultKey()}", $placement, $offer->name, $freeScansUsed, clicked: true, headlineArm: $arm);
         $guestId = $this->guestId();
 
         if (auth()->check() || $guestId === null) {
@@ -135,7 +150,7 @@ class extends Component
         }
 
         try {
-            $this->redirect($startCheckout->handle($guestId, $placement, $freeScansUsed));
+            $this->redirect($startCheckout->handle($guestId, $placement, $freeScansUsed, headlineArm: $arm));
         } catch (Throwable $exception) {
             report($exception);
             $funnel->record(SnapFunnelStage::CheckoutFailed, "{$placement}:{$this->resultKey()}", ['reason' => 'error']);
@@ -163,6 +178,14 @@ class extends Component
         $offer = $this->offerForPlacement($placement);
 
         if ($offer !== null) {
+            if ($placement === 'result' && $this->headlineArm !== null) {
+                $funnel->record(SnapFunnelStage::HeadlineExposed, 'v1', [
+                    'placement' => 'result',
+                    'headline_arm' => $this->headlineArm,
+                    'locale' => $this->headlineLocale,
+                ]);
+            }
+
             $funnel->recordOffer("{$placement}:{$this->resultKey()}", $placement, $offer->name, $this->photoAllowance->freeScansUsed());
         }
     }
@@ -202,6 +225,7 @@ class extends Component
 @php
     $amount = static fn (float|int|null $value): string => rtrim(rtrim(number_format((float) $value, 1), '0'), '.');
     $kcal = static fn (float|int|null $value): string => number_format(round((float) $value));
+    $mealCalories = round($analysis['total_calories'] ?? 0) > 0 ? $kcal($analysis['total_calories']) : '—';
     $photoAllowance = $this->photoAllowance;
     $goals = $this->goals;
     $gutter = 'pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] sm:pl-[max(1.5rem,env(safe-area-inset-left))]';
@@ -370,12 +394,12 @@ class extends Component
                         <div class="flex min-w-0 flex-col gap-1">
                             <h2 id="calorie-goal-heading" class="text-sm text-muted-foreground">Daily calories</h2>
                             <p class="flex flex-wrap items-baseline gap-x-1.5">
-                                <span class="text-5xl font-bold tracking-tight tabular-nums">{{ $kcal($analysis['total_calories']) }}</span>
+                                <span class="text-5xl font-bold tracking-tight tabular-nums">{{ $mealCalories }}</span>
                                 <span class="text-base text-muted-foreground tabular-nums">/ {{ number_format($goals->calories) }} kcal</span>
                             </p>
                         </div>
                         <x-snap-result.progress-ring :value="$analysis['total_calories'] / $goals->calories" :size="88" :stroke="10">
-                            <span class="text-sm font-semibold tabular-nums">{{ round($analysis['total_calories'] / $goals->calories * 100) }}%</span>
+                            <span class="text-sm font-semibold tabular-nums">{{ $mealCalories === '—' ? '—' : round($analysis['total_calories'] / $goals->calories * 100).'%' }}</span>
                         </x-snap-result.progress-ring>
                     </section>
                     <p class="px-2 text-xs leading-relaxed text-muted-foreground">{{ number_format($goals->calories) }} kcal and the macro targets are a general reference, not goals calculated for you. Create a free account to set your own.</p>
@@ -433,7 +457,7 @@ class extends Component
                             <div class="flex min-w-0 flex-1 flex-col gap-1.5">
                                 <h3 class="line-clamp-2 leading-snug font-semibold break-words">{{ $title }}</h3>
                                 <p class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                    <span class="text-lg font-semibold text-primary tabular-nums">{{ $kcal($analysis['total_calories']) }} kcal</span>
+                                    <span class="text-lg font-semibold text-primary tabular-nums">{{ $mealCalories }} kcal</span>
                                     <span class="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">AI estimate</span>
                                 </p>
                                 <time class="text-xs text-muted-foreground tabular-nums" :datetime="at.toISOString()" x-text="time"></time>
@@ -563,7 +587,14 @@ class extends Component
                     </section>
                 @endif
 
-                <x-snap-result.offer :allowance="$photoAllowance" :offer="$barOffer" :result-key="$this->resultKey()" />
+                <x-snap-result.offer
+                    :allowance="$photoAllowance"
+                    :offer="$barOffer"
+                    :result-key="$this->resultKey()"
+                    :headline-arm="$headlineArm"
+                    :locale="$headlineLocale"
+                    :calories="$mealCalories"
+                />
 
                 <p class="px-2 text-xs leading-relaxed text-muted-foreground">{{ App\Services\AiTransparency::carbBoundaryNotice() }}</p>
 

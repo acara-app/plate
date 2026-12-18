@@ -414,3 +414,60 @@ it('prints the funnel and the stage definitions', function (): void {
         ->expectsOutputToContain(SnapFunnelStage::FirstPayment->value)
         ->assertSuccessful();
 });
+
+it('attributes one completed checkout to the visible headline despite repeated impressions, clicks and webhook deliveries', function (): void {
+    config(['acara.snap.headline_start' => today()->subDay()->toDateString()]);
+    FakeGuestCheckout::install();
+    offerStarterInSnapJourney(sellPhotoPlans(), used: 1);
+    $token = Str::random(64);
+    AnalysisDraft::factory()->create(['token_hash' => AnalysisDraft::hashToken($token)]);
+    session()->put('snap_to_track.analysis_guest_id', '00000000-0000-4000-8000-000000000000');
+    session()->put('snap_to_track.result', ['draft' => $token, 'request_id' => (string) Str::uuid()]);
+
+    Livewire::test('pages::snap-to-track-result')
+        ->call('offerViewed', 'result_bar')
+        ->call('offerViewed', 'result')
+        ->call('offerViewed', 'result')
+        ->call('upgrade', 'result')
+        ->assertRedirect('https://checkout.stripe.com/c/pay/cs_test_guest_1');
+    Livewire::test('pages::snap-to-track-result')->call('upgrade', 'result');
+    $webhook = ['type' => 'checkout.session.completed', 'livemode' => true, 'data' => ['object' => ['id' => 'cs_test_guest_1']]];
+    sendSignedStripeWebhook($webhook)->assertSuccessful();
+    sendSignedStripeWebhook($webhook)->assertSuccessful();
+
+    $this->artisan('snap:headline-report')->expectsOutputToContain('Decision: pending')->assertSuccessful();
+    Artisan::call('snap:headline-report', ['--json' => true]);
+    $report = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
+    expect($report['arms']['A']['checkout_starts']['denominator'])->toBe(0)
+        ->and($report['arms']['B']['checkout_starts'])->toBe(['count' => 1, 'denominator' => 1, 'percent' => 100])
+        ->and($report['arms']['B']['upgrade_clicks']['count'])->toBe(1)
+        ->and($report['arms']['B']['checkout_completions']['count'])->toBe(1)
+        ->and($report['arms']['B']['first_payments']['denominator'])->toBe(0);
+    expect(SnapAnalyticsEvent::query()->where('name', SnapFunnelStage::CheckoutCompleted->value)->count())->toBe(1);
+});
+
+it('compares concurrent exposed journeys only and closes the payment window seven days after journey start', function (): void {
+    config(['acara.snap.headline_start' => today()->subDays(100)->toDateString()]);
+    $start = today()->subDays(40);
+    $journey = ['started_at' => $start, 'expires_at' => $start->copy()->addWeek()];
+    $a = ['placement' => 'result', 'headline_arm' => 'A'];
+    $b = ['placement' => 'result', 'headline_arm' => 'B'];
+    $view = [SnapFunnelStage::HeadlineExposed, $a];
+    $checkout = [SnapFunnelStage::CheckoutStarted, $a + ['purchase_id' => 'first']];
+    $paid = [SnapFunnelStage::FirstPayment, ['live' => true]];
+    snapJourneyWithEvents([$view, $checkout, $checkout, [SnapFunnelStage::MealSaved], $paid], $journey);
+    snapJourneyWithEvents([$checkout, $view, [SnapFunnelStage::CheckoutStarted, ['placement' => 'result_bar']], [...$paid, $start->copy()->addWeek()]], $journey);
+    snapJourneyWithEvents([[SnapFunnelStage::HeadlineExposed, $b], $checkout, [SnapFunnelStage::CheckoutStarted, ['placement' => 'result']]], $journey);
+    snapJourneyWithEvents([[SnapFunnelStage::OfferViewed, $a], $checkout], $journey);
+    snapJourneyWithEvents([$view, $checkout], $journey + ['internal' => true]);
+    snapJourneyWithEvents([$view, [SnapFunnelStage::FirstPayment, ['live' => false]]], $journey);
+
+    Artisan::call('snap:headline-report', ['--json' => true]);
+    $report = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
+
+    expect($report['decision'])->toBe('inconclusive')
+        ->and($report['arms']['A']['checkout_starts'])->toBe(['count' => 1, 'denominator' => 2, 'percent' => 50])
+        ->and($report['arms']['A']['meal_saves']['count'])->toBe(1)
+        ->and($report['arms']['A']['first_payments'])->toBe(['count' => 1, 'denominator' => 2, 'percent' => 50])
+        ->and($report['arms']['B']['checkout_starts'])->toBe(['count' => 0, 'denominator' => 1, 'percent' => 0]);
+});

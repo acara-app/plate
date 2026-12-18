@@ -14,6 +14,20 @@ final readonly class AnalysisDraftResolutionData
         public ?AnalysisDraft $draft = null,
     ) {}
 
+    public function previewAnalysis(): ?FoodAnalysisData
+    {
+        if ($this->draft === null) {
+            return null;
+        }
+
+        $payload = $this->draft->payload;
+        if (! is_numeric($payload['total_calories'] ?? null) || ! is_finite((float) $payload['total_calories'])) {
+            $payload['total_calories'] = 0.0;
+        }
+
+        return FoodAnalysisData::from($payload);
+    }
+
     public function analysis(): ?FoodAnalysisData
     {
         if (! $this->draft instanceof AnalysisDraft) {
