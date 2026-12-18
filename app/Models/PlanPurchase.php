@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Services\Billing\StripeBilling;
 use Carbon\CarbonInterface;
 use Database\Factories\PlanPurchaseFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -14,11 +15,18 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 /**
  * @property-read string $id
- * @property int $subscription_product_id
+ * @property int|null $subscription_product_id
+ * @property string|null $stripe_payment_intent_id
+ * @property int|null $scan_trial_id
+ * @property int|null $free_scans_used
+ * @property bool|null $livemode
+ * @property CarbonInterface|null $refunded_at
+ * @property-read int $scans_count
  * @property string|null $stripe_price_id
  * @property string|null $snap_journey_id
  * @property string $guest_hash
@@ -41,7 +49,7 @@ use Illuminate\Support\Str;
  * @property int|null $user_id
  * @property CarbonInterface|null $claimed_at
  * @property string|null $claim_method
- * @property-read SubscriptionProduct $product
+ * @property-read SubscriptionProduct|null $product
  * @property-read User|null $user
  * @property-read SnapJourney|null $journey
  * @property-read CarbonInterface $created_at
@@ -55,6 +63,14 @@ final class PlanPurchase extends Model
 
     use HasUlids;
     use MassPrunable;
+
+    public const string SCAN_PACK = '15 scans';
+
+    public const string SCAN_PACK_LOOKUP_KEY = 'acara-plate-15-scans-usd-v1';
+
+    public const int SCAN_PACK_CENTS = 199;
+
+    public const int SCAN_PACK_SIZE = 15;
 
     public const int CLAIM_LINK_MINUTES = 60;
 
@@ -87,6 +103,22 @@ final class PlanPurchase extends Model
         ])->save();
 
         return $token;
+    }
+
+    public function isScanPack(): bool
+    {
+        return $this->subscription_product_id === null;
+    }
+
+    public function productName(): string
+    {
+        return $this->product->name ?? self::SCAN_PACK;
+    }
+
+    /** @return HasMany<SnapPhotoRequest, $this> */
+    public function scans(): HasMany
+    {
+        return $this->hasMany(SnapPhotoRequest::class, 'scan_pack_id');
     }
 
     public function isPaid(): bool
@@ -202,11 +234,22 @@ final class PlanPurchase extends Model
             'checkout_expires_at' => 'datetime',
             'checkout_returned_at' => 'datetime',
             'paid_at' => 'datetime',
+            'livemode' => 'boolean',
+            'scan_trial_id' => 'integer',
+            'free_scans_used' => 'integer',
+            'refunded_at' => 'datetime',
             'cancelled_at' => 'datetime',
             'claim_token_expires_at' => 'datetime',
             'claim_link_sent_at' => 'datetime',
             'claimed_at' => 'datetime',
         ];
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function scanPacks(Builder $query): void
+    {
+        $query->whereNull('subscription_product_id')->where('livemode', StripeBilling::liveMode());
     }
 
     /**

@@ -16,8 +16,8 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 new
-#[Layout('layouts.mini-app', ['bodyClass' => 'bg-muted text-foreground', 'viewport' => 'width=device-width, initial-scale=1, viewport-fit=cover', 'themeColor' => '#f5f5f5', 'metaDescription' => 'Your Acara Plate plan checkout.'])]
-#[Title('Your plan | Acara Plate')]
+#[Layout('layouts.mini-app', ['bodyClass' => 'bg-muted text-foreground', 'viewport' => 'width=device-width, initial-scale=1, viewport-fit=cover', 'themeColor' => '#f5f5f5', 'metaDescription' => 'Your Acara Plate checkout.'])]
+#[Title('Your purchase | Acara Plate')]
 class extends Component
 {
     #[Locked]
@@ -39,7 +39,7 @@ class extends Component
             return;
         }
 
-        $returnPurchase = request()->query('purchase', $purchase->placement === 'pricing' ? null : $purchase->id);
+        $returnPurchase = request()->query('purchase', $purchase->placement === 'pricing' || $purchase->isScanPack() ? null : $purchase->id);
         if (request()->has('checkout') && $returnPurchase !== $purchase->id) {
             $this->redirect(route('snap-to-track.purchase'));
 
@@ -100,7 +100,7 @@ class extends Component
         }
 
         try {
-            $this->redirect($startCheckout->handle($guestId, $purchase->placement, product: $purchase->product));
+            $this->redirect($startCheckout->handle($guestId, $purchase->placement, product: $purchase->product, scanPack: $purchase->isScanPack()));
         } catch (Throwable $exception) {
             report($exception);
             $this->addError('checkout', 'We could not open checkout just now. Please try again.');
@@ -148,13 +148,15 @@ class extends Component
     $gutter = 'pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] sm:pl-[max(1.5rem,env(safe-area-inset-left))]';
     $press = 'touch-manipulation select-none [-webkit-touch-callout:none] transition duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100';
     $ring = 'outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50';
-    $planLabel = $purchase instanceof PlanPurchase
-        ? strtr(__('common.photo_plans.offer.get_plan'), ['{{name}}' => $purchase->product->name, '{{price}}' => $purchase->product->formatted_price])
-        : null;
+    $planLabel = match (true) {
+        ! $purchase instanceof PlanPurchase => null,
+        $purchase->isScanPack() => __('common.photo_plans.pack.cta'),
+        default => strtr(__('common.photo_plans.offer.get_plan'), ['{{name}}' => $purchase->productName(), '{{price}}' => $purchase->product?->formatted_price]),
+    };
     $mealWaiting = is_string(session('snap_to_track.result.draft'));
     $supportUrl = $purchase instanceof PlanPurchase
-        ? App\Utilities\SupportEmailLink::make('Wrong checkout email for '.$purchase->product->name.' ('.$purchase->reference().')', [
-            'I paid for '.$purchase->product->name.', but I entered the wrong email at checkout.',
+        ? App\Utilities\SupportEmailLink::make('Wrong checkout email for '.$purchase->productName().' ('.$purchase->reference().')', [
+            'I paid for '.$purchase->productName().', but I entered the wrong email at checkout.',
             '',
             'Purchase reference: '.$purchase->reference(),
             'Correct email: ',
@@ -192,7 +194,7 @@ class extends Component
                 @endif
             @elseif ($state === 'paid')
                 <p class="self-start rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary">Payment received</p>
-                <h1 class="text-2xl font-semibold tracking-tight text-balance">Activate {{ $purchase->product->name }}</h1>
+                <h1 class="text-2xl font-semibold tracking-tight text-balance">Activate {{ $purchase->productName() }}</h1>
                 @session('snap_to_track.google_error')
                     <p role="alert" class="text-sm text-destructive">{{ $value }}</p>
                 @endsession
@@ -224,8 +226,8 @@ class extends Component
                     Can't find it? Check your spam folder. Wrong email? Write to <a href="{{ $supportUrl }}" class="font-medium text-primary underline underline-offset-4">support@acara.app</a> and mention reference {{ $purchase->reference() }}.
                 </p>
             @elseif ($state === 'claimed')
-                <p class="self-start rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary">{{ $purchase->product->name }} is active</p>
-                <h1 class="text-2xl font-semibold tracking-tight">Your plan is ready</h1>
+                <p class="self-start rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary">{{ $purchase->productName() }} is active</p>
+                <h1 class="text-2xl font-semibold tracking-tight">{{ $purchase->isScanPack() ? 'Your scans are ready' : 'Your plan is ready' }}</h1>
                 @if (auth()->check() && auth()->id() === $purchase->user_id)
                     <x-snap-result.button :href="route('snap-to-track.index')">
                         <x-snap-result.icon name="camera" />
@@ -246,13 +248,13 @@ class extends Component
                 @error('checkout')
                     <p role="alert" class="text-sm text-destructive">{{ $message }}</p>
                 @enderror
-                <p class="text-center text-xs leading-relaxed text-muted-foreground">{{ __('common.photo_plans.offer.renewal') }}</p>
+                <p class="text-center text-xs leading-relaxed text-muted-foreground">{{ __($purchase->isScanPack() ? 'common.photo_plans.pack.terms' : 'common.photo_plans.offer.renewal') }}</p>
                 <x-snap-result.button variant="plain" class="bg-muted" :href="$mealWaiting ? route('snap-to-track.result') : route('snap-to-track')">
                     {{ $mealWaiting ? 'Back to your meal' : 'Back to Snap to Track' }}
                 </x-snap-result.button>
             @else
                 <h1 class="text-2xl font-semibold tracking-tight">Nothing to show here yet</h1>
-                <p class="text-sm leading-relaxed text-muted-foreground">We could not find a plan checkout in this browser. If you already paid, check your inbox for your activation link.</p>
+                <p class="text-sm leading-relaxed text-muted-foreground">We could not find a checkout in this browser. If you already paid, check your inbox for your activation link.</p>
                 <x-snap-result.button :href="route('snap-to-track')">
                     <x-snap-result.icon name="camera" />
                     Back to Snap to Track

@@ -8,6 +8,7 @@ use App\Contracts\Billing\ManagesGuestCheckout;
 use App\Enums\PlanPurchaseClaim;
 use App\Models\PlanPurchase;
 use App\Models\User;
+use App\Services\Billing\MeteredPhotoAnalyses;
 use App\Services\Billing\SnapFunnel;
 use Illuminate\Support\Facades\DB;
 use Laravel\Cashier\Subscription;
@@ -20,6 +21,7 @@ final readonly class ClaimPlanPurchase
         private ManagesGuestCheckout $checkout,
         private SyncStripeSubscription $syncSubscription,
         private SnapFunnel $funnel,
+        private MeteredPhotoAnalyses $analyses,
     ) {}
 
     public function handle(PlanPurchase $purchase, User $user, string $method): PlanPurchaseClaim
@@ -33,6 +35,10 @@ final readonly class ClaimPlanPurchase
         }
 
         $user->refresh();
+        if ($purchase->isScanPack()) {
+            return $this->claimScanPack($purchase, $user, $method);
+        }
+
         $customerId = $purchase->stripe_customer_id;
         $subscriptionId = $purchase->stripe_subscription_id;
 
@@ -95,6 +101,36 @@ final readonly class ClaimPlanPurchase
         $this->funnel->recordClaim($purchase, $user, $method);
 
         return PlanPurchaseClaim::Claimed;
+    }
+
+    private function claimScanPack(PlanPurchase $purchase, User $user, string $method): PlanPurchaseClaim
+    {
+        $claimed = DB::transaction(function () use ($purchase, $user, $method): bool {
+            $updated = PlanPurchase::query()->scanPacks()->whereKey($purchase->id)->whereNotNull('paid_at')
+                ->whereNotNull('stripe_payment_intent_id')->whereNull('claimed_at')->whereNull('cancelled_at')
+                ->update(['user_id' => $user->id, 'claimed_at' => now(), 'claim_method' => $method]);
+
+            if ($updated === 1 && $purchase->scan_trial_id !== null) {
+                $purchase->update(['scan_trial_id' => $this->analyses->attachTrial($user, $purchase->scan_trial_id)]);
+            }
+
+            return $updated === 1;
+        }, 3);
+
+        if ($claimed) {
+            $this->funnel->recordClaim($purchase, $user, $method);
+
+            return PlanPurchaseClaim::Claimed;
+        }
+
+        $purchase->refresh();
+
+        return match (true) {
+            $purchase->isCancelled() => PlanPurchaseClaim::Cancelled,
+            ! $purchase->isClaimed() => throw new LogicException('Only paid purchases can be claimed.'),
+            $purchase->user_id === $user->id => PlanPurchaseClaim::Claimed,
+            default => PlanPurchaseClaim::ClaimedElsewhere,
+        };
     }
 
     private function conflict(User $user, string $customerId, string $subscriptionId): ?PlanPurchaseClaim

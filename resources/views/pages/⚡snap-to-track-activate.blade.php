@@ -25,8 +25,8 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 new
-#[Layout('layouts.mini-app', ['bodyClass' => 'bg-muted text-foreground', 'viewport' => 'width=device-width, initial-scale=1, viewport-fit=cover', 'themeColor' => '#f5f5f5', 'metaDescription' => 'Activate your Acara Plate plan.'])]
-#[Title('Activate your plan | Acara Plate')]
+#[Layout('layouts.mini-app', ['bodyClass' => 'bg-muted text-foreground', 'viewport' => 'width=device-width, initial-scale=1, viewport-fit=cover', 'themeColor' => '#f5f5f5', 'metaDescription' => 'Activate your Acara Plate purchase.'])]
+#[Title('Activate your purchase | Acara Plate')]
 class extends Component
 {
     #[Locked]
@@ -161,7 +161,7 @@ class extends Component
             $outcome = $claimPurchase->handle($purchase, $user, 'email_link');
         } catch (Throwable $exception) {
             report($exception);
-            $this->addError('activate', 'We could not activate your plan just now. Please try again.');
+            $this->addError('activate', 'We could not activate your purchase just now. Please try again.');
 
             return;
         }
@@ -274,7 +274,7 @@ class extends Component
             return;
         } catch (Throwable $exception) {
             report($exception);
-            $this->returnToPurchase('We could not activate your plan just now. Please try again.');
+            $this->returnToPurchase('We could not activate your purchase just now. Please try again.');
 
             return;
         }
@@ -310,7 +310,7 @@ class extends Component
 @php
     $purchase = $this->purchase;
     $state = $this->state;
-    $plan = $purchase?->product->name ?? 'Starter';
+    $plan = $purchase?->productName() ?? 'Starter';
     $gutter = 'pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] sm:pl-[max(1.5rem,env(safe-area-inset-left))]';
     $press = 'touch-manipulation select-none [-webkit-touch-callout:none] transition duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100';
     $ring = 'outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50';
@@ -347,7 +347,7 @@ class extends Component
                 <p class="self-start rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary">Payment received</p>
                 <h1 class="text-2xl font-semibold tracking-tight">Activate {{ $plan }}</h1>
                 <p class="text-sm leading-relaxed text-muted-foreground">
-                    Your plan is paid. We'll set up your free Acara Plate account for <span class="font-medium wrap-anywhere text-foreground">{{ $purchase->email }}</span> so you can keep logging meals from photos.
+                    {{ $purchase->isScanPack() ? 'Your scans are paid for.' : 'Your plan is paid.' }} We'll set up your free Acara Plate account for <span class="font-medium wrap-anywhere text-foreground">{{ $purchase->email }}</span> so you can keep logging meals from photos.
                 </p>
                 <div class="flex flex-col gap-3">
                     <label for="accepted_disclaimer" class="{{ $consent }}">

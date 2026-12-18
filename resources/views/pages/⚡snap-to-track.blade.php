@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Actions\Billing\StartGuestCheckout;
 use App\Actions\FailPhotoAnalysis;
-use App\Actions\PrepareSnapToTrackUpgrade;
 use App\Actions\RetryPhotoAnalysis;
 use App\Actions\ShrinkOversizedPhoto;
 use App\Actions\StartPhotoAnalysis;
@@ -12,6 +11,7 @@ use App\Data\Billing\PhotoAnalysisContext;
 use App\Enums\SnapFunnelStage;
 use App\Models\AnalysisDraft;
 use App\Models\PhotoAnalysisRequest;
+use App\Models\PlanPurchase;
 use App\Services\Billing\SnapFunnel;
 use App\Utilities\Base64Image;
 use App\Utilities\CountryUtil;
@@ -95,39 +95,23 @@ class extends Component
         return resolve(\App\Contracts\Billing\ManagesPhotoAnalyses::class)->entitlement(auth()->user(), $this->analysisGuestId());
     }
 
-    public function upgrade(PrepareSnapToTrackUpgrade $prepareUpgrade, StartGuestCheckout $startCheckout): void
+    public function upgrade(StartGuestCheckout $startCheckout): void
     {
-        $placement = 'wall';
-        $offer = $this->photoAllowance->offer;
-        $freeScansUsed = $this->photoAllowance->freeScansUsed();
-        $this->funnel->recordOffer($placement, $placement, $offer?->name, $freeScansUsed, clicked: true);
-
-        if (auth()->check()) {
-            $this->redirect($prepareUpgrade->handle($offer));
-
+        if (! $this->photoAllowance->exhausted || ! $this->photoAllowance->offersScanPack()) {
             return;
         }
 
+        $placement = 'wall';
+        $freeScansUsed = $this->photoAllowance->freeScansUsed();
+        $this->funnel->recordOffer($placement, $placement, PlanPurchase::SCAN_PACK, $freeScansUsed, clicked: true);
+
         try {
-            $this->redirect($startCheckout->handle($this->analysisGuestId(), $placement, $freeScansUsed));
+            $this->redirect($startCheckout->handle($this->analysisGuestId(), $placement, $freeScansUsed, scanPack: true));
         } catch (Throwable $exception) {
             report($exception);
             $this->funnel->record(SnapFunnelStage::CheckoutFailed, $placement, ['reason' => 'error']);
             $this->addError('checkout', 'We could not open checkout just now. Please try again.');
         }
-    }
-
-    public function signInForPlan(PrepareSnapToTrackUpgrade $prepareUpgrade): void
-    {
-        $offer = $this->photoAllowance->offer;
-
-        if (auth()->check() || $offer === null) {
-            return;
-        }
-
-        $prepareUpgrade->handle($offer);
-
-        $this->redirect(route('checkout.start', ['product' => $offer->productId, 'returning' => 1]));
     }
 
     #[Async]
@@ -136,11 +120,11 @@ class extends Component
     {
         $allowance = $this->photoAllowance;
 
-        if (! $allowance->canUpgrade || $allowance->offer === null || ! $allowance->exhausted) {
+        if (! $allowance->exhausted || ! $allowance->offersScanPack()) {
             return;
         }
 
-        $this->funnel->recordOffer('wall', 'wall', $allowance->offer->name, $allowance->freeScansUsed());
+        $this->funnel->recordOffer('wall', 'wall', PlanPurchase::SCAN_PACK, $allowance->freeScansUsed());
     }
 
     public function _startUpload($name, $fileInfo, $isMultiple): void
@@ -1121,7 +1105,9 @@ class extends Component
                                     <p role="alert" class="text-center text-sm text-red-300">{{ $message }}</p>
                                 @enderror
 
-                                @if ($photoAllowance->enabled && $photoAllowance->mode === 'trial')
+                                @if ($photoAllowance->mode === 'pack')
+                                    <p id="scan-terms" class="text-center text-sm font-medium text-white">{{ __('common.photo_plans.pack.remaining', ['count' => $photoAllowance->remaining]) }}</p>
+                                @elseif ($photoAllowance->enabled && in_array($photoAllowance->mode, ['trial', 'linked'], true))
                                     <div class="flex flex-col gap-1 text-center text-sm">
                                         @if ($photoAllowance->used > 0)
                                             <p class="font-medium text-white">{!! e(strtr(__('common.photo_plans.free.remaining_'.($photoAllowance->remaining === 1 ? 'one' : 'other')), ['@{{count}}' => (string) $photoAllowance->remaining])) !!}</p>

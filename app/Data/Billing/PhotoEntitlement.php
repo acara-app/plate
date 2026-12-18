@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Data\Billing;
 
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
 
 final class PhotoEntitlement extends Data
@@ -24,9 +25,20 @@ final class PhotoEntitlement extends Data
         public bool $canUpgrade = false,
         public ?PhotoOffer $offer = null,
         public ?string $variant = null,
+        #[Hidden] public ?int $trialId = null,
+        #[Hidden] public ?int $trialUsed = null,
     ) {
         $this->remaining = $this->limit === null ? null : max(0, $this->limit - $this->used);
         $this->exhausted = $this->limit !== null && $this->used >= $this->limit;
+    }
+
+    public function offersScanPack(bool $fromPricing = false): bool
+    {
+        return $this->enabled && match ($this->mode) {
+            'trial' => $fromPricing || $this->used > 0,
+            'pack' => $this->exhausted,
+            default => false,
+        };
     }
 
     public function remaining(): ?int
@@ -58,6 +70,6 @@ final class PhotoEntitlement extends Data
 
     public function freeScansUsed(): ?int
     {
-        return $this->mode === 'trial' ? $this->used : null;
+        return $this->mode === 'trial' ? $this->used : $this->trialUsed;
     }
 }

@@ -23,7 +23,7 @@ final class PlanPurchaseClaimLinkNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject("Activate your {$this->planName} plan")
+            ->subject($this->planName === PlanPurchase::SCAN_PACK ? 'Activate your 15 scans' : "Activate your {$this->planName} plan")
             ->greeting("Thanks for choosing {$this->planName}!")
             ->line("Your payment went through. Tap the button to activate {$this->planName} and keep logging meals from photos.")
             ->action("Activate {$this->planName}", $this->link)

@@ -9,6 +9,7 @@ use App\Enums\SnapFunnelStage;
 use App\Models\PlanPurchase;
 use App\Models\SnapAnalyticsEvent;
 use App\Models\SnapJourney;
+use App\Services\Billing\SnapFunnel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -84,13 +85,12 @@ final readonly class BuildSnapFunnelReport
                 ->toBase(),
         ]);
 
-        /** @var Collection<int, Collection<int, SnapAnalyticsEvent>> $matured */
-        $matured = $journeys
-            ->reject(fn (SnapJourney $journey): bool => $journey->expires_at->isFuture()
-                || (! $includeInternal && $journey->events->contains(fn (SnapAnalyticsEvent $event): bool => $this->isTestPayment($event))))
-            ->map(fn (SnapJourney $journey): Collection => $timelines->get($journey->id, collect()))
-            ->values()
-            ->toBase();
+        $eligible = $journeys->reject(fn (SnapJourney $journey): bool => ! $includeInternal
+            && $journey->events->contains(fn (SnapAnalyticsEvent $event): bool => $this->isTestPayment($event)));
+
+        $matured = $eligible->reject(fn (SnapJourney $journey): bool => $journey->expires_at->isFuture());
+
+        $maturedTimelines = $timelines->only($matured->modelKeys())->values();
 
         $ledgerStart = SnapJourney::query()->min('started_at');
         $ledgerStartedAt = is_string($ledgerStart) ? CarbonImmutable::parse($ledgerStart) : null;
@@ -109,9 +109,10 @@ final readonly class BuildSnapFunnelReport
             problems: $this->problems($timelines->values()),
             rawEvents: $this->tally($timelines->flatMap(fn (Collection $events): array => $events->map(fn (SnapAnalyticsEvent $event): string => $event->name)->all())),
             payments: $this->payments($from, $to),
-            conversion: $this->conversion($matured),
-            resultOffer: $this->resultOffer($matured),
-            placements: $this->placements($matured),
+            conversion: $this->conversion($maturedTimelines),
+            resultOffer: $this->resultOffer($maturedTimelines),
+            placements: $this->placements($maturedTimelines),
+            scanPacks: $this->scanPacks($from, $to, $includeInternal, $timelines->only($eligible->modelKeys())->values()),
             purchases: $this->purchases($from, $to, $includeInternal),
             openPurchases: $this->openPurchases($to, $includeInternal),
             notes: [
@@ -334,6 +335,10 @@ final readonly class BuildSnapFunnelReport
             return null;
         }
 
+        if (isset($payment->properties['placement'])) {
+            return $this->placement($payment);
+        }
+
         return $this->placement($events->last(fn (SnapAnalyticsEvent $event): bool => $event->name === SnapFunnelStage::CheckoutStarted->value
             && $event->created_at->lessThanOrEqualTo($payment->created_at)));
     }
@@ -345,9 +350,58 @@ final readonly class BuildSnapFunnelReport
         }
 
         $placement = $this->property($checkout, 'placement') ?? 'plan page';
+        if ($this->property($checkout, 'plan') === SnapFunnel::plan(PlanPurchase::SCAN_PACK)) {
+            $placement .= ' · 15 scans';
+        }
         $freeScans = $checkout->properties['free_scans_used'] ?? null;
 
         return is_int($freeScans) ? "{$placement} · after {$freeScans} free ".Str::plural('scan', $freeScans) : $placement;
+    }
+
+    /**
+     * @param  Collection<int, Collection<int, SnapAnalyticsEvent>>  $timelines
+     * @return array{paid: int, repeat: int, refunded: int, by_free_scans_used: array<int, array{viewers: int, paid: int}>}
+     */
+    private function scanPacks(CarbonImmutable $from, CarbonImmutable $to, bool $includeInternal, Collection $timelines): array
+    {
+        $packs = PlanPurchase::query()->whereNull('subscription_product_id')->whereNotNull('paid_at');
+
+        if (! $includeInternal) {
+            $packs->where('livemode', true)
+                ->whereNotIn('email', config()->array('sponsors.admin_emails'))
+                ->whereDoesntHave('journey', fn (Builder $query): Builder => $query->where('internal', true))
+                ->whereDoesntHave('user', fn (Builder $query): Builder => $query->whereIn('email', config()->array('sponsors.admin_emails')));
+        }
+
+        $orders = (clone $packs)->whereBetween('paid_at', [$from, $to]);
+        $prior = PlanPurchase::query()->fromSub((clone $packs)->select(['id', 'user_id', 'email', 'paid_at']), 'prior')
+            ->where(fn (Builder $query): Builder => $query->whereColumn('prior.paid_at', '<', 'plan_purchases.paid_at')
+                ->orWhere(fn (Builder $tie): Builder => $tie->whereColumn('prior.paid_at', 'plan_purchases.paid_at')
+                    ->whereColumn('prior.id', '<', 'plan_purchases.id')))
+            ->where(fn (Builder $query): Builder => $query->whereColumn('prior.user_id', 'plan_purchases.user_id')
+                ->orWhereColumn('prior.email', 'plan_purchases.email'));
+
+        $byFreeScans = [];
+        $plan = SnapFunnel::plan(PlanPurchase::SCAN_PACK);
+        foreach ([0, 1, 2] as $used) {
+            $viewers = $timelines->filter(fn (Collection $events): bool => $events->contains(
+                fn (SnapAnalyticsEvent $event): bool => $event->name === SnapFunnelStage::OfferViewed->value
+                    && ($event->properties['plan'] ?? null) === $plan
+                    && ($event->properties['free_scans_used'] ?? null) === $used
+                    && ($includeInternal || ($event->properties['live'] ?? true) === true),
+            ));
+            $byFreeScans[$used] = [
+                'viewers' => $viewers->count(),
+                'paid' => (clone $orders)->where('free_scans_used', $used)->count(),
+            ];
+        }
+
+        return [
+            'by_free_scans_used' => $byFreeScans,
+            'paid' => $orders->count(),
+            'repeat' => $orders->whereExists($prior->toBase())->count(),
+            'refunded' => $packs->whereBetween('refunded_at', [$from, $to])->count(),
+        ];
     }
 
     /** @return array{paid: int, claimed: array<string, int>, cancelled: int, open: int} */
@@ -387,7 +441,7 @@ final readonly class BuildSnapFunnelReport
      */
     private function paidPurchases(Builder $query, bool $includeInternal): Collection
     {
-        $purchases = $query->with('journey')->whereNotNull('paid_at')->get()->toBase();
+        $purchases = $query->with('journey')->whereNotNull('subscription_product_id')->whereNotNull('paid_at')->get()->toBase();
 
         if ($includeInternal) {
             return $purchases;
@@ -400,12 +454,14 @@ final readonly class BuildSnapFunnelReport
             ->pluck('event_key');
 
         return $purchases->reject(fn (PlanPurchase $purchase): bool => $purchase->journey?->internal === true
+            || $purchase->livemode === false
+            || in_array($purchase->email, config()->array('sponsors.admin_emails'), true)
             || $testPayments->contains($this->paymentKey($purchase)))->values();
     }
 
     private function paymentKey(PlanPurchase $purchase): string
     {
-        return SnapFunnelStage::FirstPayment->value.':'.$purchase->stripe_subscription_id;
+        return SnapFunnelStage::FirstPayment->value.':'.($purchase->stripe_subscription_id ?? $purchase->stripe_payment_intent_id);
     }
 
     private function waitingFor(PlanPurchase $purchase, CarbonImmutable $now): string

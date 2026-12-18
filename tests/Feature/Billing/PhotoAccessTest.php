@@ -30,6 +30,7 @@ it('serializes the photo offer with the keys the upgrade call to action reads', 
         offer: new PhotoOffer(productId: 7, name: 'Starter', formattedPrice: '$2.99'),
     );
 
+    expect($entitlement->offersScanPack())->toBeFalse();
     expect($entitlement->toArray())
         ->toHaveKeys(['can_upgrade', 'resets_at', 'exhausted', 'remaining'])
         ->and($entitlement->toArray()['offer'])

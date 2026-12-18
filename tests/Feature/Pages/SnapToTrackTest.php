@@ -896,7 +896,7 @@ function stubSnapPhotoAllowance(int $used): void
     });
 }
 
-it('offers Starter as a choice after the first scan and up front at the scan limit', function (): void {
+it('offers a scan pack after the first successful scan and at the limit', function (): void {
     stubSnapPhotoAllowance(used: 0);
 
     Livewire::test('pages::snap-to-track')
@@ -916,14 +916,17 @@ it('offers Starter as a choice after the first scan and up front at the scan lim
 
     Livewire::test('pages::snap-to-track-result')
         ->assertSee('1 free scan remaining')
-        ->assertSee('How to keep this meal');
+        ->assertSee('Use my remaining free scan')
+        ->assertSee('Get 15 scans for $1.99')
+        ->assertDontSee('Starter');
 
     stubSnapPhotoAllowance(used: 2);
 
     Livewire::test('pages::snap-to-track')
         ->assertSee('Scan limit reached')
-        ->assertSee('Your free scans are complete.')
-        ->assertSee("Get Starter\u{00A0}· \$2.99/month")
+        ->assertSeeInOrder(['15 more meal scans', 'US$1.99', 'Get 15 scans for $1.99', 'View other pricing options'])
+        ->assertSeeHtml('href="'.route('pricing').'"')
+        ->assertDontSee('Get Starter')
         ->assertSee('Already have an account? Log in')
         ->assertDontSee('Tap to take photo or upload');
 });

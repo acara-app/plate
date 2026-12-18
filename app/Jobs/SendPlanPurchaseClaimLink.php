@@ -36,7 +36,7 @@ final class SendPlanPurchaseClaimLink implements ShouldBeUnique, ShouldQueue
 
         $link = route('snap-to-track.activate.open', ['token' => $purchase->issueClaimToken()]);
 
-        Notification::route('mail', $purchase->email)->notifyNow(new PlanPurchaseClaimLinkNotification($link, $purchase->product->name));
+        Notification::route('mail', $purchase->email)->notifyNow(new PlanPurchaseClaimLinkNotification($link, $purchase->productName()));
 
         $purchase->forceFill(['claim_link_sent_at' => now()])->save();
     }

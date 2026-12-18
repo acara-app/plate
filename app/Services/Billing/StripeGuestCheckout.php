@@ -6,9 +6,11 @@ namespace App\Services\Billing;
 
 use App\Contracts\Billing\ManagesGuestCheckout;
 use App\Data\Billing\GuestCheckoutSession;
+use App\Models\PlanPurchase;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Laravel\Cashier\Cashier;
+use RuntimeException;
 use Stripe\Checkout\Session;
 use Stripe\Exception\InvalidRequestException;
 use Stripe\Subscription;
@@ -18,16 +20,35 @@ use Stripe\Subscription;
  */
 final readonly class StripeGuestCheckout implements ManagesGuestCheckout
 {
+    public function scanPackPriceId(): string
+    {
+        $prices = Cashier::stripe()->prices->all([
+            'lookup_keys' => [PlanPurchase::SCAN_PACK_LOOKUP_KEY],
+            'active' => true,
+            'type' => 'one_time',
+            'currency' => 'usd',
+            'limit' => 1,
+        ]);
+        $price = $prices->data[0] ?? null;
+        throw_unless($price?->unit_amount === PlanPurchase::SCAN_PACK_CENTS, RuntimeException::class, 'The meal scan pack is unavailable.');
+
+        return $price->id;
+    }
+
     public function open(string $idempotencyKey, string $priceId, string $reference, string $successUrl, string $cancelUrl, array $metadata, string $submitMessage): GuestCheckoutSession
     {
+        $pack = isset($metadata['scan_pack']);
+
         return $this->toSession(Cashier::stripe()->checkout->sessions->create([
-            'mode' => 'subscription',
+            'mode' => $pack ? 'payment' : 'subscription',
             'line_items' => [['price' => $priceId, 'quantity' => 1]],
             'client_reference_id' => $reference,
             'success_url' => $successUrl,
             'cancel_url' => $cancelUrl,
             'metadata' => $metadata,
-            'subscription_data' => ['metadata' => $metadata],
+            ...($pack
+                ? ['payment_intent_data' => ['metadata' => $metadata], 'adaptive_pricing' => ['enabled' => false]]
+                : ['subscription_data' => ['metadata' => $metadata]]),
             'custom_text' => ['submit' => ['message' => $submitMessage]],
         ], ['idempotency_key' => $idempotencyKey]));
     }

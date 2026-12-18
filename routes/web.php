@@ -183,6 +183,9 @@ Route::get('/checkout/start/{product}', Web\Checkout\StartPhotoSubscriptionContr
 
 Route::get('/checkout/subscription', Web\Checkout\CashierShowSubscriptionController::class)
     ->name('checkout.subscription');
+Route::post('/checkout/scan-pack', Web\Checkout\StartScanPackCheckoutController::class)
+    ->middleware('throttle:checkout')
+    ->name('checkout.scan-pack');
 Route::post('/checkout/subscription', Web\Checkout\CashierSubscriptionController::class)
     ->middleware('throttle:checkout')
     ->name('checkout.subscription.store');

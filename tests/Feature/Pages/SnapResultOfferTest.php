@@ -3,34 +3,32 @@
 declare(strict_types=1);
 
 use App\Data\Billing\PhotoEntitlement;
-use App\Data\Billing\PhotoOffer;
 use Illuminate\Support\ViewErrorBag;
 use Illuminate\Testing\TestView;
 
-function renderSnapResultOffer(string $locale, ?string $calories = null): TestView
+function renderSnapResultOffer(string $locale, int $used = 1): TestView
 {
     request()->headers->set('Accept-Language', $locale);
 
+    view()->share('errors', new ViewErrorBag);
+
     return test()->view('components.snap-result.offer', [
-        'allowance' => new PhotoEntitlement,
-        'offer' => new PhotoOffer(7, 'Starter', '$2.99'),
+        'allowance' => new PhotoEntitlement(enabled: true, limit: 2, used: $used, mode: 'trial'),
         'resultKey' => 'meal',
-        'calories' => $calories,
-        'errors' => new ViewErrorBag,
     ]);
 }
 
-it('keeps the monthly price and checkout action with the translated meal headline', function (string $locale, string $headline, string $price, string $action): void {
-    renderSnapResultOffer($locale, '850')->assertSeeInOrder([$headline, $price, $action]);
+it('offers the free scan alongside the localized one-time price and action', function (string $locale, string $free, string $price, string $action): void {
+    renderSnapResultOffer($locale)->assertSeeInOrder([$free, $price, $action]);
 })->with([
-    ['en', 'How does this 850-calorie meal fit into your day?', 'Starter · $2.99/month', 'Start tracking my meals'],
-    ['fr', 'Comment intégrer ce repas de 850 calories à votre journée ?', 'Starter · $2.99/mois', 'Commencer à suivre mes repas'],
-    ['mn', 'Энэ 850 ккал илчлэгтэй хоол таны өдрийн хэрэгцээнд хэр нийцэх вэ?', 'Starter · $2.99/сар', 'Хоолоо бүртгэж эхлэх'],
+    ['en', 'Use my remaining free scan', 'US$1.99 — One-time payment', 'Get 15 scans for $1.99'],
+    ['fr', 'Utiliser mon dernier scan gratuit', '1,99 $ US — Paiement unique', 'Obtenir 15 scans pour 1,99 $ US'],
+    ['mn', 'Үлдсэн эрхээрээ үнэгүй шинжлүүлэх', 'Нэг удаагийн төлбөр — 1.99 ам.доллар', '1.99 ам.доллароор 15 эрх авах'],
 ]);
 
-it('uses the localized fallback when the calorie estimate is unavailable', function (string $locale, string $heading): void {
-    renderSnapResultOffer($locale)->assertSee($heading);
+it('shows the localized exhausted balance after the second scan', function (string $locale, string $status): void {
+    renderSnapResultOffer($locale, 2)->assertSee($status)->assertDontSeeHtml('href="'.route('snap-to-track').'"');
 })->with([
-    ['fr', 'Découvrez si vous mangez équilibré au quotidien.'],
-    ['mn', 'Өдөр бүр зөв хооллож байгаа эсэхээ мэдээрэй.'],
+    ['fr', 'Vos deux scans gratuits ont été utilisés.'],
+    ['mn', 'Үнэгүй хоёр эрхээ ашиглаж дууслаа.'],
 ]);

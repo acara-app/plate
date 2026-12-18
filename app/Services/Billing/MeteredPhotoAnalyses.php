@@ -14,6 +14,7 @@ use App\Data\Billing\PhotoOffer;
 use App\Data\FoodAnalysisData;
 use App\Exceptions\Billing\PhotoLimitExceeded;
 use App\Models\AiUsage;
+use App\Models\PlanPurchase;
 use App\Models\SnapAnalyticsEvent;
 use App\Models\SnapPhotoAccount;
 use App\Models\SnapPhotoPeriod;
@@ -63,7 +64,11 @@ final readonly class MeteredPhotoAnalyses implements ManagesPhotoAnalyses
             return $this->meteredEntitlement(config()->integer('acara.snap.free_trial_scans', 2), 0, null, 'trial');
         }
 
-        return DB::transaction(fn (): PhotoEntitlement => $this->allowance($this->period($this->subject($user, $guestId))), 3);
+        return DB::transaction(function () use ($user, $guestId): PhotoEntitlement {
+            $subject = $this->subject($user, $guestId);
+
+            return $this->allowance($this->period($subject), $user);
+        }, 3);
     }
 
     public function analyze(PhotoAnalysisContext $context, Closure $analyze): FoodAnalysisData
@@ -83,7 +88,6 @@ final readonly class MeteredPhotoAnalyses implements ManagesPhotoAnalyses
             $reservation = DB::transaction(function () use ($context, $attempt, &$mode): SnapPhotoRequest {
                 $subject = $this->subject($context->user, $context->guestId);
                 $period = $this->period($subject);
-                $mode = $period->mode;
                 $identities = [$subject];
                 if ($context->guestId !== null && SnapPhotoAccount::query()->whereKey("guest:{$context->guestId}")->where('owner', $subject)->exists()) {
                     $identities[] = "guest:{$context->guestId}";
@@ -96,10 +100,11 @@ final readonly class MeteredPhotoAnalyses implements ManagesPhotoAnalyses
                     return $replay;
                 }
 
-                $allowance = $this->allowance($period);
+                $allowance = $this->allowance($period, $context->user, true, $packId);
+                $mode = $allowance->mode;
                 throw_if($allowance->exhausted(), PhotoLimitExceeded::class, $allowance);
 
-                return $this->reserve($existing, $subject, $period->id, $context, $attempt);
+                return $this->reserve($existing, $subject, $packId === null ? $period->id : null, $context, $attempt, $packId);
             }, 3);
         } catch (PhotoLimitExceeded $photoLimitExceeded) {
             $this->record('limit:'.hash('sha256', ($context->user->id ?? $context->guestId).':'.$photoLimitExceeded->entitlement->resetsAt), 'snap_to_track_limit_hit', ['mode' => $photoLimitExceeded->entitlement->mode]);
@@ -139,6 +144,25 @@ final readonly class MeteredPhotoAnalyses implements ManagesPhotoAnalyses
         } finally {
             $previousGroup === null ? Context::forget('photo_usage_group') : Context::add('photo_usage_group', $previousGroup);
         }
+    }
+
+    public function attachTrial(User $user, int $periodId): ?int
+    {
+        $trial = SnapPhotoPeriod::query()->find($periodId);
+        if (! $trial instanceof SnapPhotoPeriod) {
+            return null;
+        }
+
+        if (! str_starts_with($trial->subject, 'guest:')) {
+            return $trial->subject === "user:{$user->id}" ? $trial->id : null;
+        }
+
+        $subject = $this->subject($user, Str::after($trial->subject, 'guest:'));
+        if (! SnapPhotoAccount::query()->whereKey($trial->subject)->where('owner', $subject)->exists()) {
+            return null;
+        }
+
+        return $this->period($subject)->id;
     }
 
     /** @param Closure(PhotoModel): FoodAnalysisData $analyze */
@@ -197,11 +221,11 @@ final readonly class MeteredPhotoAnalyses implements ManagesPhotoAnalyses
         return null;
     }
 
-    private function reserve(?SnapPhotoRequest $existing, string $subject, ?int $periodId, PhotoAnalysisContext $context, string $attempt): SnapPhotoRequest
+    private function reserve(?SnapPhotoRequest $existing, string $subject, ?int $periodId, PhotoAnalysisContext $context, string $attempt, ?string $packId = null): SnapPhotoRequest
     {
         $reservation = $existing ?? new SnapPhotoRequest;
         $reservation->fill([
-            'period_id' => $periodId, 'subject' => $subject, 'request_key' => $context->requestId,
+            'period_id' => $periodId, 'scan_pack_id' => $packId, 'subject' => $subject, 'request_key' => $context->requestId,
             'fingerprint' => $context->fingerprint, 'guest_id' => $context->guestId,
             'status' => 'pending', 'source' => $context->source, 'result' => null,
             'attempt' => $attempt, 'created_at' => now('UTC'), 'expires_at' => now('UTC')->addMinutes(self::HOLD_MINUTES),
@@ -267,22 +291,60 @@ final readonly class MeteredPhotoAnalyses implements ManagesPhotoAnalyses
         return SnapPhotoPeriod::query()->where('subject', $subject)->where('starts_at', $start)->where('mode', 'trial')->lockForUpdate()->sole();
     }
 
-    private function allowance(SnapPhotoPeriod $period): PhotoEntitlement
+    private function allowance(SnapPhotoPeriod $period, ?User $user, bool $reserving = false, ?string &$packId = null): PhotoEntitlement
     {
-        $used = SnapPhotoRequest::query()->where('period_id', $period->id)
-            ->where(fn (Builder $query): Builder => $query->where('status', 'succeeded')
-                ->orWhere(fn (Builder $pending): Builder => $pending->where('status', 'pending')->where('expires_at', '>', now('UTC'))))
-            ->count();
+        $counted = static function (Builder $query) use ($reserving): void {
+            $query->where('status', 'succeeded');
+            if ($reserving) {
+                $query->orWhere(fn (Builder $pending): Builder => $pending->where('status', 'pending')->where('expires_at', '>', now('UTC')));
+            }
+        };
 
-        return $this->meteredEntitlement($period->allowance, $used, $period->ends_at?->toIso8601String(), $period->mode);
+        $trialUsed = SnapPhotoRequest::query()->where('period_id', $period->id)->where($counted)->count();
+        if (str_starts_with($period->subject, 'user:')) {
+            $packs = PlanPurchase::query()->scanPacks()->where('user_id', Str::after($period->subject, 'user:'))
+                ->whereNotNull('paid_at')->whereNotNull('claimed_at')
+                ->select(['id', 'cancelled_at', 'scan_trial_id'])->withCount(['scans' => $counted])->oldest('id')->get();
+
+            if ($packs->isNotEmpty()) {
+                $freeLeft = $packs->first()->scan_trial_id === $period->id ? max(0, $period->allowance - $trialUsed) : 0;
+                $limit = $freeLeft;
+                $used = 0;
+                foreach ($packs as $pack) {
+                    if ($pack->isCancelled()) {
+                        continue;
+                    }
+
+                    $limit += PlanPurchase::SCAN_PACK_SIZE;
+                    $used += $pack->scans_count;
+                    if ($freeLeft === 0 && $pack->scans_count < PlanPurchase::SCAN_PACK_SIZE) {
+                        $packId ??= $pack->id;
+                    }
+                }
+
+                if (! $user instanceof User && $limit - $used > $freeLeft) {
+                    $packId = null;
+
+                    return new PhotoEntitlement(enabled: true, limit: $period->allowance, used: $period->allowance - $freeLeft, mode: 'linked');
+                }
+
+                if ($freeLeft > 0 && $limit - $used === $freeLeft) {
+                    return $this->meteredEntitlement($period->allowance, $trialUsed, null, 'trial', $period->id);
+                }
+
+                return $this->meteredEntitlement($limit, $used, null, 'pack', $period->id, $period->allowance - $freeLeft);
+            }
+        }
+
+        return $this->meteredEntitlement($period->allowance, $trialUsed, $period->ends_at?->toIso8601String(), $period->mode, $period->id);
     }
 
-    private function meteredEntitlement(int $limit, int $used, ?string $resetsAt, string $mode): PhotoEntitlement
+    private function meteredEntitlement(int $limit, int $used, ?string $resetsAt, string $mode, ?int $trialId = null, ?int $trialUsed = null): PhotoEntitlement
     {
         $product = $this->catalog->product();
         $offer = $product instanceof SubscriptionProduct ? new PhotoOffer($product->id, $product->name, $product->formatted_price) : null;
 
-        return new PhotoEntitlement(true, $limit, $used, $resetsAt, $mode, $mode === 'trial' && $offer instanceof PhotoOffer, $offer);
+        return new PhotoEntitlement(true, $limit, $used, $resetsAt, $mode, $offer instanceof PhotoOffer, $offer, trialId: $trialId, trialUsed: $trialUsed);
     }
 
     private function costAlertThreshold(): float
