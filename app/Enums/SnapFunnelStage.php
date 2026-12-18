@@ -12,7 +12,6 @@ enum SnapFunnelStage: string
     case AnalysisSucceeded = 'snap_to_track_analysis_succeeded';
     case AnalysisFailed = 'snap_to_track_analysis_failed';
     case ResultViewed = 'snap_to_track_result_viewed';
-    case HeadlineExposed = 'snap_to_track_headline_exposed';
     case OfferViewed = 'snap_to_track_offer_viewed';
     case SaveClicked = 'snap_to_track_save_click';
     case UpgradeClicked = 'snap_to_track_upgrade_click';
@@ -21,7 +20,6 @@ enum SnapFunnelStage: string
     case CheckoutClicked = 'snap_to_track_checkout_click';
     case CheckoutStarted = 'snap_to_track_checkout_started';
     case CheckoutFailed = 'snap_to_track_checkout_failed';
-    case CheckoutCompleted = 'snap_to_track_checkout_completed';
     case CheckoutReturned = 'snap_to_track_checkout_returned';
     case CheckoutCancelled = 'snap_to_track_checkout_cancelled';
     case FirstPayment = 'snap_to_track_first_payment';
@@ -36,7 +34,6 @@ enum SnapFunnelStage: string
             self::AnalysisSucceeded => 'Analysis finished',
             self::AnalysisFailed => 'Analysis failed',
             self::ResultViewed => 'Result viewed',
-            self::HeadlineExposed => 'Headline exposed',
             self::OfferViewed => 'Offer viewed',
             self::SaveClicked => 'Save clicked',
             self::UpgradeClicked => 'Upgrade clicked',
@@ -45,7 +42,6 @@ enum SnapFunnelStage: string
             self::CheckoutClicked => 'Checkout clicked',
             self::CheckoutStarted => 'Checkout opened',
             self::CheckoutFailed => 'Checkout failed',
-            self::CheckoutCompleted => 'Checkout completed',
             self::CheckoutReturned => 'Returned from checkout',
             self::CheckoutCancelled => 'Checkout cancelled',
             self::FirstPayment => 'First payment',
@@ -62,7 +58,6 @@ enum SnapFunnelStage: string
             self::AnalysisSucceeded => 'The analysis finished with at least one food item. Once per analysis request.',
             self::AnalysisFailed => 'The analysis ended without a usable result (failure). Error state. Once per analysis request.',
             self::ResultViewed => 'The guest result page showed an unexpired, unsaved meal. Once per analysis; reloads do not repeat it.',
-            self::HeadlineExposed => 'The eligible guest result card entered the viewport. Once per journey for the headline experiment.',
             self::OfferViewed => 'A paid plan offer was on screen (placement, plan, free_scans_used for guests); clicking it also counts as seeing it. Once per placement and result.',
             self::SaveClicked => 'The guest chose to save the meal (auth_path): a Save button, or a Log in link that continues to saving. Recorded before the page navigates away. Once per result.',
             self::UpgradeClicked => 'The guest chose a paid plan from an offer (placement, plan, free_scans_used for guests), recorded before the page navigates away. Once per placement and result.',
@@ -71,7 +66,6 @@ enum SnapFunnelStage: string
             self::CheckoutClicked => 'The plan page asked the server to open a Stripe checkout (plan, interval). Every request counts as a raw event.',
             self::CheckoutStarted => 'Stripe created the checkout session and the browser was sent to it (plan, interval, and placement and free_scans_used for guests). Once per checkout session; repeat clicks that reopen it add nothing.',
             self::CheckoutFailed => 'The checkout could not open (reason). Error state.',
-            self::CheckoutCompleted => 'Stripe confirmed completion of a guest result checkout. Once per Checkout Session, independent of invoice payment.',
             self::CheckoutReturned => 'The browser came back to the success page (entitlement). Not proof of payment, and not needed for one. Once per checkout.',
             self::CheckoutCancelled => 'The browser came back from Stripe through the cancel link. Once per checkout.',
             self::FirstPayment => "A signed Stripe webhook confirmed the paid invoice that created a Plate customer's or a guest purchase's subscription (plan, amount, live). Once per subscription; replays, renewals, trial starts and unpaid invoices never add another.",

@@ -1,19 +1,17 @@
-@props(['allowance', 'offer' => null, 'resultKey', 'headlineArm' => null, 'calories' => null, 'locale' => null])
+@props(['allowance', 'offer' => null, 'resultKey', 'calories' => null])
 
 @php
+    $locale = auth()->guest() ? request()->getPreferredLanguage(App\Utilities\LanguageUtil::keys()) : app()->getLocale();
     $copy = __('common.photo_plans.offer', [], $locale);
     $properties = $allowance->publicOfferProperties('result');
-    if ($headlineArm !== null) {
-        $properties['headline_arm'] = $headlineArm;
-    }
 @endphp
 
 @if ($offer !== null)
     <section
-        lang="{{ $locale ?? app()->getLocale() }}"
+        lang="{{ $locale }}"
         aria-labelledby="result-offer-heading"
-        x-data="{ cardSeen: false }"
-        x-intersect.once="cardSeen = true; window.acaraTrackOnce?.('snap_to_track_offer_viewed', @js($properties), @js('result:'.$resultKey)); $wire.offerViewed('result')"
+        x-data
+        x-intersect.once="window.acaraTrackOnce?.('snap_to_track_offer_viewed', @js($properties), @js('result:'.$resultKey)); $wire.offerViewed('result')"
         class="flex flex-col gap-5 rounded-[1.75rem] bg-card p-5 sm:p-6"
     >
         <div class="flex flex-col gap-2">
@@ -21,7 +19,7 @@
                 <p class="self-start rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">{{ __('common.photo_plans.free.used', [], $locale) }}</p>
             @endif
             <h2 id="result-offer-heading" class="text-2xl font-semibold tracking-tight text-balance">
-                {{ $headlineArm === App\Services\Billing\SnapHeadlineExperiment::PERSONALIZED ? __('common.photo_plans.offer.calorie_heading', ['calories' => $calories], $locale) : $copy['heading'] }}
+                {{ $calories !== null ? __('common.photo_plans.offer.calorie_heading', ['calories' => $calories], $locale) : $copy['heading'] }}
             </h2>
             <p class="text-sm leading-relaxed text-muted-foreground">{{ $copy['save_note'] }}</p>
         </div>
@@ -48,9 +46,10 @@
             <x-snap-result.button
                 aria-describedby="result-offer-price result-offer-renewal"
                 variant="plan"
+                wire:click="upgrade('result')"
                 wire:loading.attr="disabled"
                 wire:target="save,upgrade,signInForPlan"
-                x-on:click="$wire.upgrade('result', cardSeen); window.acaraTrack?.('snap_to_track_upgrade_click', {{ Js::from($properties) }})"
+                x-on:click="window.acaraTrack?.('snap_to_track_upgrade_click', {{ Js::from($properties) }})"
             >
                 {{ $copy['start_tracking'] }}
             </x-snap-result.button>
