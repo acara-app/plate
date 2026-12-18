@@ -7,8 +7,8 @@ use App\Services\ModelPricing;
 
 covers(AiUsageService::class, ModelPricing::class);
 
-it('charges each token category at its own per-million rate', function (): void {
-    $cost = new AiUsageService()->calculateCost('gpt-6-sol', [
+it('charges each token category at its own per-million rate', function (string $model, float $expected): void {
+    $cost = new AiUsageService()->calculateCost($model, [
         'prompt_tokens' => 1_000_000,
         'completion_tokens' => 500_000,
         'reasoning_tokens' => 250_000,
@@ -16,8 +16,11 @@ it('charges each token category at its own per-million rate', function (): void 
         'cache_write_input_tokens' => 100_000,
     ]);
 
-    expect($cost)->toEqualWithDelta(10.15, 0.000001);
-});
+    expect($cost)->toEqualWithDelta($expected, 0.000001);
+})->with([
+    'Sol' => ['gpt-6-sol', 10.15],
+    '6.2 Sol' => ['gpt-6.2-sol', 9.95],
+]);
 
 it('prices dated snapshots at their base model and unknown models conservatively', function (string $model, float $expected): void {
     expect(new AiUsageService()->calculateCost($model, ['prompt_tokens' => 1_000_000]))->toBe($expected);
