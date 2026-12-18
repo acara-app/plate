@@ -25,7 +25,7 @@ return [
 
     'photo_analysis' => [
         'provider' => 'openai',
-        'model' => 'gpt-6.1-terra',
+        'model' => 'gpt-6.2-sol',
         'failover' => [
             'provider' => 'gemini',
             'model' => 'gemini-3.8-flash',
@@ -119,7 +119,7 @@ return [
             'url' => env('OPENAI_URL', 'https://api.openai.com/v1'),
             'models' => [
                 'text' => [
-                    'default' => 'gpt-6.1-terra',
+                    'default' => 'gpt-6.2-sol',
                     'cheapest' => 'gpt-6-luna',
                     'smartest' => 'gpt-6-astra',
                 ],
