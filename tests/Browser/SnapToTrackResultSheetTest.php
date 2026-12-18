@@ -14,7 +14,7 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)->use(LazilyRefreshDatabase::class);
 
-function openGuestResultWithScansUsed(int $used): AwaitableWebpage
+function openGuestResultWithScansUsed(int $used, ?string $guest = null, string $locale = 'en'): AwaitableWebpage
 {
     $starter = sellPhotoPlans();
     $allowance = test()->mock(ManagesPhotoAnalyses::class);
@@ -28,12 +28,16 @@ function openGuestResultWithScansUsed(int $used): AwaitableWebpage
     AnalysisDraft::factory()->create(['token_hash' => AnalysisDraft::hashToken($token)]);
     test()->withSession([
         'snap_to_track.result' => ['draft' => $token, 'request_id' => (string) Str::uuid()],
-        'snap_to_track.analysis_guest_id' => (string) Str::uuid(),
+        'snap_to_track.analysis_guest_id' => $guest ?? (string) Str::uuid(),
     ]);
     session()->save();
     test()->withCookie(config()->string('session.cookie'), session()->getId());
 
-    return visit(route('snap-to-track.result', absolute: false))->resize(390, 844);
+    if ($guest !== null) {
+        test()->withCookie('photo_guest', $guest);
+    }
+
+    return visit(route('snap-to-track.result', absolute: false))->withLocale($locale)->resize(390, 844);
 }
 
 it('starts checkout only when the guest confirms Starter in the first-scan sheet', function (): void {
@@ -131,3 +135,25 @@ it('opens once after both inline actions leave view following the ten-second del
         ->assertMissing('[role="dialog"]')
         ->assertNoJavaScriptErrors();
 });
+
+it('fits the localized headline on a narrow phone and records exposure only on scroll', function (string $locale, string $arm, string $headline): void {
+    config(['acara.snap.headline_start' => today()->subDay()->toDateString()]);
+    $guest = $arm === 'A' ? '00000000-0000-4000-8000-000000000001' : '00000000-0000-4000-8000-000000000000';
+    $page = openGuestResultWithScansUsed(1, $guest, $locale)->resize(320, 640);
+    $page->assertSeeIn('#result-offer-heading', $headline);
+    $page->script('window.views = []; window.umami = { track: (name, props) => { if (name === "snap_to_track_offer_viewed") window.views.push(props.headline_arm) } };');
+    $page->assertScript('window.views', []);
+    $page->script('document.querySelector("#result-offer-heading").scrollIntoView({behavior:"instant"})');
+
+    $page->assertScript('window.views', [$arm])
+        ->assertScript('document.querySelector("#result-offer-heading").getBoundingClientRect().right <= innerWidth')
+        ->assertScript('document.querySelector("#result-offer-heading").scrollWidth <= document.querySelector("#result-offer-heading").clientWidth')
+        ->assertNoJavaScriptErrors();
+})->with([
+    ['en-US', 'A', 'Know if you’re eating right every day.'],
+    ['en-US', 'B', 'How does this 490-calorie meal fit into your day?'],
+    ['mn-MN', 'A', 'Өдөр бүр зөв хооллож байгаа эсэхээ мэдээрэй.'],
+    ['mn-MN', 'B', 'Энэ 490 ккал илчлэгтэй хоол таны өдрийн хэрэгцээнд хэр нийцэх вэ?'],
+    ['fr-FR', 'A', 'Découvrez si vous mangez équilibré au quotidien.'],
+    ['fr-FR', 'B', 'Comment intégrer ce repas de 490 calories à votre journée ?'],
+]);

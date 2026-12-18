@@ -1405,6 +1405,7 @@ return [
                 'See how many calories you have left today.',
                 'Get personalized advice from your AI coach.',
             ],
+            'calorie_heading' => 'How does this :calories-calorie meal fit into your day?',
             'start_tracking' => 'Start tracking my meals',
             'cta' => 'Keep tracking with {{name}} — {{price}}/month',
             'terms' => 'Renews monthly until cancelled. Cancel through Billing settings. No overage charges.',

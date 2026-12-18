@@ -55,14 +55,35 @@ final readonly class SnapFunnel
         });
     }
 
-    public function recordOffer(string $key, string $placement, ?string $productName, ?int $freeScansUsed, bool $clicked = false): void
+    public function recordOffer(string $key, string $placement, ?string $productName, ?int $freeScansUsed, bool $clicked = false, ?string $headlineArm = null): void
     {
         $offer = ['placement' => $placement, 'plan' => self::plan($productName), 'free_scans_used' => $freeScansUsed];
         $this->record(SnapFunnelStage::OfferViewed, $key, $offer);
 
+        if ($headlineArm !== null) {
+            $offer['headline_arm'] = $headlineArm;
+        }
+
         if ($clicked) {
             $this->record(SnapFunnelStage::UpgradeClicked, $key, $offer);
         }
+    }
+
+    public function recordCheckoutCompletion(string $sessionId, bool $live): void
+    {
+        rescue(function () use ($sessionId, $live): void {
+            $purchase = PlanPurchase::query()->where('stripe_checkout_session_id', $sessionId)->where('placement', 'result')->first();
+
+            if ($purchase?->snap_journey_id === null) {
+                return;
+            }
+
+            $this->write($purchase->snap_journey_id, SnapFunnelStage::CheckoutCompleted, SnapFunnelStage::CheckoutCompleted->value.":{$purchase->id}", [
+                'placement' => 'result',
+                'purchase_id' => $purchase->id,
+                'live' => $live,
+            ]);
+        });
     }
 
     /** @param array<string, mixed> $invoice */
