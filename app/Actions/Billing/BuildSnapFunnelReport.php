@@ -46,6 +46,7 @@ final readonly class BuildSnapFunnelReport
 
     /** @var list<string> */
     private const array HISTORY = [
+        '2026-12-19: the result card introduces three daily tracking benefits and a new checkout button label in English, Mongolian and French. Use the production deployment timestamp to compare equal, completed journey windows across the same locales. Count only result views of the offer and subsequent result checkout starts, excluding result_bar.',
         '2026-12-09: Snap. See your macros. introduces shorter free scan terms on all devices. The Starter sheet now varies by scan count. Use the production deployment time for before/after comparisons. Compare Google mobile scanner visitors reaching a result in Umami, and confirmed Starter payments per result_bar viewer by free_scans_used over equal, completed journey windows.',
         '2026-12-02: public pricing links now open the selected plan. The checkout page records its pricing offer view and the payment button records its upgrade click. First payments still require a confirmed Stripe invoice.',
         '2026-11-26: if Save or the plan offer is on screen when the 10-second delay ends, the guest result sheet now opens once both actions leave view. Previously it skipped the sheet for that visit.',
@@ -109,6 +110,7 @@ final readonly class BuildSnapFunnelReport
             rawEvents: $this->tally($timelines->flatMap(fn (Collection $events): array => $events->map(fn (SnapAnalyticsEvent $event): string => $event->name)->all())),
             payments: $this->payments($from, $to),
             conversion: $this->conversion($matured),
+            resultOffer: $this->resultOffer($matured),
             placements: $this->placements($matured),
             purchases: $this->purchases($from, $to, $includeInternal),
             openPurchases: $this->openPurchases($to, $includeInternal),
@@ -269,6 +271,38 @@ final readonly class BuildSnapFunnelReport
             'journeys' => $reachedResult->count(),
             'paid' => $reachedResult->filter(fn (Collection $events): bool => $this->has($events, SnapFunnelStage::FirstPayment))->count(),
         ];
+    }
+
+    /**
+     * @param  Collection<int, Collection<int, SnapAnalyticsEvent>>  $timelines
+     * @return array{viewers: int, checkouts: int}
+     */
+    private function resultOffer(Collection $timelines): array
+    {
+        $viewers = 0;
+        $checkouts = 0;
+
+        foreach ($timelines as $events) {
+            $viewed = false;
+
+            foreach ($events as $event) {
+                if ($this->property($event, 'placement') !== 'result') {
+                    continue;
+                }
+
+                if (! $viewed && $event->name === SnapFunnelStage::OfferViewed->value) {
+                    $viewed = true;
+                    $viewers++;
+                }
+
+                if ($viewed && $event->name === SnapFunnelStage::CheckoutStarted->value) {
+                    $checkouts++;
+                    break;
+                }
+            }
+        }
+
+        return ['viewers' => $viewers, 'checkouts' => $checkouts];
     }
 
     /**

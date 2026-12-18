@@ -72,6 +72,10 @@ final class ReportSnapFunnelCommand extends Command
         }
 
         $this->renderConversion($report);
+        $viewers = $report->resultOffer['viewers'];
+        $checkouts = $report->resultOffer['checkouts'];
+        $rate = $viewers === 0 ? '—' : number_format($checkouts / $viewers * 100, 2).'%';
+        $this->line("Result card (completed journeys) — {$checkouts} of {$viewers} viewers opened checkout ({$rate})");
         $this->renderPlacements($report);
         $this->table(['Errors and pending', 'Journeys'], array_map(fn (array $row): array => [$row['label'], $row['journeys']], $report->problems));
         $this->table(

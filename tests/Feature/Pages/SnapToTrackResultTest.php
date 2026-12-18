@@ -137,7 +137,17 @@ it('offers Free and Starter after the first scan and counts the sheet and the pl
     guestResultDraft();
 
     Livewire::test('pages::snap-to-track-result')
-        ->assertSeeInOrder(['Make photo logging part of your routine', 'Get Starter', 'More scans + your own AI coach', 'US$2.99/month'])
+        ->assertSeeInOrder([
+            'Know if you’re eating right every day.',
+            'Track every meal with a photo.',
+            'See how many calories you have left today.',
+            'Get personalized advice from your AI coach.',
+            'Starter · US$2.99/month',
+            'Start tracking my meals',
+            'Renews monthly until you cancel in Billing settings.',
+            'More scans + your own AI coach',
+            'US$2.99/month',
+        ])
         ->assertDontSee('Your free scans are complete.')
         ->call('offerViewed', 'result')
         ->call('offerViewed', 'result_bar')
@@ -193,8 +203,14 @@ it('opens Stripe directly when a guest confirms Starter after a free scan', func
     $result = Livewire::test('pages::snap-to-track-result')->assertNoRedirect();
     expect($checkout->sessions)->toBeEmpty();
 
-    $result->call('upgrade', $placement)
+    $result->call('offerViewed', $placement)
+        ->call('upgrade', $placement)
         ->assertRedirect('https://checkout.stripe.com/c/pay/cs_test_guest_1');
+
+    foreach ([SnapFunnelStage::OfferViewed, SnapFunnelStage::UpgradeClicked, SnapFunnelStage::CheckoutStarted] as $stage) {
+        $event = SnapAnalyticsEvent::query()->where('name', $stage->value)->sole();
+        expect($event->properties)->toMatchArray(['placement' => $placement, 'free_scans_used' => $used, 'plan' => 'starter']);
+    }
 
     expect($checkout->sessions[0]['price'])->toBe('price_starter')
         ->and($checkout->sessions[0]['metadata'])->toMatchArray(['product_name' => 'Starter', 'type' => 'starter'])
