@@ -21,11 +21,20 @@ final readonly class AnalysisDraftResolutionData
         }
 
         $payload = $this->draft->payload;
-        if (! is_numeric($payload['total_calories'] ?? null) || ! is_finite((float) $payload['total_calories'])) {
-            $payload['total_calories'] = 0.0;
+        if (empty($payload['items'])) {
+            return null;
         }
 
+        $payload['total_calories'] = $this->previewCalories() ?? 0.0;
+
         return FoodAnalysisData::from($payload);
+    }
+
+    public function previewCalories(): ?float
+    {
+        $value = $this->draft?->payload['total_calories'] ?? null;
+
+        return is_numeric($value) && is_finite((float) $value) && $value >= 0 ? (float) $value : null;
     }
 
     public function analysis(): ?FoodAnalysisData

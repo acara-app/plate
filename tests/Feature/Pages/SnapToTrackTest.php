@@ -664,6 +664,8 @@ it('renders authority and freshness signals', function (): void {
 });
 
 it('keeps the visitor on the tool when no food is detected', function (): void {
+    sellPhotoPlans();
+
     analyzePhotoForSnapToTrack([
         'items' => [],
         'total_calories' => 0,
@@ -674,7 +676,9 @@ it('keeps the visitor on the tool when no food is detected', function (): void {
     ], 'empty.jpg')
         ->assertNoRedirect()
         ->assertSet('error', 'No food items were detected. Try a clearer photo with better lighting.')
-        ->assertSee('No food items were detected');
+        ->assertSee('No food items were detected')
+        ->assertSee('2 free scans · No signup · No card')
+        ->assertDontSee('Get 15 scans');
 
     expect(AnalysisDraft::query()->count())->toBe(0)
         ->and(session('snap_to_track.result'))->toBeNull();
@@ -915,9 +919,7 @@ it('offers a scan pack after the first successful scan and at the limit', functi
         ->assertDontSee('2 free scans · No signup · No card');
 
     Livewire::test('pages::snap-to-track-result')
-        ->assertSee('1 free scan remaining')
-        ->assertSee('Use my remaining free scan')
-        ->assertSee('Get 15 scans for $1.99')
+        ->assertSeeInOrder(['Toast', '200 kcal', 'Get 15 scans for $1.99', 'Scan another meal', '1 free scan left', 'Save this meal'])
         ->assertDontSee('Starter');
 
     stubSnapPhotoAllowance(used: 2);
