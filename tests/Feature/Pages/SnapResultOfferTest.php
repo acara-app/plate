@@ -18,12 +18,27 @@ function renderSnapResultOffer(string $locale, int $used = 1): TestView
     ]);
 }
 
-it('offers the free scan alongside the localized one-time price and action', function (string $locale, string $free, string $price, string $action): void {
-    renderSnapResultOffer($locale)->assertSeeInOrder([$free, $price, $action]);
+it('puts the one-time price and purchase before the remaining free scan', function (string $locale, array $copy): void {
+    renderSnapResultOffer($locale)
+        ->assertSeeTextInOrder($copy)
+        ->assertDontSee('0.13')
+        ->assertDontSee('0,13');
 })->with([
-    ['en', 'Use my remaining free scan', 'US$1.99 — One-time payment', 'Get 15 scans for $1.99'],
-    ['fr', 'Utiliser mon dernier scan gratuit', '1,99 $ US — Paiement unique', 'Obtenir 15 scans pour 1,99 $ US'],
-    ['mn', 'Үлдсэн эрхээрээ үнэгүй шинжлүүлэх', 'Нэг удаагийн төлбөр — 1.99 ам.доллар', '1.99 ам.доллароор 15 эрх авах'],
+    'English' => ['en', [
+        'Keep tracking your meals', '15 more meal scans for US$1.99',
+        'One-time payment', 'No subscription or automatic renewal',
+        'Get 15 scans for $1.99', 'Scan another meal', '1 free scan left', 'View other pricing options',
+    ]],
+    'French' => ['fr', [
+        'Continuez à suivre vos repas', '15 scans de repas supplémentaires pour 1,99 $ US',
+        'Paiement unique', 'Sans abonnement ni renouvellement automatique',
+        'Obtenir 15 scans pour 1,99 $ US', 'Scanner un autre repas', 'Il vous reste 1 scan gratuit', 'Voir les autres tarifs',
+    ]],
+    'Mongolian' => ['mn', [
+        'Хоолоо үргэлжлүүлэн бүртгээрэй', 'Дахин 15 зураг шинжлүүлэх эрх — 1.99 ам.доллар',
+        'Нэг удаа төлнө', 'Захиалга үүсэхгүй, автоматаар сунгахгүй',
+        '1.99 ам.доллароор 15 эрх авах', 'Өөр хоол шинжлүүлэх', 'Үнэгүй 1 эрх үлдлээ', 'Бусад багцын үнийг харах',
+    ]],
 ]);
 
 it('shows the localized exhausted balance after the second scan', function (string $locale, string $status): void {

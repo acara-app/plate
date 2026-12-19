@@ -1379,6 +1379,14 @@ return [
             'cta' => 'Obtenir 15 scans pour 1,99 $ US',
             'pricing' => 'Voir les autres tarifs',
             'remaining' => 'Scans de repas restants : :count',
+            'result' => [
+                'heading' => 'Continuez à suivre vos repas',
+                'price' => ':count scans de repas supplémentaires pour :amount',
+                'payment' => 'Paiement unique',
+                'terms' => 'Sans abonnement ni renouvellement automatique',
+                'scan_again' => 'Scanner un autre repas',
+                'remaining' => 'Il vous reste 1 scan gratuit',
+            ],
             'save_meal' => 'Enregistrer gratuitement mon repas',
         ],
         'free' => [
