@@ -77,6 +77,7 @@ it('sends the visitor back to the tool when there is no meal to show', function 
     expect(session('snap_to_track.result'))->toBeNull();
 })->with([
     'no analysis in this session' => [fn (): null => null],
+    'empty restored meal' => [fn (): string => guestResultDraft(['payload' => ['items' => []]])],
     'unknown meal' => [fn () => session()->put('snap_to_track.result', ['draft' => 'missing-token', 'request_id' => null])],
     'meal claimed by another account' => [fn (): string => guestResultDraft(['user_id' => User::factory(), 'claimed_at' => now()])],
 ]);
@@ -138,13 +139,17 @@ it('keeps the second scan free and counts the pack sheet and card once each', fu
 
     Livewire::test('pages::snap-to-track-result')
         ->assertSeeInOrder([
-            '1 free scan remaining', 'Use my remaining free scan', '15 more meal scans',
-            'Get 15 scans for $1.99', 'View other pricing options',
+            'Grilled chicken breast, Steamed rice', '490 kcal', 'Protein', '39 g', 'Carbs', '45 g', 'Fat', '12.5 g',
+            'Keep tracking your meals', '15 more meal scans for US$1.99', 'Get 15 scans for $1.99',
+            'Scan another meal', '1 free scan left', 'View other pricing options',
+            'Save this meal', 'Saving is free', 'See ingredients and portions', 'Already have an account? Log in',
+            'Daily calories', 'a general reference', 'Macronutrients', 'Ingredients and portions', '1 cup (160g)',
             '15 more meal scans', '1 free scan remaining', 'Use my remaining free scan',
             'Get 15 scans for $1.99', 'View other pricing options', 'Save my meal for free',
         ])
         ->assertDontSee('Starter')
         ->assertDontSee('Both free scans used')
+        ->call('offerViewed', 'result')
         ->call('offerViewed', 'result')
         ->call('offerViewed', 'result_bar')
         ->call('offerViewed', 'result_bar');
@@ -180,11 +185,15 @@ it('offers only the scan pack on both exhausted results and keeps saving free', 
     guestResultDraft();
 
     Livewire::test('pages::snap-to-track-result')
-        ->assertSeeInOrder(['15 more meal scans', 'US$1.99', 'Get 15 scans for $1.99', 'View other pricing options', '15 more meal scans', 'Get 15 scans for $1.99', 'View other pricing options'])
+        ->assertSeeInOrder([
+            '15 more meal scans for US$1.99', 'Get 15 scans for $1.99', 'Both free scans used', 'View other pricing options',
+            'Save this meal', '15 more meal scans', 'Get 15 scans for $1.99', 'View other pricing options',
+        ])
         ->assertSeeHtml('href="'.route('pricing').'"')
         ->assertDontSee('Starter')
         ->assertDontSee('/month')
-        ->assertSee('Both free scans used')
+        ->assertDontSee('Scan another meal')
+        ->assertDontSee('1 free scan left')
         ->assertDontSee('Use my remaining free scan')
         ->assertDontSeeHtml('href="'.route('snap-to-track').'"')
         ->call('save', 'register')
@@ -217,21 +226,54 @@ it('opens Stripe for the appropriate offer after each free scan', function (int 
 })->with([
     'first scan, from the sheet' => [1, 'result_bar'],
     'first scan, from the plan card' => [1, 'result'],
-    'last free scan' => [2, 'result_bar'],
+    'last free scan, from the sheet' => [2, 'result_bar'],
+    'last free scan, from the plan card' => [2, 'result'],
 ]);
 
-it('does not open checkout before a successful scan', function (): void {
+it('lets the guest retry checkout from the same meal after an inline failure', function (): void {
     $checkout = FakeGuestCheckout::install();
-    stubResultPhotoAllowance(used: 0);
+    $checkout->failNextWith = 409;
+    sellPhotoPlans();
+    stubResultPhotoAllowance(used: 1);
+    session()->put('snap_to_track.analysis_guest_id', (string) Str::uuid());
+    $token = guestResultDraft();
+
+    Livewire::test('pages::snap-to-track-result')
+        ->call('upgrade', 'result')
+        ->assertNoRedirect()
+        ->assertSeeInOrder([
+            'Grilled chicken breast, Steamed rice', 'Get 15 scans for $1.99',
+            'Scan another meal', 'Save this meal',
+        ])
+        ->assertSee('We couldn’t open checkout. Please try again.')
+        ->call('upgrade', 'result')
+        ->assertRedirect('https://checkout.stripe.com/c/pay/cs_test_guest_1');
+
+    expect(session('snap_to_track.result.draft'))->toBe($token)
+        ->and(PlanPurchase::query()->sole()->free_scans_used)->toBe(1);
+    $this->assertDatabaseMissing('snap_analytics_events', ['name' => SnapFunnelStage::FirstPayment->value]);
+});
+
+it('keeps the overview first and skips checkout for ineligible viewers', function (PhotoEntitlement $entitlement): void {
+    $checkout = FakeGuestCheckout::install();
+    $allowance = mock(ManagesPhotoAnalyses::class);
+    $allowance->shouldReceive('enabled')->andReturn(true);
+    $allowance->shouldReceive('entitlement')->andReturn($entitlement);
     guestResultDraft();
 
     Livewire::test('pages::snap-to-track-result')
+        ->assertSeeInOrder(['Daily calories', 'Macronutrients', 'Grilled chicken breast', 'Save this meal', 'Ingredients and portions'])
+        ->assertDontSee('Keep tracking your meals')
         ->assertDontSee('Get 15 scans')
         ->call('upgrade')
         ->assertNoRedirect();
 
     expect($checkout->sessions)->toBeEmpty();
-});
+})->with([
+    'before a successful scan' => [new PhotoEntitlement(enabled: true, limit: 2, mode: 'trial')],
+    'paid scans remaining' => [new PhotoEntitlement(enabled: true, limit: 15, used: 6, mode: 'pack')],
+    'subscriber' => [new PhotoEntitlement(mode: 'premium')],
+]);
 
 it('offers a signed-in member the same pack after their first scan', function (): void {
     $checkout = FakeGuestCheckout::install();
@@ -260,12 +302,17 @@ it('keeps the same pack price for meals with different calorie totals', function
         ->assertSeeInOrder(['1,090 kcal', '15 more meal scans', 'Get 15 scans for $1.99']);
 });
 
-it('keeps the original offer for unusable meal estimates', function (?float $calories): void {
+it('distinguishes zero from unavailable calories while keeping the offer', function (?float $calories, string $display): void {
     stubResultPhotoAllowance(used: 1);
     $payload = AnalysisDraft::factory()->make()->payload;
     guestResultDraft(['payload' => [...$payload, 'total_calories' => $calories]]);
 
     Livewire::test('pages::snap-to-track-result')
-        ->assertSee('15 more meal scans')
+        ->assertSeeInOrder([$display, 'AI estimate', '15 more meal scans'])
         ->assertDontSee('-calorie meal');
-})->with([null, 0.4, -1.0]);
+})->with([
+    'missing' => [null, '— kcal'],
+    'negative' => [-1.0, '— kcal'],
+    'zero' => [0.0, '0 kcal'],
+    'rounds to zero' => [0.4, '0 kcal'],
+]);

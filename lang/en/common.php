@@ -1378,6 +1378,14 @@ return [
             'cta' => 'Get 15 scans for $1.99',
             'pricing' => 'View other pricing options',
             'remaining' => 'Meal scans left: :count',
+            'result' => [
+                'heading' => 'Keep tracking your meals',
+                'price' => ':count more meal scans for :amount',
+                'payment' => 'One-time payment',
+                'terms' => 'No subscription or automatic renewal',
+                'scan_again' => 'Scan another meal',
+                'remaining' => '1 free scan left',
+            ],
             'save_meal' => 'Save my meal for free',
         ],
         'free' => [

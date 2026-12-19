@@ -28,7 +28,7 @@ class extends Component
 {
     private const int REFERENCE_DAILY_CALORIES = 2000;
 
-    /** @var array{items: array<int, array<string, mixed>>, total_calories: float, total_protein: float, total_carbs: float, total_fat: float, total_fiber: float|null, confidence: int, nutrition_label?: array<string, mixed>}|null */
+    /** @var array{items: array<int, array<string, mixed>>, total_calories: float|null, total_protein: float, total_carbs: float, total_fat: float, total_fiber: float|null, confidence: int, nutrition_label?: array<string, mixed>}|null */
     #[Locked]
     public ?array $analysis = null;
 
@@ -74,6 +74,7 @@ class extends Component
         $requestId = session('snap_to_track.result.request_id');
         $this->draftToken = $token;
         $this->analysis = $analysis->toArray();
+        $this->analysis['total_calories'] = $resolution->previewCalories();
         $this->analysisRequestId = is_string($requestId) ? $requestId : null;
         $this->analyzedAt = $resolution->draft?->created_at->toIso8601String();
         $funnel->record(SnapFunnelStage::ResultViewed, $this->resultKey());
@@ -137,7 +138,7 @@ class extends Component
         } catch (Throwable $exception) {
             report($exception);
             $funnel->record(SnapFunnelStage::CheckoutFailed, "{$placement}:{$this->resultKey()}", ['reason' => 'error']);
-            $this->addError('checkout', 'We could not open checkout just now. Please try again.');
+            $this->addError('checkout', __('common.checkout_subscription.photo_plan.checkout_error', [], $this->offerLocale()));
         }
     }
 
@@ -159,6 +160,11 @@ class extends Component
         }
 
         return $this->photoAllowance->offersScanPack() ? PlanPurchase::SCAN_PACK : null;
+    }
+
+    private function offerLocale(): string
+    {
+        return auth()->guest() ? request()->getPreferredLanguage(App\Utilities\LanguageUtil::keys()) : app()->getLocale();
     }
 
     private function guestId(): ?string
@@ -185,10 +191,10 @@ class extends Component
 @php
     $amount = static fn (float|int|null $value): string => rtrim(rtrim(number_format((float) $value, 1), '0'), '.');
     $kcal = static fn (float|int|null $value): string => number_format(round((float) $value));
-    $mealCalories = round($analysis['total_calories'] ?? 0) > 0 ? $kcal($analysis['total_calories']) : null;
+    $mealCalories = isset($analysis['total_calories']) ? $kcal($analysis['total_calories']) : null;
     $photoAllowance = $this->photoAllowance;
     $goals = $this->goals;
-    $gutter = 'pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] sm:pl-[max(1.5rem,env(safe-area-inset-left))]';
+    $gutter = 'pr-[max(16px,env(safe-area-inset-right))] pl-[max(16px,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] sm:pl-[max(1.5rem,env(safe-area-inset-left))]';
     $press = 'touch-manipulation select-none transition duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100';
     $ring = 'outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50';
     $link = 'inline-flex min-h-11 items-center gap-1 rounded-full text-sm font-medium text-primary disabled:pointer-events-none disabled:opacity-50 '.$press.' '.$ring;
@@ -242,7 +248,7 @@ class extends Component
                 ['label' => 'Fiber', 'value' => $analysis['total_fiber'] ?? null, 'goal' => $goals->fiber, 'icon' => 'salad', 'tile' => 'bg-green-100', 'iconColor' => 'text-green-600', 'text' => 'text-green-700', 'ring' => 'stroke-green-500'],
             ];
             $scanPack = $photoAllowance->offersScanPack();
-            $locale = auth()->guest() ? request()->getPreferredLanguage(App\Utilities\LanguageUtil::keys()) : app()->getLocale();
+            $locale = $this->offerLocale();
             $sheetProperties = $photoAllowance->publicOfferProperties('result_bar');
         @endphp
 
@@ -291,7 +297,7 @@ class extends Component
             x-init="window.acaraTrackOnce?.('snap_to_track_result_viewed', { source: 'public_snap_to_track' }, @js($analysisRequestId ?? 'restored'))"
             class="{{ $gutter }} pt-2 pb-[calc(env(safe-area-inset-bottom)+4rem)] sm:pt-4"
         >
-            <div class="mx-auto flex w-full max-w-2xl min-w-0 flex-col gap-6">
+            <div class="mx-auto flex w-full max-w-2xl min-w-0 flex-col gap-6 @container/result">
                 <h1 class="sr-only">Your meal preview</h1>
                 <div class="flex flex-wrap items-center justify-between gap-x-3">
                     <p class="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary">
@@ -304,82 +310,20 @@ class extends Component
                     </a>
                 </div>
 
-                <nav aria-label="Choose a day" class="flex min-w-0 flex-col">
-                    <ol class="grid w-full grid-cols-7">
-                        <template x-for="day in week" :key="day.toDateString()">
-                            <li class="flex justify-center">
-                                <span
-                                    class="flex flex-col items-center gap-1"
-                                    :class="isFuture(day) && 'opacity-40'"
-                                    :aria-current="isToday(day) ? 'date' : null"
-                                >
-                                    <span
-                                        class="flex size-11 items-center justify-center rounded-full text-lg font-semibold tabular-nums"
-                                        :class="isToday(day) ? 'bg-primary text-primary-foreground shadow-[0_0_16px_rgba(16,185,129,0.35)]' : ''"
-                                        x-text="day.getDate()"
-                                    ></span>
-                                    <span
-                                        class="text-xs capitalize"
-                                        :class="isToday(day) ? 'font-medium text-primary' : 'text-muted-foreground'"
-                                        x-text="day.toLocaleDateString('en', { weekday: 'short' })"
-                                    ></span>
-                                </span>
-                            </li>
-                        </template>
-                    </ol>
-                </nav>
+                @includeWhen(! $scanPack, 'components.snap-result.overview')
 
-                <div class="flex flex-col gap-2.5">
-                    <section aria-labelledby="calorie-goal-heading" x-intersect.once="$dispatch('snap-result-visible')" class="{{ $card }} flex items-center justify-between gap-4 p-5 sm:p-6">
-                        <div class="flex min-w-0 flex-col gap-1">
-                            <h2 id="calorie-goal-heading" class="text-sm text-muted-foreground">Daily calories</h2>
-                            <p class="flex flex-wrap items-baseline gap-x-1.5">
-                                <span class="text-5xl font-bold tracking-tight tabular-nums">{{ $mealCalories ?? '—' }}</span>
-                                <span class="text-base text-muted-foreground tabular-nums">/ {{ number_format($goals->calories) }} kcal</span>
-                            </p>
-                        </div>
-                        <x-snap-result.progress-ring :value="$analysis['total_calories'] / $goals->calories" :size="88" :stroke="10">
-                            <span class="text-sm font-semibold tabular-nums">{{ $mealCalories === null ? '—' : round($analysis['total_calories'] / $goals->calories * 100).'%' }}</span>
-                        </x-snap-result.progress-ring>
-                    </section>
-                    <p class="px-2 text-xs leading-relaxed text-muted-foreground">{{ number_format($goals->calories) }} kcal and the macro targets are a general reference, not goals calculated for you. Create a free account to set your own.</p>
-                </div>
-
-                <section aria-labelledby="macro-goals-heading" class="flex flex-col gap-3">
-                    <h2 id="macro-goals-heading" class="px-1 text-xl font-semibold tracking-tight">Macronutrients</h2>
-                    <ul class="grid grid-cols-2 gap-2.5">
-                        @foreach ($macros as $macro)
-                            @php
-                                $eaten = $macro['value'] === null ? null : (float) $macro['value'];
-                            @endphp
-                            <li class="{{ $card }} flex min-w-0 flex-col gap-4 p-4">
-                                <div class="flex items-start justify-between gap-2">
-                                    <span class="truncate pt-1 text-sm text-muted-foreground">{{ $macro['label'] }}</span>
-                                    <x-snap-result.progress-ring :value="($eaten ?? 0) / $macro['goal']" :indicator="$macro['ring']">
-                                        <x-snap-result.icon :name="$macro['icon']" class="size-5 {{ $macro['iconColor'] }}" />
-                                    </x-snap-result.progress-ring>
-                                </div>
-                                <div class="flex items-end justify-between gap-2">
-                                    <p class="flex min-w-0 flex-wrap items-baseline gap-x-1">
-                                        <span class="text-3xl font-bold tracking-tight tabular-nums">{{ $eaten === null ? '—' : $amount($eaten) }}</span>
-                                        <span class="text-sm text-muted-foreground tabular-nums">/ {{ $macro['goal'] }} g</span>
-                                    </p>
-                                    @if ($eaten !== null)
-                                        <span class="shrink-0 pb-0.5 text-sm font-semibold tabular-nums {{ $macro['text'] }}">{{ round($eaten / $macro['goal'] * 100) }}%</span>
-                                    @endif
-                                </div>
-                            </li>
-                        @endforeach
-                    </ul>
-                </section>
-
-                <section id="meal-result" aria-labelledby="meal-result-heading" class="flex scroll-mt-4 flex-col gap-3">
+                <section
+                    id="meal-result"
+                    aria-labelledby="meal-result-heading"
+                    @if ($scanPack) x-intersect.once="$dispatch('snap-result-visible')" @endif
+                    class="flex scroll-mt-4 flex-col gap-3"
+                >
                     <h2 id="meal-result-heading" class="px-1 text-xl font-semibold tracking-tight">Your meal</h2>
-                    <article class="{{ $card }} flex flex-col gap-5 p-4 sm:p-5">
-                        <div class="flex items-center gap-4">
-                            <div class="relative size-24 shrink-0 overflow-hidden rounded-[1.25rem] sm:size-28">
+                    <article class="{{ $card }} @container/meal flex flex-col gap-5 p-4 @max-2xs/result:px-[12px] sm:p-5">
+                        <div class="flex flex-col gap-4 @3xs/meal:flex-row @3xs/meal:items-center">
+                            <div class="relative size-24 shrink-0 @max-3xs/meal:size-16 overflow-hidden rounded-[1.25rem] sm:size-28">
                                 <template x-if="photo">
-                                    <img :src="photo" alt="Your meal photo" class="absolute inset-0 size-full object-cover">
+                                    <img x-on:error="photo = null" :src="photo" alt="Your meal photo" class="absolute inset-0 size-full object-cover">
                                 </template>
                                 <template x-if="! photo">
                                     <span
@@ -395,7 +339,7 @@ class extends Component
                                 </template>
                             </div>
                             <div class="flex min-w-0 flex-1 flex-col gap-1.5">
-                                <h3 class="line-clamp-2 leading-snug font-semibold break-words">{{ $title }}</h3>
+                                <h3 class="line-clamp-2 leading-snug font-semibold wrap-anywhere">{{ $title }}</h3>
                                 <p class="flex flex-wrap items-center gap-x-2 gap-y-1">
                                     <span class="text-lg font-semibold text-primary tabular-nums">{{ $mealCalories ?? '—' }} kcal</span>
                                     <span class="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">AI estimate</span>
@@ -404,19 +348,23 @@ class extends Component
                             </div>
                         </div>
 
-                        <dl class="grid grid-cols-4 gap-2">
+                        <dl class="grid grid-cols-2 gap-2 @3xs/meal:grid-cols-4 @3xs/meal:@max-2xs/meal:gap-1">
                             @foreach ($macros as $macro)
                                 <div class="flex min-w-0 flex-col gap-1">
                                     <dt class="flex min-w-0 flex-col items-start gap-1.5 text-xs text-muted-foreground">
                                         <span aria-hidden="true" class="flex size-8 items-center justify-center rounded-xl {{ $macro['tile'] }}">
                                             <x-snap-result.icon :name="$macro['icon']" class="size-4 {{ $macro['iconColor'] }}" />
                                         </span>
-                                        <span class="max-w-full truncate">{{ $macro['label'] }}</span>
+                                        <span class="max-w-full wrap-anywhere">{{ $macro['label'] }}</span>
                                     </dt>
-                                    <dd class="text-base font-semibold tabular-nums">{{ $macro['value'] === null ? '—' : $amount($macro['value']).' g' }}</dd>
+                                    <dd class="text-base font-semibold tabular-nums tracking-tight">{{ $macro['value'] === null ? '—' : $amount($macro['value']).' g' }}</dd>
                                 </div>
                             @endforeach
                         </dl>
+
+                        @if ($scanPack)
+                            <x-snap-result.offer :allowance="$photoAllowance" :result-key="$this->resultKey()" />
+                        @endif
 
                         <div class="flex flex-col gap-2">
                             <div
@@ -425,6 +373,7 @@ class extends Component
                             >
                                 <x-snap-result.button
                                     wire:click="save('register')"
+                                    class="@max-3xs/meal:rounded-2xl @max-3xs/meal:px-2 @max-3xs/meal:py-2"
                                     wire:loading.attr="disabled"
                                     wire:target="save,upgrade"
                                     x-on:click="window.acaraTrack?.('snap_to_track_save_click', { source: 'public_snap_to_track', placement: 'meal', auth_path: 'register' })"
@@ -459,6 +408,8 @@ class extends Component
                     </article>
                 </section>
 
+                @includeWhen($scanPack, 'components.snap-result.overview')
+
                 <section id="ingredients" aria-labelledby="ingredients-heading" class="flex scroll-mt-4 flex-col gap-3">
                     <h2 id="ingredients-heading" class="px-1 text-xl font-semibold tracking-tight">Ingredients and portions</h2>
                     <ul class="{{ $card }} flex flex-col px-5 py-2">
@@ -467,7 +418,7 @@ class extends Component
                                 $sources = collect($item['label_nutrients'] ?? [])->map(fn (string $key): string => __('common.health_entries.nutrition.'.$key));
                                 $labelSource = strtr(__('common.health_entries.detail.nutrients_from_label'), ['{{nutrients}}' => $sources->implode(', ')]);
                             @endphp
-                            <li class="flex items-baseline justify-between gap-4 py-3">
+                            <li class="flex flex-col gap-1 py-3 wrap-anywhere @2xs/result:flex-row @2xs/result:items-baseline @2xs/result:justify-between @2xs/result:gap-4">
                                 <span class="flex min-w-0 flex-col gap-0.5">
                                     <span class="text-base break-words">{{ $item['name'] }}</span>
                                     @if (filled($item['portion'] ?? null))
@@ -504,7 +455,7 @@ class extends Component
                                 $flavors = implode(', ', $column['shared_flavors'] ?? []);
                                 $shared = strtr(__('common.health_entries.detail.shared_flavors'), ['{{flavors}}' => $flavors]);
                             @endphp
-                            <div class="{{ $card }} flex flex-col gap-2 p-5">
+                            <div class="{{ $card }} flex flex-col gap-2 p-5 wrap-anywhere">
                                 @if (filled($heading))
                                     <h3 class="font-semibold">{{ $heading }}</h3>
                                 @endif
@@ -515,7 +466,7 @@ class extends Component
                                 <dl class="flex flex-col gap-1 text-sm">
                                     @foreach (['calories', 'carbs', 'protein', 'fat', 'fiber'] as $nutrient)
                                         @if (isset($column['nutrients'][$nutrient]))
-                                            <div class="flex items-baseline justify-between gap-3">
+                                            <div class="flex flex-wrap items-baseline justify-between gap-x-3">
                                                 <dt>{{ __('common.health_entries.nutrition.'.$nutrient) }}</dt>
                                                 <dd class="font-medium tabular-nums">{{ $column['nutrients'][$nutrient] }} {{ __('common.health_entries.nutrition.'.($nutrient === 'calories' ? 'kcal' : 'grams_unit')) }}</dd>
                                             </div>
@@ -525,10 +476,6 @@ class extends Component
                             </div>
                         @endforeach
                     </section>
-                @endif
-
-                @if ($scanPack)
-                    <x-snap-result.offer :allowance="$photoAllowance" :result-key="$this->resultKey()" />
                 @endif
 
                 <p class="px-2 text-xs leading-relaxed text-muted-foreground">{{ App\Services\AiTransparency::carbBoundaryNotice() }}</p>
