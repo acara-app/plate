@@ -1,3 +1,4 @@
+import WeightField from './weight-field';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -453,22 +454,7 @@ function VitalsFields({
     return (
         <div className="flex flex-col gap-4">
             <div className="grid gap-4 md:grid-cols-2">
-                <div className="flex flex-col gap-2">
-                    <Label htmlFor="weight">
-                        {t('health_entries.vitals.weight_label')}
-                    </Label>
-                    <Input
-                        id="weight"
-                        type="number"
-                        name="weight"
-                        step="0.1"
-                        placeholder={t(
-                            'health_entries.vitals.weight_placeholder',
-                        )}
-                        defaultValue={entry?.weight ?? ''}
-                    />
-                    <InputError message={errors.weight} />
-                </div>
+                <WeightField kg={entry?.weight ?? null} errors={errors} />
                 <div className="flex flex-col gap-2">
                     <Label htmlFor="a1c_value">
                         {t('health_entries.vitals.a1c_label')}

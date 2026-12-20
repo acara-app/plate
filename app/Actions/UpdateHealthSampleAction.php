@@ -20,7 +20,7 @@ use Illuminate\Support\Str;
 
 final readonly class UpdateHealthSampleAction
 {
-    public function __construct(private RecordMealCorrection $recordMealCorrection) {}
+    public function __construct(private RecordMealCorrection $recordMealCorrection, private SyncProfileWeight $syncProfileWeight) {}
 
     public function handle(HealthSyncSample $sample, HealthLogData $data, HealthEntrySource $editedFrom): HealthSyncSample
     {
@@ -87,6 +87,10 @@ final readonly class UpdateHealthSampleAction
 
             if ($data->logType === HealthEntryType::Food && $newGroupId !== null) {
                 $this->recordMealCorrection->handle($sample->user_id, $newGroupId);
+            }
+
+            if ($editedFrom === HealthEntrySource::Web && $data->logType === HealthEntryType::Vitals && $data->weight !== null) {
+                $this->syncProfileWeight->handle($sample->user, $measuredAt, $data->weightUnit);
             }
 
             return $sample->refresh();

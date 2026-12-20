@@ -514,7 +514,13 @@ return [
             'water_hint' => 'Аяга дарж дүүргэх эсвэл хоослоно. Аяга бүр = {{value}}мл',
             'cup_label' => '{{value}} мл',
             'ml_unit' => 'мл',
-            'coming_soon' => 'Тун удахгүй',
+            'log_weight' => 'Жин бүртгэх',
+            'update_weight' => 'Жин шинэчлэх',
+            'weight_logged' => 'Бүртгэсэн',
+            'weight_last' => 'Сүүлийн жин',
+            'weight_synced' => 'Синк хийсэн',
+            'weight_synced_hint' => 'Синк хийсэн жинг хэвээр үлдээж, таны оруулсан жинг тусад нь бүртгэнэ.',
+            'weight_range' => '20–500 кг (44.1–1102.3 фунт) хооронд жин оруулна уу.',
         ],
         'detail' => [
             'back' => 'Өдрийн хэрэглээ рүү буцах',
@@ -634,7 +640,7 @@ return [
             'dosage_placeholder' => 'Ж.нь, 500мг',
         ],
         'vitals' => [
-            'weight_label' => 'Жин (кг)',
+            'weight_label' => 'Жин',
             'weight_placeholder' => 'Ж.нь, 75',
             'a1c_label' => 'Сахаржсан гемоглобин(A1C) (%)',
             'a1c_placeholder' => 'Ж.нь, 6.5',

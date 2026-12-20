@@ -88,3 +88,13 @@ export function exactFeetAndInches(centimeters: number): FeetAndInches {
         inches: (totalInches - feet * INCHES_PER_FOOT).toFixed(6),
     };
 }
+
+export type WeightUnit = 'kg' | 'lb';
+
+export function displayWeight(kg: number, unit: WeightUnit): string {
+    return formatMeasurement(unit === 'kg' ? kg : kg / KILOGRAMS_PER_POUND, 2);
+}
+
+export function weightInKg(value: number, unit: WeightUnit): number {
+    return unit === 'kg' ? value : value * KILOGRAMS_PER_POUND;
+}

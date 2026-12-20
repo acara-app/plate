@@ -143,6 +143,12 @@ export type SleepQuality = 1 | 2 | 3;
 
 export type StressLevel = 1 | 2 | 3;
 
+export interface DailyWeight {
+    kg: number | null;
+    synced: boolean;
+    logged: boolean;
+}
+
 export interface DailyWellness {
     steps: number;
     step_goal: number;

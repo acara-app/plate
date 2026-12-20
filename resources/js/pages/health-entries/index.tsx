@@ -14,6 +14,7 @@ import chat from '@/routes/chat';
 import { type BreadcrumbItem } from '@/types';
 import {
     DailyNutritionGoals,
+    DailyWeight,
     DailyWellness,
     HealthEntry,
     ReadingType,
@@ -42,6 +43,7 @@ interface Props {
     entries: HealthEntry[];
     loggedDates: string[];
     goals: DailyNutritionGoals | null;
+    dailyWeight: DailyWeight;
     wellness: DailyWellness;
     askToImproveFoodRecognition: boolean;
     glucoseReadingTypes: ReadingType[];
@@ -59,6 +61,7 @@ export default function HealthEntriesIndex({
     entries,
     loggedDates,
     goals,
+    dailyWeight,
     wellness,
     askToImproveFoodRecognition,
     glucoseReadingTypes,
@@ -146,6 +149,8 @@ export default function HealthEntriesIndex({
                     <WellnessCards date={date} wellness={wellness} />
                     <MacroGoals totals={totals} goals={goals} />
                     <DailyTrackers
+                        key={date}
+                        weight={dailyWeight}
                         date={date}
                         isToday={isToday}
                         wellness={wellness}

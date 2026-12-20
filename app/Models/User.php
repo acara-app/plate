@@ -10,6 +10,9 @@ use App\Enums\ChatPlatform;
 use App\Enums\ConsentPurpose;
 use App\Enums\EstimateValidationStatus;
 use App\Enums\GlucoseUnit;
+use App\Enums\HealthSyncType;
+use App\Enums\MeasurementSystem;
+use App\Enums\WeightUnit;
 use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -228,6 +231,25 @@ final class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 
         return is_string($tz) && $tz !== '' ? $tz : 'UTC';
         // @codeCoverageIgnoreEnd
+    }
+
+    public function weightUnit(): WeightUnit
+    {
+        return $this->profile->weight_unit
+            ?? ($this->profile?->measurement_system === MeasurementSystem::Metric ? WeightUnit::Kg : WeightUnit::Lb);
+    }
+
+    public function dailyWeight(CarbonInterface $day): ?HealthSyncSample
+    {
+        $weights = $this->healthSyncSamples()
+            ->ofType(HealthSyncType::Weight)
+            ->measuredWithinDay($day->copy()->startOfDay())
+            ->latest('measured_at')
+            ->latest('id')
+            ->get();
+
+        return $weights->first(static fn (HealthSyncSample $sample): bool => ! $sample->isMobileSynced())
+            ?? $weights->first();
     }
 
     public function glucoseUnit(): GlucoseUnit

@@ -1,3 +1,4 @@
+import useWeightUnit from '@/hooks/use-weight-unit';
 import UpdateHealthEntryController from '@/actions/App/Http/Controllers/HealthEntry/UpdateHealthEntryController';
 import ListHealthEntryController from '@/actions/App/Http/Controllers/HealthEntry/ListHealthEntryController';
 import {
@@ -146,7 +147,12 @@ export default function MealDetail({
         : data;
     const measuredAt = new Date(data.measured_at);
     const mealType = getMealTypeConfig(data.meal_type);
-    const readingGroups = getReadingGroups(entry, glucoseUnit, t);
+    const readingGroups = getReadingGroups(
+        entry,
+        glucoseUnit,
+        useWeightUnit(),
+        t,
+    );
     const source = entry.source ? SOURCE_META[entry.source] : undefined;
     const automaticTitle = mealTitle(items, data.notes, t);
     const title = data.meal_name.trim() || automaticTitle;
