@@ -1,8 +1,11 @@
+import useWeightUnit from '@/hooks/use-weight-unit';
+import { displayWeight } from '@/lib/body-measurements';
+import WeightSheet from './weight-sheet';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
-import type { DailyWellness } from '@/types/diabetes';
+import type { DailyWeight, DailyWellness } from '@/types/diabetes';
 import { usePage } from '@inertiajs/react';
-import { GlassWater, Sparkles } from 'lucide-react';
+import { GlassWater, Scale, Plus, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatAmount } from './macros';
@@ -15,10 +18,12 @@ const CARD =
 export default function DailyTrackers({
     date,
     isToday,
+    weight,
     wellness,
 }: {
     date: string;
     isToday: boolean;
+    weight: DailyWeight;
     wellness: DailyWellness;
 }) {
     const { t, i18n } = useTranslation('common');
@@ -28,6 +33,19 @@ export default function DailyTrackers({
         key: 0,
         open: new URLSearchParams(url.split('?')[1]).get('log') === 'water',
     }));
+    const [weightOpen, setWeightOpen] = useState(false);
+    const unit = useWeightUnit();
+    const weightLabel = t('health_entries.vitals.weight_label');
+    const weightValue =
+        weight.kg === null ? null : displayWeight(weight.kg, unit);
+    const editing = weight.logged && !weight.synced;
+    const status = weight.synced
+        ? t('health_entries.trackers.weight_synced')
+        : editing
+          ? t('health_entries.trackers.weight_logged')
+          : weightValue !== null
+            ? t('health_entries.trackers.weight_last')
+            : t('health_entries.trackers.log_weight');
     const water = formatAmount(wellness.water_ml, locale);
     const waterGoal = formatAmount(wellness.water_goal_ml, locale);
 
@@ -100,24 +118,68 @@ export default function DailyTrackers({
                     </span>
                 </button>
             </section>
-            <div className="flex min-w-0 flex-col gap-3">
-                <div aria-hidden="true" className="h-7" />
-                <div aria-disabled="true" className={CARD}>
-                    <Sparkles
-                        className="size-6 shrink-0 text-muted-foreground"
-                        aria-hidden="true"
-                    />
-                    <span className="flex flex-col gap-3">
-                        <span className="flex min-h-9 items-end text-lg font-semibold text-muted-foreground">
-                            {t('health_entries.trackers.coming_soon')}
-                        </span>
-                        <span
+            <section
+                aria-labelledby="weight-heading"
+                className="flex min-w-0 flex-col gap-3"
+            >
+                <h2
+                    id="weight-heading"
+                    className="text-xl font-semibold tracking-tight"
+                >
+                    {weightLabel}
+                </h2>
+                <button
+                    type="button"
+                    onClick={() => setWeightOpen(true)}
+                    aria-haspopup="dialog"
+                    aria-labelledby="weight-heading weight-status weight-value"
+                    className={cn(
+                        CARD,
+                        'flex-1 transition-colors outline-none hover:bg-accent/60 focus-visible:ring-[3px] focus-visible:ring-primary/50',
+                    )}
+                >
+                    <span className="flex w-full items-center gap-2">
+                        <Scale
+                            className="size-6 shrink-0 text-violet-600 dark:text-violet-400"
                             aria-hidden="true"
-                            className="h-2 w-full rounded-full bg-muted"
                         />
+                        <span
+                            id="weight-status"
+                            className="text-sm text-muted-foreground"
+                        >
+                            {status}
+                        </span>
                     </span>
-                </div>
-            </div>
+                    <span
+                        id="weight-value"
+                        className="flex w-full flex-wrap items-baseline gap-1"
+                    >
+                        <span className="text-3xl font-bold tracking-tight tabular-nums">
+                            {weightValue ?? '—'}
+                        </span>
+                        <span className="text-sm text-muted-foreground">
+                            {t(`onboarding.biometrics.unit_${unit}`)}
+                        </span>
+                        {editing ? (
+                            <Pencil
+                                className="ml-auto size-4 self-center text-muted-foreground"
+                                aria-hidden="true"
+                            />
+                        ) : (
+                            <Plus
+                                className="ml-auto size-5 self-center text-muted-foreground"
+                                aria-hidden="true"
+                            />
+                        )}
+                    </span>
+                </button>
+            </section>
+            <WeightSheet
+                date={date}
+                weight={weight}
+                open={weightOpen}
+                onClose={() => setWeightOpen(false)}
+            />
             <WaterSheet
                 key={`${date}:${sheet.key}`}
                 open={sheet.open}

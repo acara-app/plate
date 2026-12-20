@@ -6,6 +6,7 @@ namespace App\Actions;
 
 use App\Data\HealthLogData;
 use App\Enums\HealthEntrySource;
+use App\Enums\HealthEntryType;
 use App\Models\HealthSyncSample;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -14,9 +15,11 @@ use InvalidArgumentException;
 
 final readonly class RecordHealthSampleAction
 {
-    public function handle(HealthLogData $data, User $user, HealthEntrySource $source): HealthSyncSample
+    public function __construct(private SyncProfileWeight $syncProfileWeight = new SyncProfileWeight()) {}
+
+    public function handle(HealthLogData $data, User $user, HealthEntrySource $source, ?float $confirmedKg = null): HealthSyncSample
     {
-        return DB::transaction(function () use ($data, $user, $source): HealthSyncSample {
+        $write = function () use ($data, $user, $source): HealthSyncSample {
             $samples = $data->toSampleArrays();
 
             throw_if($samples === [], InvalidArgumentException::class, 'No health samples to record.');
@@ -43,6 +46,12 @@ final readonly class RecordHealthSampleAction
 
             /** @var HealthSyncSample $primary */
             return $primary;
-        });
+        };
+
+        if ($source === HealthEntrySource::Web && $data->logType === HealthEntryType::Vitals && $data->weight !== null) {
+            return $this->syncProfileWeight->handle($user, $data->weightUnit, $confirmedKg, $write);
+        }
+
+        return DB::transaction($write);
     }
 }
