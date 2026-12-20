@@ -22,9 +22,13 @@ final readonly class UpdateHealthSampleAction
 {
     public function __construct(private RecordMealCorrection $recordMealCorrection, private SyncProfileWeight $syncProfileWeight) {}
 
-    public function handle(HealthSyncSample $sample, HealthLogData $data, HealthEntrySource $editedFrom): HealthSyncSample
+    public function handle(HealthSyncSample $sample, HealthLogData $data, HealthEntrySource $editedFrom, ?float $confirmedKg = null): HealthSyncSample
     {
-        return DB::transaction(function () use ($sample, $data, $editedFrom): HealthSyncSample {
+        $write = function () use ($sample, $data, $editedFrom): HealthSyncSample {
+            if ($editedFrom === HealthEntrySource::Web && $data->logType === HealthEntryType::Vitals) {
+                $sample->refresh();
+            }
+
             $measuredAt = ($data->measuredAt ?? $sample->measured_at)->toImmutable()->utc();
             $groupId = $sample->group_id;
             $editedTypes = $data->logType->sampleTypeValues();
@@ -89,12 +93,14 @@ final readonly class UpdateHealthSampleAction
                 $this->recordMealCorrection->handle($sample->user_id, $newGroupId);
             }
 
-            if ($editedFrom === HealthEntrySource::Web && $data->logType === HealthEntryType::Vitals && $data->weight !== null) {
-                $this->syncProfileWeight->handle($sample->user, $measuredAt, $data->weightUnit);
-            }
-
             return $sample->refresh();
-        });
+        };
+
+        if ($editedFrom === HealthEntrySource::Web && $data->logType === HealthEntryType::Vitals) {
+            return $this->syncProfileWeight->handle($sample->user, $data->weight === null ? null : $data->weightUnit, $confirmedKg, $write);
+        }
+
+        return DB::transaction($write);
     }
 
     private function editedEntrySource(HealthSyncSample $member, HealthEntrySource $editedFrom): ?HealthEntrySource

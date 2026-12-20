@@ -32,7 +32,7 @@ final readonly class UpdateHealthEntryController
         $metadata = HealthSyncSample::firstMetadataIn($healthSyncSample->groupMembers(), 'snap_to_track');
         $healthData = $request->healthLogData(is_array($metadata) ? $metadata : []);
 
-        $updatedSample = $this->updateHealthSample->handle($healthSyncSample, $healthData, HealthEntrySource::Web);
+        $updatedSample = $this->updateHealthSample->handle($healthSyncSample, $healthData, HealthEntrySource::Web, $request->confirmedWeightKg());
 
         $this->dispatchAggregateUserUtcDates->handle(
             $this->currentUser,

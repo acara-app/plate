@@ -120,3 +120,40 @@ it('rejects a Vitals weight dated tomorrow in the account timezone', function ()
     ])->assertUnprocessable()->assertJsonValidationErrors('measured_at');
     expect($user->healthSyncSamples()->exists())->toBeFalse();
 });
+
+it('requires confirmation of the exact unusual weight before changing goals', function (string $route, array $fields): void {
+    $user = User::factory()->create(['timezone' => 'UTC']);
+    $profile = UserProfile::factory()->for($user)->create(['height' => 180, 'weight' => 70]);
+    $payload = [...$fields, 'weight' => 160, 'weight_unit' => 'kg'];
+
+    $this->actingAs($user)->postJson(route($route), $payload)
+        ->assertUnprocessable()->assertJsonValidationErrors(['confirm_weight_kg' => '160']);
+    $this->postJson(route($route), [...$payload, 'weight' => 165, 'confirm_weight_kg' => '160'])
+        ->assertUnprocessable()->assertJsonValidationErrors('confirm_weight_kg');
+    expect($user->healthSyncSamples()->exists())->toBeFalse();
+    expect($profile->refresh()->weight)->toBe(70.0);
+
+    $this->post(route($route), [...$payload, 'confirm_weight_kg' => '160'])->assertSessionHasNoErrors();
+    expect($profile->refresh()->weight)->toBe(160.0);
+    expect($user->healthSyncSamples()->sole()->value)->toBe(160.0);
+})->with([
+    'daily card' => ['health-entries.weight.store', ['date' => '2026-10-18']],
+    'vitals' => ['health-entries.store', ['log_type' => 'vitals', 'measured_at' => '2026-10-18T09:00:00Z']],
+]);
+
+it('uses the remaining latest manual reading after a Vitals correction', function (array $correction): void {
+    $user = User::factory()->create(['timezone' => 'UTC']);
+    $profile = UserProfile::factory()->for($user)->create(['height' => 180, 'weight' => 75]);
+    HealthSyncSample::factory()->weight()->fromWeb()->for($user)->create(['measured_at' => '2026-10-18 08:00:00', 'value' => 70]);
+    $vitals = ['log_type' => 'vitals', 'weight' => 75, 'weight_unit' => 'kg', 'a1c_value' => 6.5, 'measured_at' => '2026-10-18T09:00:00Z'];
+    $this->actingAs($user)->post(route('health-entries.store'), $vitals)->assertSessionHasNoErrors();
+    $sample = $user->healthSyncSamples()->whereNotNull('group_id')->where('type_identifier', 'weight')->sole();
+    $this->put(route('health-entries.update', $sample), [...$vitals, ...$correction])->assertSessionHasNoErrors();
+
+    expect($profile->refresh()->weight)->toBe(70.0);
+    $this->get(route('health-entries.index'))->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page->where('dailyWeight.kg', 70));
+})->with([
+    'earlier today' => [['measured_at' => '2026-10-18T07:00:00Z']],
+    'yesterday' => [['measured_at' => '2026-10-17T09:00:00Z']],
+    'weight removed from grouped vitals' => [['weight' => null]],
+]);

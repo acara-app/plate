@@ -91,6 +91,22 @@ export default function WeightField({
                 </fieldset>
             </div>
             <InputError message={errors.weight ?? errors.weight_unit} />
+            {errors.confirm_weight_kg && (
+                <label
+                    key={`${unit}:${value}:${errors.confirm_weight_kg}`}
+                    className="flex items-start gap-2 rounded-xl bg-muted p-3 text-sm"
+                >
+                    <input
+                        type="checkbox"
+                        name="confirm_weight_kg"
+                        value={errors.confirm_weight_kg}
+                        className="mt-0.5 size-4 shrink-0 accent-primary"
+                    />
+                    {t('health_entries.trackers.confirm_weight', {
+                        weight: errors.confirm_weight_kg,
+                    })}
+                </label>
+            )}
         </div>
     );
 }

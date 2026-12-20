@@ -520,6 +520,7 @@ return [
             'weight_last' => 'Last known',
             'weight_synced' => 'Synced',
             'weight_synced_hint' => 'Saving adds a manual reading and keeps the synced weight.',
+            'confirm_weight' => 'Check the unit. I confirm that {{weight}} kg is correct for my profile and calorie goals.',
             'weight_range' => 'Enter a weight between 20 and 500 kg (44.1–1,102.3 lb).',
         ],
         'detail' => [

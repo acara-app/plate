@@ -26,6 +26,7 @@ final readonly class StoreDailyWeightController
             $request->selectedDay(),
             $request->float('weight'),
             $request->weightUnit(),
+            $request->confirmedWeightKg(),
         );
 
         $this->dispatchAggregateUserUtcDates->handle($this->currentUser, [$sample->measured_at->copy()->utc()->toDateString()]);

@@ -57,3 +57,23 @@ it('converts the weight in the sheet and remembers the choice across days and re
     expect($profile->refresh())->weight->toBe(72.57)->weight_unit->toBe(WeightUnit::Kg);
     expect($user->healthSyncSamples()->sole()->value)->toBe(72.5748);
 });
+
+it('shows the unusual weight for confirmation before saving it', function (): void {
+    Http::preventStrayRequests();
+    $user = User::factory()->create(['timezone' => 'UTC', 'locale' => 'en']);
+    $profile = UserProfile::factory()->for($user)->create(['weight' => 70, 'height' => 180, 'measurement_system' => MeasurementSystem::Metric]);
+    $this->actingAs($user);
+
+    visit(route('health-entries.index', absolute: false))->on()->mobile()
+        ->click('button[aria-labelledby^="weight-heading"]')
+        ->fill('#weight', '160')
+        ->press('Save')
+        ->assertSee('I confirm that 160 kg')
+        ->check('confirm_weight_kg')
+        ->press('Save')
+        ->assertMissing('#weight')
+        ->assertSee('160 kg')
+        ->assertNoJavaScriptErrors();
+
+    expect($profile->refresh()->weight)->toBe(160.0);
+});

@@ -521,6 +521,7 @@ return [
             'weight_last' => 'Dernier poids',
             'weight_synced' => 'Synchronisé',
             'weight_synced_hint' => 'Votre saisie sera ajoutée sans modifier le poids synchronisé.',
+            'confirm_weight' => 'Vérifiez l’unité. Je confirme que {{weight}} kg est le poids à utiliser pour mon profil et mes objectifs caloriques.',
             'weight_range' => 'Saisissez un poids entre 20 et 500 kg (44,1 à 1 102,3 lb).',
         ],
         'detail' => [

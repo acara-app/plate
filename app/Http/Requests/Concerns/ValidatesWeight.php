@@ -11,10 +11,16 @@ use Illuminate\Validation\Rule;
 
 trait ValidatesWeight
 {
+    public function confirmedWeightKg(): ?float
+    {
+        return $this->validated('confirm_weight_kg') === null ? null : $this->float('confirm_weight_kg');
+    }
+
     /** @return array<string, array<int, mixed>> */
     private function weightRules(bool $required): array
     {
         return [
+            'confirm_weight_kg' => ['sometimes', 'numeric'],
             'weight_unit' => [$required ? 'required' : 'sometimes', Rule::enum(WeightUnit::class)],
             'weight' => [
                 'bail',

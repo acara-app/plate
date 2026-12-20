@@ -10,17 +10,14 @@ use App\Enums\WeightUnit;
 use App\Models\HealthSyncSample;
 use App\Models\User;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\DB;
 
 final readonly class RecordDailyWeight
 {
     public function __construct(private SyncProfileWeight $syncProfileWeight) {}
 
-    public function handle(User $user, CarbonImmutable $day, float $weight, WeightUnit $unit): HealthSyncSample
+    public function handle(User $user, CarbonImmutable $day, float $weight, WeightUnit $unit, ?float $confirmedKg = null): HealthSyncSample
     {
-        return DB::transaction(function () use ($user, $day, $weight, $unit): HealthSyncSample {
-            User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
-
+        return $this->syncProfileWeight->handle($user, $unit, $confirmedKg, function () use ($user, $day, $weight, $unit): HealthSyncSample {
             $sample = $user->dailyWeight($day);
             $value = round($unit->toKg($weight), 4);
 
@@ -35,8 +32,6 @@ final readonly class RecordDailyWeight
             } else {
                 $sample->update(['value' => $value]);
             }
-
-            $this->syncProfileWeight->handle($user, $sample->measured_at, $unit);
 
             return $sample;
         });
