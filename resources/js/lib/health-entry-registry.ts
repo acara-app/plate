@@ -1,3 +1,4 @@
+import { displayWeight, type WeightUnit } from '@/lib/body-measurements';
 import type { TFunction } from 'i18next';
 import { convertGlucoseValue } from '@/lib/utils';
 import {
@@ -167,6 +168,7 @@ export interface EntryBadge {
 export function getEntryBadges(
     entry: HealthEntry,
     glucoseUnit: string,
+    weightUnit: WeightUnit,
     t: TranslateFn,
 ): EntryBadge[] {
     const badges: EntryBadge[] = [];
@@ -206,7 +208,7 @@ export function getEntryBadges(
     if (entry.weight !== null) {
         badges.push({
             key: 'weight',
-            label: `${entry.weight} ${t('health_entries.index_page.kg_label')}`,
+            label: `${displayWeight(entry.weight, weightUnit)} ${t(`onboarding.biometrics.unit_${weightUnit}`)}`,
         });
     }
 
@@ -274,9 +276,10 @@ interface ReadingGroup {
 export function getReadingGroups(
     entry: HealthEntry,
     glucoseUnit: string,
+    weightUnit: WeightUnit,
     t: TranslateFn,
 ): ReadingGroup[] {
-    const badges = getEntryBadges(entry, glucoseUnit, t);
+    const badges = getEntryBadges(entry, glucoseUnit, weightUnit, t);
 
     return Object.entries(READING_BADGE_KEYS)
         .map(([type, keys]) => ({

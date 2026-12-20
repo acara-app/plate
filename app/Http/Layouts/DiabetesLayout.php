@@ -19,7 +19,7 @@ use Inertia\Inertia;
 final readonly class DiabetesLayout
 {
     /**
-     * @return array{glucoseReadingTypes: Collection<int, array{value: string, label: string}>, insulinTypes: Collection<int, array{value: string, label: string}>, glucoseUnit: string, recentMedications: DeferProp, recentInsulins: DeferProp, todaysMeals: DeferProp}
+     * @return array{glucoseReadingTypes: Collection<int, array{value: string, label: string}>, insulinTypes: Collection<int, array{value: string, label: string}>, glucoseUnit: string, weightUnit: string, recentMedications: DeferProp, recentInsulins: DeferProp, todaysMeals: DeferProp}
      */
     public static function props(User $user): array
     {
@@ -32,6 +32,7 @@ final readonly class DiabetesLayout
                 'value' => $type->value,
                 'label' => ucfirst($type->value),
             ]),
+            'weightUnit' => $user->weightUnit()->value,
             'glucoseUnit' => $user->profile?->units_preference->value ?? GlucoseUnit::MmolL->value,
             'recentMedications' => Inertia::defer(fn (): array => self::getRecentMedications($user)),
             'recentInsulins' => Inertia::defer(fn (): array => self::getRecentInsulins($user)),

@@ -13,6 +13,7 @@ use App\Enums\IntensityChoice;
 use App\Enums\MeasurementSystem;
 use App\Enums\Sex;
 use App\Enums\UserProfileAttributeCategory;
+use App\Enums\WeightUnit;
 use App\Services\BodyMassIndex;
 use App\Services\DietMapper;
 use Carbon\CarbonInterface;
@@ -31,6 +32,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read int|null $age
  * @property-read CarbonInterface|null $date_of_birth
  * @property-read float|null $height
+ * @property-read WeightUnit|null $weight_unit
  * @property-read float|null $weight
  * @property-read MeasurementSystem|null $measurement_system
  * @property-read Sex|null $sex
@@ -80,6 +82,7 @@ final class UserProfile extends Model
             'date_of_birth' => 'date',
             'height' => 'float',
             'weight' => 'float',
+            'weight_unit' => WeightUnit::class,
             'measurement_system' => MeasurementSystem::class,
             'sex' => Sex::class,
             'blood_type' => BloodType::class,

@@ -12,6 +12,7 @@ use App\Enums\HealthEntryType;
 use App\Enums\InsulinType;
 use App\Enums\MealType;
 use App\Http\Requests\Concerns\ValidatesReviewedMeal;
+use App\Http\Requests\Concerns\ValidatesWeight;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -24,6 +25,7 @@ final class HealthEntryRequest extends FormRequest
         rules as private reviewedMealRules;
         withValidator as private validateReviewedMealTotals;
     }
+    use ValidatesWeight;
 
     /**
      * @return array<string, array<int, mixed>>
@@ -31,6 +33,7 @@ final class HealthEntryRequest extends FormRequest
     public function rules(): array
     {
         $logType = $this->input('log_type');
+        $webVitals = $this->routeIs('health-entries.*') && $logType === HealthEntryType::Vitals->value;
 
         /** @var User $user */
         $user = $this->user();
@@ -51,7 +54,13 @@ final class HealthEntryRequest extends FormRequest
                 Rule::enum(GlucoseReadingType::class),
             ],
 
-            'measured_at' => ['required', 'date'],
+            'measured_at' => [
+                'required',
+                'date',
+                ...($webVitals && $this->filled('weight')
+                    ? ['before:'.now($user->resolveTimezone())->addDay()->startOfDay()->toIso8601String()]
+                    : []),
+            ],
             'notes' => ['nullable', 'string', 'max:500'],
 
             'insulin_units' => [
@@ -73,7 +82,9 @@ final class HealthEntryRequest extends FormRequest
             ],
             'medication_dosage' => ['nullable', 'string', 'max:100'],
 
-            'weight' => ['nullable', 'numeric', 'min:0', 'max:1000'],
+            ...($webVitals
+                ? $this->weightRules(required: false)
+                : ['weight' => ['nullable', 'numeric', 'min:0', 'max:1000']]),
             'blood_pressure_systolic' => ['nullable', 'integer', 'min:60', 'max:300'],
             'blood_pressure_diastolic' => ['nullable', 'integer', 'min:30', 'max:200'],
             'a1c_value' => ['nullable', 'numeric', 'min:3', 'max:20'],

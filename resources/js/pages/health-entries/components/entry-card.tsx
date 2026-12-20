@@ -1,3 +1,4 @@
+import useWeightUnit from '@/hooks/use-weight-unit';
 import ShowHealthEntryController from '@/actions/App/Http/Controllers/HealthEntry/ShowHealthEntryController';
 import {
     entryTitle,
@@ -29,7 +30,7 @@ export default function EntryCard({
     const mealType =
         isMeal && entry.meal_type ? getMealTypeConfig(entry.meal_type) : null;
     const PlaceholderIcon = mealType?.Icon ?? typeConfig.icon;
-    const readings = getEntryBadges(entry, glucoseUnit, t);
+    const readings = getEntryBadges(entry, glucoseUnit, useWeightUnit(), t);
 
     return (
         <Link

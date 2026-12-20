@@ -16,6 +16,8 @@ const DAY_PROPS = [
     'entries',
     'loggedDates',
     'wellness',
+    'dailyWeight',
+    'weightUnit',
 ];
 const LONG_DATE: Intl.DateTimeFormatOptions = {
     month: 'long',

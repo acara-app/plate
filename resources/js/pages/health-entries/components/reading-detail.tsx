@@ -1,3 +1,4 @@
+import useWeightUnit from '@/hooks/use-weight-unit';
 import { Button } from '@/components/ui/button';
 import {
     getPrimaryType,
@@ -26,7 +27,7 @@ export default function ReadingDetail({
     const { t, i18n } = useTranslation('common');
     const primaryType = getPrimaryType(entry);
     const config = getTypeConfig(primaryType);
-    const groups = getReadingGroups(entry, glucoseUnit, t);
+    const groups = getReadingGroups(entry, glucoseUnit, useWeightUnit(), t);
     const source = entry.source ? SOURCE_META[entry.source] : undefined;
 
     return (

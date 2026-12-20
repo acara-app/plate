@@ -22,7 +22,7 @@ final readonly class StoreHealthEntryController
 
     public function __invoke(HealthEntryRequest $request): RedirectResponse
     {
-        $sample = $this->recordHealthSample->handle($request->healthLogData(), $this->currentUser, HealthEntrySource::Web);
+        $sample = $this->recordHealthSample->handle($request->healthLogData(), $this->currentUser, HealthEntrySource::Web, $request->confirmedWeightKg());
 
         $this->dispatchAggregateUserUtcDates->handle(
             $this->currentUser,

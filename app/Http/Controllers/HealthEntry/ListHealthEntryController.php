@@ -9,6 +9,7 @@ use App\Actions\GetDailyWellnessAction;
 use App\Actions\GetUserHealthEntriesAction;
 use App\Actions\GetUserLoggedDatesAction;
 use App\Data\DailyNutritionGoalsData;
+use App\Data\DailyWeightData;
 use App\Data\DailyWellnessData;
 use App\Http\Layouts\DiabetesLayout;
 use App\Http\Requests\ListHealthEntriesRequest;
@@ -42,6 +43,7 @@ final readonly class ListHealthEntryController
             'entries' => fn (): array => $this->getUserHealthEntries->handle($this->currentUser, $day)->all(),
             'loggedDates' => fn (): array => $this->getUserLoggedDates->handle($this->currentUser, $weekStart, $weekStart->addDays(6)),
             'goals' => fn (): ?DailyNutritionGoalsData => $this->calculateDailyNutritionGoals->handle($this->currentUser->profile),
+            'dailyWeight' => fn (): DailyWeightData => DailyWeightData::forDay($this->currentUser, $day),
             'wellness' => fn (): DailyWellnessData => $this->getDailyWellness->handle($this->currentUser, $day),
             'askToImproveFoodRecognition' => $this->currentUser->shouldBeAskedToImproveFoodRecognition(...),
             ...DiabetesLayout::props($this->currentUser),
