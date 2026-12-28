@@ -13,7 +13,7 @@ interface ManagesGuestCheckout
     public function scanPackPriceId(): string;
 
     /** @param array<string, string> $metadata */
-    public function open(string $idempotencyKey, string $priceId, string $reference, string $successUrl, string $cancelUrl, array $metadata, string $submitMessage): GuestCheckoutSession;
+    public function open(string $idempotencyKey, string $priceId, string $reference, string $successUrl, string $cancelUrl, array $metadata, string $submitMessage, ?string $email = null): GuestCheckoutSession;
 
     public function findOpenSession(string $reference, CarbonInterface $createdSince): ?GuestCheckoutSession;
 

@@ -19,6 +19,15 @@ use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\Helpers\FakeGuestCheckout;
 
+function payForScanPack(PlanPurchase $purchase, string $email): void
+{
+    sendSignedStripeWebhook(['type' => 'checkout.session.completed', 'livemode' => false, 'data' => ['object' => [
+        'id' => $purchase->stripe_checkout_session_id, 'client_reference_id' => $purchase->id, 'mode' => 'payment',
+        'metadata' => ['scan_pack' => $purchase->id, 'price_id' => $purchase->stripe_price_id], 'payment_intent' => 'pi_pack', 'payment_status' => 'paid',
+        'amount_subtotal' => 199, 'amount_total' => 199, 'currency' => 'usd', 'customer_details' => ['email' => $email],
+    ]]])->assertSuccessful();
+}
+
 it('activates one paid pack from an emailed link on another device without a subscription', function (int $used, bool $scanWhilePending, int $remaining): void {
     Notification::fake();
     $checkout = FakeGuestCheckout::install();
@@ -134,4 +143,58 @@ it('separates live repeat orders and refunds from test, staff and subscription p
     expect($report->scanPacks)->toMatchArray(['paid' => 2, 'repeat' => 1, 'refunded' => 1])
         ->and(array_column($report->scanPacks['by_free_scans_used'], 'paid'))->toBe([0, 1, 1])
         ->and($report->purchases['paid'])->toBe(1);
+});
+
+it('adds a pack to the signed-in buyer as soon as the payment is confirmed', function (): void {
+    Notification::fake();
+    $checkout = FakeGuestCheckout::install();
+    sellPhotoPlans();
+    $buyer = User::factory()->create(['email' => 'Buyer@Example.com']);
+
+    $this->actingAs($buyer)->withCookie('photo_guest', (string) Str::uuid())->post(route('checkout.scan-pack'))
+        ->assertRedirect('https://checkout.stripe.com/c/pay/cs_test_guest_1');
+    $purchase = PlanPurchase::query()->sole();
+    expect($checkout->sessions[0]['email'])->toBe('buyer@example.com');
+
+    payForScanPack($purchase, 'buyer@example.com');
+
+    Notification::assertNothingSent();
+    expect($purchase->refresh())
+        ->isClaimed()->toBeTrue()
+        ->user_id->toBe($buyer->id)
+        ->claim_method->toBe('signed_in')
+        ->and(resolve(ManagesPhotoAnalyses::class)->entitlement($buyer)->remaining)->toBe(17);
+
+    session()->put('snap_to_track.purchase', $purchase->id);
+    Livewire::test('pages::snap-to-track-purchase')->assertSee('Your scans are ready')->assertSee('Open Snap to Track');
+});
+
+it('emails the activation link when the checkout email does not prove the signed-in account', function (bool $verified, string $paidWith): void {
+    Notification::fake();
+    FakeGuestCheckout::install();
+    sellPhotoPlans();
+    $buyer = User::factory()->create(['email' => 'buyer@example.com', 'email_verified_at' => $verified ? now() : null]);
+    $this->actingAs($buyer)->withCookie('photo_guest', (string) Str::uuid())->post(route('checkout.scan-pack'));
+    $purchase = PlanPurchase::query()->sole();
+
+    payForScanPack($purchase, $paidWith);
+
+    expect($purchase->refresh()->isClaimed())->toBeFalse();
+    Notification::assertSentOnDemand(PlanPurchaseClaimLinkNotification::class, fn ($notification, array $channels, AnonymousNotifiable $notifiable): bool => $notifiable->routes['mail'] === $paidWith);
+})->with([
+    'another email at checkout' => [true, 'someone@example.com'],
+    'unverified account email' => [false, 'buyer@example.com'],
+]);
+
+it('replaces a checkout opened before signing in so the pack reaches the account', function (): void {
+    $checkout = FakeGuestCheckout::install();
+    sellPhotoPlans();
+    $this->withCookie('photo_guest', (string) Str::uuid())->post(route('checkout.scan-pack'));
+
+    $buyer = User::factory()->create();
+    $this->actingAs($buyer)->post(route('checkout.scan-pack'))->assertRedirect('https://checkout.stripe.com/c/pay/cs_test_guest_2');
+    $this->post(route('checkout.scan-pack'))->assertRedirect('https://checkout.stripe.com/c/pay/cs_test_guest_2');
+
+    expect($checkout->expiredSessions)->toBe(['cs_test_guest_1'])
+        ->and(PlanPurchase::query()->whereNull('cancelled_at')->sole()->user_id)->toBe($buyer->id);
 });

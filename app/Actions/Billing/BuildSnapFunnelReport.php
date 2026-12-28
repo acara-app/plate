@@ -47,6 +47,7 @@ final readonly class BuildSnapFunnelReport
 
     /** @var list<string> */
     private const array HISTORY = [
+        '2026-12-28: a scan pack bought while signed in is added to that account as soon as Stripe confirms the payment, when the checkout email matches the verified account email. Purchase claimed records signed_in as the method. Other buyers still activate from the emailed link or with Google.',
         '2026-12-19: the result card introduces three daily tracking benefits and a new checkout button label in English, Mongolian and French. Use the production deployment timestamp to compare equal, completed journey windows across the same locales. Count only result views of the offer and subsequent result checkout starts, excluding result_bar.',
         '2026-12-09: Snap. See your macros. introduces shorter free scan terms on all devices. The Starter sheet now varies by scan count. Use the production deployment time for before/after comparisons. Compare Google mobile scanner visitors reaching a result in Umami, and confirmed Starter payments per result_bar viewer by free_scans_used over equal, completed journey windows.',
         '2026-12-02: public pricing links now open the selected plan. The checkout page records its pricing offer view and the payment button records its upgrade click. First payments still require a confirmed Stripe invoice.',

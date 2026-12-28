@@ -102,9 +102,11 @@ final readonly class StartGuestCheckout
             return route('snap-to-track.purchase');
         }
 
-        $sameProduct = $product instanceof SubscriptionProduct
-            ? $purchase->subscription_product_id === $product->id
-            : $purchase->isScanPack() || $purchase->productName() === PhotoPlan::Starter->productName();
+        $sameProduct = match (true) {
+            $product instanceof SubscriptionProduct => $purchase->subscription_product_id === $product->id,
+            $purchase->isScanPack() => $purchase->user_id === auth()->id(),
+            default => $purchase->productName() === PhotoPlan::Starter->productName(),
+        };
 
         if (! $sameProduct) {
             return null;
@@ -144,9 +146,10 @@ final readonly class StartGuestCheckout
 
         return PlanPurchase::query()->create([
             'subscription_product_id' => $product?->id,
+            'user_id' => $product instanceof SubscriptionProduct ? null : auth()->id(),
             'scan_trial_id' => $trialId,
             'free_scans_used' => $freeScansUsed,
-            'livemode' => $product === null ? StripeBilling::liveMode() : null,
+            'livemode' => $product instanceof SubscriptionProduct ? null : StripeBilling::liveMode(),
             'stripe_price_id' => $product instanceof SubscriptionProduct ? $product->stripe_price_id : $this->checkout->scanPackPriceId(),
             'snap_journey_id' => $this->funnel->checkoutMetadata(auth()->user())['snap_journey'] ?? null,
             'guest_hash' => $guestHash,
@@ -161,6 +164,7 @@ final readonly class StartGuestCheckout
         $metadata = $purchase->isScanPack()
             ? ['scan_pack' => $purchase->id, 'price_id' => $purchase->stripe_price_id]
             : ['plan_purchase' => $purchase->id, 'name' => $type, 'type' => $type];
+        $email = $purchase->buyerEmail();
         $returnParameters = $purchase->placement === 'pricing' || $purchase->isScanPack() ? ['purchase' => $purchase->id] : [];
 
         try {
@@ -171,7 +175,10 @@ final readonly class StartGuestCheckout
                 route('snap-to-track.purchase', ['checkout' => 'success', ...$returnParameters]),
                 route('snap-to-track.purchase', ['checkout' => 'cancelled', ...$returnParameters]),
                 array_filter([...$metadata, 'product_name' => $name, 'snap_journey' => $purchase->snap_journey_id]),
-                "We'll email your activation link to the address above. Please make sure it's correct.",
+                $email === null
+                    ? "We'll email your activation link to the address above. Please make sure it's correct."
+                    : "We'll add your scans to the Acara Plate account for the email above.",
+                $email,
             );
         } catch (ApiErrorException $apiErrorException) {
             $session = $this->recover($purchase, $apiErrorException);
