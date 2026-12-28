@@ -35,7 +35,7 @@ final readonly class StripeGuestCheckout implements ManagesGuestCheckout
         return $price->id;
     }
 
-    public function open(string $idempotencyKey, string $priceId, string $reference, string $successUrl, string $cancelUrl, array $metadata, string $submitMessage): GuestCheckoutSession
+    public function open(string $idempotencyKey, string $priceId, string $reference, string $successUrl, string $cancelUrl, array $metadata, string $submitMessage, ?string $email = null): GuestCheckoutSession
     {
         $pack = isset($metadata['scan_pack']);
 
@@ -43,6 +43,7 @@ final readonly class StripeGuestCheckout implements ManagesGuestCheckout
             'mode' => $pack ? 'payment' : 'subscription',
             'line_items' => [['price' => $priceId, 'quantity' => 1]],
             'client_reference_id' => $reference,
+            ...($email === null ? [] : ['customer_email' => $email]),
             'success_url' => $successUrl,
             'cancel_url' => $cancelUrl,
             'metadata' => $metadata,

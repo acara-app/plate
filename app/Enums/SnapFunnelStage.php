@@ -69,7 +69,7 @@ enum SnapFunnelStage: string
             self::CheckoutReturned => 'The browser came back to the success page (entitlement). Not proof of payment, and not needed for one. Once per checkout.',
             self::CheckoutCancelled => 'The browser came back from Stripe through the cancel link. Once per checkout.',
             self::FirstPayment => 'A signed Stripe webhook confirmed a paid scan pack or the first paid invoice for a new subscription. Counted once per purchase or subscription.',
-            self::PurchaseClaimed => 'A guest purchase paid before sign-up was added to a Plate account (method). Once per purchase.',
+            self::PurchaseClaimed => 'A paid plan or scan pack was added to a Plate account (method). Once per purchase.',
         };
     }
 }

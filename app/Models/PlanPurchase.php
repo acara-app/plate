@@ -168,6 +168,11 @@ final class PlanPurchase extends Model
         return $this->checkout_returned_at !== null && $this->canReopenCheckout();
     }
 
+    public function buyerEmail(): ?string
+    {
+        return $this->user?->hasVerifiedEmail() === true ? Str::lower(mb_trim($this->user->email)) : null;
+    }
+
     public function maskedEmail(): ?string
     {
         if ($this->email === null) {
