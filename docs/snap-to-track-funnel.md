@@ -45,7 +45,7 @@ Run it in production the same way as `billing:usage-report`. `--by` accepts `dev
 | Returned from checkout | `snap_to_track_checkout_returned` | The browser came back to the success page. This is not proof of payment, and a payment doesn't need it. |
 | Checkout cancelled | `snap_to_track_checkout_cancelled` | The browser came back from Stripe through the cancel link. |
 | First payment | `snap_to_track_first_payment` | A signed Stripe webhook confirmed the paid invoice that created a subscription. |
-| Purchase claimed | `snap_to_track_purchase_claimed` | A guest purchase paid before sign-up was added to an account. The `method` is `email_link` or `google`. |
+| Purchase claimed | `snap_to_track_purchase_claimed` | A paid plan or scan pack was added to an account. The `method` is `email_link`, `google` or, for a scan pack bought while signed in with a matching verified email, `signed_in`. |
 
 `--definitions` prints the same list with each stage's de-duplication rule.
 

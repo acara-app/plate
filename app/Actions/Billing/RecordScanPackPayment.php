@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Actions\Billing;
 
+use App\Enums\PlanPurchaseClaim;
 use App\Jobs\SendPlanPurchaseClaimLink;
 use App\Models\PlanPurchase;
+use App\Models\User;
 use App\Services\Billing\SnapFunnel;
 use App\Services\Billing\StripeBilling;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,7 +15,7 @@ use Illuminate\Support\Str;
 
 final readonly class RecordScanPackPayment
 {
-    public function __construct(private SnapFunnel $funnel) {}
+    public function __construct(private SnapFunnel $funnel, private ClaimPlanPurchase $claimPurchase) {}
 
     /** @param array<array-key, mixed> $object */
     public function handle(string $type, array $object, bool $live): void
@@ -75,9 +77,20 @@ final readonly class RecordScanPackPayment
         if ($recorded === 1) {
             $paid = PlanPurchase::query()->findOrFail($id);
             $this->funnel->recordScanPackPayment($paid);
-            if (! $paid->isCancelled()) {
+            if (! $paid->isCancelled() && ! $this->activateForBuyer($paid)) {
                 dispatch(new SendPlanPurchaseClaimLink($id))->afterCommit();
             }
         }
+    }
+
+    private function activateForBuyer(PlanPurchase $purchase): bool
+    {
+        $buyer = $purchase->user;
+
+        if (! $buyer instanceof User || $purchase->buyerEmail() !== $purchase->email) {
+            return false;
+        }
+
+        return rescue(fn (): bool => $this->claimPurchase->handle($purchase, $buyer, 'signed_in') === PlanPurchaseClaim::Claimed, false);
     }
 }

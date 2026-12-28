@@ -185,7 +185,7 @@ class extends Component
                     </div>
                 @else
                     <h1 class="text-2xl font-semibold tracking-tight">Still confirming your payment</h1>
-                    <p class="text-sm leading-relaxed text-muted-foreground">Stripe usually confirms in a moment. Your activation email arrives as soon as it does, so you can close this page.</p>
+                    <p class="text-sm leading-relaxed text-muted-foreground">Stripe usually confirms in a moment. {{ $purchase->buyerEmail() === null ? 'Your activation email arrives' : 'We add your scans to your account' }} as soon as it does, so you can close this page.</p>
                     <x-snap-result.button variant="plain" class="bg-muted" wire:click="checkPaymentStatus" wire:loading.attr="disabled" wire:target="checkPaymentStatus">
                         <x-snap-result.icon name="rotate-ccw" wire:loading.remove wire:target="checkPaymentStatus" />
                         <x-snap-result.icon name="loader" wire:loading wire:target="checkPaymentStatus" class="motion-safe:animate-spin" />

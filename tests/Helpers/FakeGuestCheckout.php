@@ -17,7 +17,7 @@ use Stripe\Subscription;
 final class FakeGuestCheckout implements ManagesGuestCheckout
 {
     /**
-     * @var list<array{key: string, price: string, reference: string, success_url: string, cancel_url: string, metadata: array<string, string>, submit_message: string}>
+     * @var list<array{key: string, price: string, reference: string, success_url: string, cancel_url: string, metadata: array<string, string>, submit_message: string, email: string|null}>
      */
     public array $sessions = [];
 
@@ -62,7 +62,7 @@ final class FakeGuestCheckout implements ManagesGuestCheckout
         return 'price_scan_pack';
     }
 
-    public function open(string $idempotencyKey, string $priceId, string $reference, string $successUrl, string $cancelUrl, array $metadata, string $submitMessage): GuestCheckoutSession
+    public function open(string $idempotencyKey, string $priceId, string $reference, string $successUrl, string $cancelUrl, array $metadata, string $submitMessage, ?string $email = null): GuestCheckoutSession
     {
         $beforeOpen = $this->beforeOpen;
         $this->beforeOpen = null;
@@ -71,7 +71,7 @@ final class FakeGuestCheckout implements ManagesGuestCheckout
             $beforeOpen();
         }
 
-        $request = ['key' => $idempotencyKey, 'price' => $priceId, 'reference' => $reference, 'success_url' => $successUrl, 'cancel_url' => $cancelUrl, 'metadata' => $metadata, 'submit_message' => $submitMessage];
+        $request = ['key' => $idempotencyKey, 'price' => $priceId, 'reference' => $reference, 'success_url' => $successUrl, 'cancel_url' => $cancelUrl, 'metadata' => $metadata, 'submit_message' => $submitMessage, 'email' => $email];
         $this->sessions[] = $request;
 
         if ($this->failNextWith === 409) {
