@@ -39,7 +39,9 @@ final class AnalysisDraft extends Model
 
     public const int SCHEMA_VERSION = 1;
 
-    public const int TTL_MINUTES = 60;
+    public const int TTL_MINUTES = 24 * 60;
+
+    public const string PENDING_SAVE_COOKIE = 'snap_pending_save';
 
     public static function hashToken(string $token): string
     {

@@ -705,7 +705,7 @@ return [
             ],
         ],
         'unavailable' => [
-            'expired' => 'Drafts expire 60 minutes after analysis to protect your privacy. Analyze another photo to pick up where you left off.',
+            'expired' => 'Drafts expire 24 hours after analysis to protect your privacy. Analyze another photo to pick up where you left off.',
             'generic' => 'We could not find this draft. Analyze another photo to continue.',
         ],
         'index' => [
@@ -1479,7 +1479,7 @@ return [
             'pending_meal' => 'Your meal is kept. Keep this page open and we’ll save it to your logbook as soon as your plan is active.',
             'active' => 'Your plan is active.',
             'review' => 'Save your meal to your logbook',
-            'expired' => 'Meal previews last 60 minutes, and this one has expired.',
+            'expired' => 'Meal previews last 24 hours, and this one has expired.',
             'continue_scanning' => 'Continue scanning',
             'try_another' => 'Scan another meal',
             'cancelled' => 'Checkout was cancelled. You can continue when you’re ready.',
