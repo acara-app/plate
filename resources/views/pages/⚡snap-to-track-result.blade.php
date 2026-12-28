@@ -11,8 +11,10 @@ use App\Data\DailyNutritionGoalsData;
 use App\Enums\AnalysisDraftStatus;
 use App\Enums\DietType;
 use App\Enums\SnapFunnelStage;
+use App\Models\AnalysisDraft;
 use App\Models\PlanPurchase;
 use App\Services\Billing\SnapFunnel;
+use Illuminate\Support\Facades\Cookie;
 use Livewire\Attributes\Async;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -111,6 +113,7 @@ class extends Component
         session()->put('url.intended', $saveUrl);
         session()->put('snap_to_track.auth_path', $intent);
         session()->put('snap_to_track.intent', 'save');
+        Cookie::queue(AnalysisDraft::PENDING_SAVE_COOKIE, $this->draftToken, AnalysisDraft::TTL_MINUTES);
 
         $this->redirect(route($intent));
     }
@@ -230,7 +233,7 @@ class extends Component
                 <p class="text-sm leading-relaxed text-muted-foreground">
                     {{ $unavailableReason === 'consumed'
                         ? 'This meal has already been saved to a food log.'
-                        : 'Meal previews expire 60 minutes after analysis to protect your privacy. Analyze another photo to pick up where you left off.' }}
+                        : 'Meal previews expire 24 hours after analysis to protect your privacy. Analyze another photo to pick up where you left off.' }}
                 </p>
                 <x-snap-result.button :href="route('snap-to-track')">
                     <x-snap-result.icon name="camera" />

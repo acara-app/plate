@@ -11,6 +11,7 @@ use App\Models\HealthSyncSample;
 use App\Models\PlanPurchase;
 use App\Models\SnapAnalyticsEvent;
 use App\Models\User;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\Helpers\FakeGuestCheckout;
@@ -64,7 +65,7 @@ it('explains why a meal preview is no longer available', function (array $attrib
         ->call('save', 'register')
         ->assertNoRedirect();
 })->with([
-    'expired after an hour' => [['expires_at' => now()->subMinute()], 'Meal previews expire 60 minutes after analysis'],
+    'expired' => [['expires_at' => now()->subMinute()], 'Meal previews expire 24 hours after analysis'],
     'already saved' => [['consumed_at' => now()], 'This meal has already been saved to a food log.'],
 ]);
 
@@ -107,6 +108,7 @@ it('saves the meal once the visitor signs up or logs in', function (string $inte
     expect(session('url.intended'))->toBe(route('snap-to-track.save', ['draft' => $token], absolute: false))
         ->and(session('snap_to_track.auth_path'))->toBe($intent)
         ->and(session('snap_to_track.intent'))->toBe('save')
+        ->and(Cookie::queued(AnalysisDraft::PENDING_SAVE_COOKIE)?->getValue())->toBe($token)
         ->and(AnalysisDraft::query()->count())->toBe(1)
         ->and($checkout->sessions)->toBeEmpty();
 })->with(['register', 'login']);
