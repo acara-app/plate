@@ -706,7 +706,7 @@ return [
             ],
         ],
         'unavailable' => [
-            'expired' => "Les brouillons expirent 60 minutes après l'analyse pour protéger votre vie privée. Analysez une autre photo pour reprendre.",
+            'expired' => "Les brouillons expirent 24 heures après l'analyse pour protéger votre vie privée. Analysez une autre photo pour reprendre.",
             'generic' => 'Impossible de trouver ce brouillon. Analysez une autre photo pour continuer.',
         ],
         'index' => [
@@ -1480,7 +1480,7 @@ return [
             'pending_meal' => 'Votre repas est conservé. Gardez cette page ouverte : il sera enregistré dans votre carnet dès que votre forfait sera actif.',
             'active' => 'Votre forfait est actif.',
             'review' => 'Enregistrer votre repas dans votre carnet',
-            'expired' => 'Les aperçus de repas sont conservés 60 minutes. Celui-ci a expiré.',
+            'expired' => 'Les aperçus de repas sont conservés 24 heures. Celui-ci a expiré.',
             'continue_scanning' => 'Continuer les scans',
             'try_another' => 'Analyser un autre repas',
             'cancelled' => 'Le paiement a été annulé. Vous pourrez reprendre quand vous le souhaiterez.',
